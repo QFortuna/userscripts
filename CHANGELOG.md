@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.10 — 2026-12-08
+- Fixed: ATM/MNL no longer sit a little higher than the other labels.
+
 ### 1.9 — 2026-12-08
 - The buttons are on the right again, as in Claude's own layout.
 - Same small gap between the model button, the effort and ATM/MNL.

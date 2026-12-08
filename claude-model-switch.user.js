@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.9
+// @version      1.10
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -35,8 +35,8 @@
     'html:not(.cms-hidden) [data-cms-parent]{visibility:hidden!important;pointer-events:none!important}' +
     'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}' +
     '[data-cms-gone]{display:none!important}' +
-    '[data-cms-short]{font-size:0!important}' +
-    '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh);vertical-align:baseline}' +
+    '[data-cms-short]{font-size:0!important;display:inline-flex!important;align-items:center!important;align-self:center!important}' +
+    '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh)}' +
     '[data-cms-short]{margin-left:0!important;margin-right:0!important}';
 
   // inline !important wins over Claude's own !important classes
