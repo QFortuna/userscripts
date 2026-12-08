@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.5
+// @version      1.6
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -34,9 +34,10 @@
     'html:not(.cms-hidden) [data-cms-model]{display:none!important}' +
     'html:not(.cms-hidden) [data-cms-parent]{visibility:hidden!important;pointer-events:none!important}' +
     'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}' +
+    '[data-cms-gone]{display:none!important}' +
     '[data-cms-short]{font-size:0!important}' +
     '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh);vertical-align:baseline}' +
-    '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important}' +
+    '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important;column-gap:.2em!important;min-width:0!important;width:auto!important}' +
     '[data-cms-row]{column-gap:0!important}' +
     '[data-cms-tight],[data-cms-left]{margin-left:0!important;justify-content:flex-start!important}';
 
@@ -63,14 +64,20 @@
     }) || null;
   }
 
-  // hides the model name in the selector (still readable by scripts, but takes no space)
+  // hides the model name in the selector and the empty boxes around it, so no blank space is left
+  // (textContent still contains the name, so the script can read it)
   function hideName(sel) {
     sel.querySelectorAll('*').forEach(el => {
       if (el.children.length || el.dataset.cmsGone) return;
       const t = (el.textContent || '').trim();
       if (!MODEL_NAME.test(t) && !SEPARATOR.test(t)) return;
       el.dataset.cmsGone = '1';
-      el.style.cssText += ';position:absolute!important;visibility:hidden!important;pointer-events:none!important';
+    });
+    // a box whose text is all hidden and that holds no icon is hidden too
+    sel.querySelectorAll('*').forEach(el => {
+      if (el.dataset.cmsGone || !el.children.length || el.querySelector('svg,img')) return;
+      const leaves = [...el.querySelectorAll('*')].filter(x => !x.children.length && (x.textContent || '').trim());
+      if (leaves.length && leaves.every(x => x.dataset.cmsGone)) el.dataset.cmsGone = '1';
     });
   }
 
