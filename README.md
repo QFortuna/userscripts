@@ -4,22 +4,23 @@ Userscripts for [Tampermonkey](https://www.tampermonkey.net/) and similar manage
 
 | Script | What it does | Install |
 |---|---|---|
-| [Claude Talk and Listen](#claude-talk-and-listen) | Hands-free voice for claude.ai: replies are read aloud automatically, and you dictate with the Space key | [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js) |
-| [Claude Model Switch](#claude-model-switch) | One button cycles Haiku, Sonnet and Opus; the model selector opens the effort choice directly | [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js) |
+| 🎙️ [Claude Talk and Listen](#claude-talk-and-listen) | Hands-free voice for claude.ai: replies are read aloud automatically, and you dictate with the Space key | ⬇️ [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js) |
+| 🔁 [Claude Model Switch](#claude-model-switch) | One button cycles Haiku, Sonnet and Opus; the model selector opens the effort choice directly | ⬇️ [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js) |
 
 ---
 
-## Claude Talk and Listen
+<a id="claude-talk-and-listen"></a>
+## 🎙️ Claude Talk and Listen
 
 Talk to Claude without touching the mouse. You dictate with the Space key, the message is sent, and Claude's reply is read aloud by itself.
 
-### Features
+### ✨ Features
 
-**Talk (read aloud)**
+**🔊 Talk (read aloud)**
 - Reads Claude's reply aloud automatically, but only for replies to messages you sent in this tab. Opening an old chat stays silent.
 - Click any of Claude's messages to read it from the beginning. Click it again to stop.
 
-**Settings**
+**⚙️ Settings**
 
 All settings are in Claude's dictation panel (the panel with the microphone and **Language**). Under **Language** there is a **Claude Talk and Listen** section. Tap a row to change its value:
 
@@ -31,7 +32,7 @@ All settings are in Claude's dictation panel (the panel with the microphone and 
 | Voice | Default, Chiara (female), Dolce (male). Chiara and Dolce work for Italian only |
 | Speed | Slow, Normal, Fast |
 
-**Listen (dictation)**
+**🎤 Listen (dictation)**
 
 | Key | Action |
 |---|---|
@@ -41,7 +42,7 @@ All settings are in Claude's dictation panel (the panel with the microphone and 
 - When dictation starts, any reading in progress stops, so the microphone does not record Claude's voice.
 - After a dictated message is sent, the reply is read aloud as usual.
 
-### Install
+### 📦 Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. Open the **[install link](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js)**. Tampermonkey shows the install page.
@@ -49,7 +50,7 @@ All settings are in Claude's dictation panel (the panel with the microphone and 
 
 On Android you can use a browser with extensions (for example Vivaldi or Kiwi) with Tampermonkey. If the link opens as plain text, save the file and use Tampermonkey → **Utilities** → **Import from file**.
 
-### Notes
+### 📌 Notes
 
 - Tested only on Vivaldi for Android with Tampermonkey. Other browsers may work but are untested.
 - Works on claude.ai with the interface in English or Italian.
@@ -60,11 +61,12 @@ On Android you can use a browser with extensions (for example Vivaldi or Kiwi) w
 
 ---
 
-## Claude Model Switch
+<a id="claude-model-switch"></a>
+## 🔁 Claude Model Switch
 
 Change Claude's model with one click, without opening the menu.
 
-### Features
+### ✨ Features
 
 - A short button sits next to claude.ai's model selector and shows the current model: **HKU** (Haiku), **SNT** (Sonnet) or **OPS** (Opus).
 - Each click switches to the next model: HKU → SNT → OPS → HKU.
@@ -72,13 +74,13 @@ Change Claude's model with one click, without opening the menu.
 - The model name is hidden inside the selector, so the button takes its place.
 - Clicking the selector opens the effort choice directly, without the extra menu step. The model items are hidden from that menu, because the button already switches models.
 
-### Install
+### 📦 Install
 
 1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
 2. Open the **[install link](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js)** and click **Install**.
 3. Reload claude.ai.
 
-### Notes
+### 📌 Notes
 
 - Works on claude.ai with the interface in English or Italian.
 - Only the models your account offers can be selected.
@@ -86,10 +88,10 @@ Change Claude's model with one click, without opening the menu.
 
 ---
 
-## Changes
+## 📝 Changes
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## License
+## ⚖️ License
 
 [MIT](LICENSE)
