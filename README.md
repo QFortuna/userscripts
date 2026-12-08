@@ -19,7 +19,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 - Tap a message to read it. Tap again to stop.
 - Settings (auto read, tap to read, Space, voice, speed) are in Claude's dictation panel, under **Language**.
 
-Light on slow devices: no constant page scanning. Tested on an Android 10 e-reader (Snapdragon 636, 3 GB RAM) with Vivaldi.
+Dictation needs a physical keyboard. Without one, auto read still works: every reply plays aloud by itself, like the auto-play in Google Gemini. Works with claude.ai in English or Italian.
 
 ---
 
