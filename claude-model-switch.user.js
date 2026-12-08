@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.7
+// @version      1.8
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -40,6 +40,17 @@
     '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important;column-gap:.2em!important;min-width:0!important;width:auto!important}' +
     '[data-cms-row]{column-gap:0!important}' +
     '[data-cms-tight],[data-cms-left]{margin-left:0!important;justify-content:flex-start!important}';
+
+  // inline !important wins over Claude's own !important classes
+  function tighten(el) {
+    el.dataset.cmsTight = '1';
+    const st = el.style;
+    st.setProperty('padding-left', '4px', 'important');
+    st.setProperty('padding-right', '4px', 'important');
+    st.setProperty('column-gap', '2px', 'important');
+    st.setProperty('min-width', '0', 'important');
+    st.setProperty('margin-left', '0', 'important');
+  }
 
   // the model button, effort and ATM/MNL line up on the left, with no push to the right
   function alignLeft(el) {
@@ -237,13 +248,14 @@
     const walk = (el, depth) => {
       if (depth > 6) return;
       const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-      if (!r.width) return;
+      if (!r.width) { [...el.children].forEach(c => { if (c.tagName !== 'svg') walk(c, depth); }); return; }
       const text = el.children.length ? '' : ' "' + (el.textContent || '').trim().slice(0, 15) + '"';
       lines.push('-'.repeat(depth) + el.tagName.toLowerCase() + ' x' + Math.round(r.left) + ' w' + Math.round(r.width) +
         ' ' + cs.display + (cs.columnGap !== 'normal' ? ' gap' + cs.columnGap : '') +
         ' m' + cs.marginLeft + '/' + cs.marginRight + ' p' + cs.paddingLeft + '/' + cs.paddingRight +
         (cs.minWidth !== '0px' && cs.minWidth !== 'auto' ? ' min' + cs.minWidth : '') +
-        (cs.justifyContent !== 'normal' ? ' j:' + cs.justifyContent : '') + (cs.flexGrow !== '0' ? ' grow' : '') + text);
+        (cs.justifyContent !== 'normal' ? ' j:' + cs.justifyContent : '') + (cs.flexGrow !== '0' ? ' grow' : '') +
+        (el.dataset.cmsShort ? ' =' + el.dataset.cmsShort : '') + (el === sel ? ' SEL' : '') + (el === button ? ' BTN' : '') + text);
       [...el.children].forEach(c => { if (c.tagName !== 'svg') walk(c, depth + 1); });
     };
     walk(row, 0);
@@ -260,7 +272,7 @@
       if (!r.height || r.bottom < innerHeight - 250) return;
       if (b.closest(MENU) || b.closest(POPPER)) return; // not inside open menus
       shortenMode(b);
-      if (b.querySelector('[data-cms-short]')) { b.dataset.cmsTight = '1'; alignLeft(b); }
+      if (b.querySelector('[data-cms-short]')) { tighten(b); alignLeft(b); }
     });
   }
 
@@ -276,7 +288,7 @@
       if (sel && sel.isConnected && sel.parentNode) {
         if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
         // one space between the items: no extra gap in the row, little padding on the selector
-        sel.dataset.cmsTight = '1';
+        tighten(sel);
         alignLeft(sel);
         if (sel.parentNode.nodeType === 1) sel.parentNode.dataset.cmsRow = '1';
         hideName(sel);

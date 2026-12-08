@@ -9,6 +9,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.8 — 2026-12-08
+- Fixed: the smaller padding now really applies (Claude's own styles were winning), so the gaps are smaller.
+- The layout report also shows the model button, the selector and hidden boxes.
+
 ### 1.7 — 2026-12-08
 - Fixed: the long press for the layout report now works on touch screens.
 
