@@ -16,19 +16,18 @@ Talk to Claude without touching the mouse. You dictate with the Space key, the m
 
 **Talk (read aloud)**
 - Reads Claude's reply aloud automatically, but only for replies to messages you sent in this tab. Opening an old chat stays silent.
-- A **Read aloud: on/off** switch replaces the "Claude can make mistakes" line under the input box.
-- Click **Read aloud:** to open a menu with voice and speed:
-  - Voice: Female (Chiara) or Male (Dolce). This works for Italian only; other languages keep Claude's default voice.
-  - Speed: Slow, Normal or Fast.
 - Click any of Claude's messages to read it from the beginning. Click it again to stop.
 
-**Settings in Claude's dictation panel**
-- Open Claude's dictation settings (the panel with the microphone and **Language**). Under **Language** you find a **Claude Talk and Listen** section:
-  - Read aloud: On / Off
-  - Space dictation: On / Off (turns the Space shortcuts on or off)
-  - Voice: Default, Female (Chiara), Male (Dolce)
-  - Speed: Slow, Normal, Fast
-- Tap a row to change its value.
+**Settings**
+
+All settings are in Claude's dictation panel (the panel with the microphone and **Language**). Under **Language** there is a **Claude Talk and Listen** section. Tap a row to change its value:
+
+| Setting | Values |
+|---|---|
+| Read aloud | On / Off |
+| Space dictation | On / Off (turns the Space shortcuts on or off) |
+| Voice | Default, Female (Chiara), Male (Dolce). Female and Male work for Italian only |
+| Speed | Slow, Normal, Fast |
 
 **Listen (dictation)**
 
@@ -54,7 +53,7 @@ On Android you can use a browser with extensions (for example Vivaldi or Kiwi) w
 - Works on claude.ai with the interface in English or Italian.
 - Dictation uses Claude's own dictate button, so it must be available in your account and browser.
 - The keyboard shortcuts need a physical keyboard.
-- Settings (on/off, voice, speed) are saved in your browser.
+- Settings are saved in your browser.
 - The script depends on claude.ai's page layout. If Claude changes its interface, parts of it may stop working until the script is updated.
 
 ### Changes

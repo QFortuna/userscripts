@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (voice and speed menu, click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send)
-// @version      1.3
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
+// @version      1.4
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -18,14 +18,10 @@
 (function () {
   // Claude's own labels, in English and Italian
   const READ_LABEL = /read aloud|leggi ad alta voce/i;
-  const DISCLAIMER = /can make mistakes|può commettere errori/i;
-  const MODEL_NAME = /^(opus|sonnet|haiku|fable|mythos)\s*[\d.]+$|^auto$|^automatica$/i;
   const SEND_LABEL = /send|invia|retry|riprova|regenerate|rigenera/i;
   const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
   const DICTATE_BUTTON = 'button[data-action="dictate"]';
 
-  const TOGGLE_TEXT = 'Read aloud:';
-  const GAP = 14;
   const VOICES = { it: { f: 'it-chiara', m: 'it-dolce' } };   // voice choice works for Italian only
   const SPEEDS = { slow: 0.8, normal: 1.0, fast: 1.25 };
 
@@ -35,7 +31,6 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
   let spaceOn = load('claude-tts-space', '1') === '1';
-  let panelOpen = false;   // Claude's dictation panel is open
 
   // =====================================================================
   // --- voice WebSocket: set voice and speed ---
@@ -55,164 +50,6 @@
   };
   window.WebSocket.prototype = OrigWS.prototype;
   Object.assign(window.WebSocket, OrigWS);
-
-  // =====================================================================
-  // --- "Read aloud: on/off" toggle, placed where the disclaimer was ---
-  let toggle, menuPart, onOffPart, disclaimer = null, model = null, lastSearch = 0;
-  function findDisclaimer() {
-    const a = document.querySelector('a[href*="8525154"]');
-    if (a) return a;
-    let best = null;
-    document.querySelectorAll('a,span,p').forEach(el => {
-      const t = el.textContent || '';
-      if (t.length < 90 && DISCLAIMER.test(t) && (!best || t.length < best.textContent.length)) best = el;
-    });
-    return best;
-  }
-  function findModelName() {
-    let found = null;
-    document.querySelectorAll('span,div,button,p').forEach(el => {
-      if (found || el.children.length) return;
-      const t = (el.textContent || '').trim();
-      if (!MODEL_NAME.test(t)) return;
-      const r = el.getBoundingClientRect();
-      if (r.height && r.bottom > innerHeight - 200) found = el;
-    });
-    return found;
-  }
-  function leftButtonsEdge(cy) {
-    let right = -1;
-    const half = innerWidth / 2;
-    document.querySelectorAll('button').forEach(b => {
-      if (toggle && toggle.contains(b)) return;
-      const r = b.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      const c = (r.top + r.bottom) / 2;
-      if (Math.abs(c - cy) < 14 && r.right < half) right = Math.max(right, r.right);
-    });
-    return right;
-  }
-  function clickablePart(text, action) {
-    const s = document.createElement('span');
-    s.textContent = text;
-    s.style.cssText = 'cursor:pointer;padding:2px 4px;border-radius:6px';
-    s.addEventListener('mousedown', e => e.preventDefault());
-    s.addEventListener('mouseenter', () => { s.style.background = 'rgba(128,128,128,.18)'; });
-    s.addEventListener('mouseleave', () => { s.style.background = 'transparent'; });
-    s.addEventListener('click', action);
-    return s;
-  }
-  function createToggle() {
-    if (toggle || !document.body) return;
-    toggle = document.createElement('div');
-    toggle.id = 'claude-tts-auto';
-    toggle.style.cssText = 'position:fixed;z-index:99999;user-select:none;white-space:nowrap';
-    menuPart = clickablePart(TOGGLE_TEXT, () => { menuOpen() ? closeMenu() : openMenu(); });
-    onOffPart = clickablePart('', () => {
-      autoOn = !autoOn;
-      save('claude-tts-auto', autoOn ? '1' : '0');
-      updateToggle();
-    });
-    toggle.appendChild(menuPart);
-    toggle.appendChild(onOffPart);
-    document.body.appendChild(toggle);
-    updateToggle();
-  }
-  function updateToggle() {
-    if (!toggle) return;
-    onOffPart.textContent = autoOn ? 'on' : 'off';
-    onOffPart.style.opacity = autoOn ? '1' : '.6';
-  }
-  function copyStyle(el, from) {
-    const s = getComputedStyle(from);
-    el.style.fontFamily = s.fontFamily;
-    el.style.fontSize = s.fontSize;
-    el.style.fontWeight = s.fontWeight;
-    el.style.letterSpacing = s.letterSpacing;
-    el.style.color = s.color;
-  }
-  function placeToggle() {
-    createToggle();
-    if (!toggle) return;
-    toggle.style.display = panelOpen ? 'none' : '';
-    if (panelOpen) { if (menuOpen()) closeMenu(); return; }
-    const now = performance.now();
-    if ((!disclaimer || !disclaimer.isConnected || !model || !model.isConnected) && now - lastSearch > 500) {
-      lastSearch = now; disclaimer = findDisclaimer(); model = findModelName();
-    }
-    const r = disclaimer && disclaimer.isConnected ? disclaimer.getBoundingClientRect() : null;
-    if (r && r.width > 0) {
-      disclaimer.style.visibility = 'hidden';
-      const cy = r.top + r.height / 2;
-      const edge = leftButtonsEdge(cy);
-      toggle.style.right = toggle.style.bottom = '';
-      toggle.style.top = cy + 'px';
-      if (edge > 0) {
-        toggle.style.left = (edge + GAP) + 'px';
-        toggle.style.transform = 'translateY(-50%)';
-      } else {
-        toggle.style.left = (r.left + r.width / 2) + 'px';
-        toggle.style.transform = 'translate(-50%,-50%)';
-      }
-      copyStyle(toggle, model && model.isConnected ? model : disclaimer);
-    } else {
-      toggle.style.left = toggle.style.top = '';
-      toggle.style.right = '24px'; toggle.style.bottom = '20px';
-      toggle.style.transform = 'none';
-      if (model && model.isConnected) copyStyle(toggle, model);
-      else { toggle.style.fontFamily = 'system-ui,sans-serif'; toggle.style.fontSize = '13px'; toggle.style.fontWeight = '400'; toggle.style.color = '#aaa'; }
-    }
-    if (menuOpen()) placeMenu();
-  }
-
-  // =====================================================================
-  // --- menu: voice and speed ---
-  let menu;
-  const menuOpen = () => menu && menu.style.display === 'block';
-  function createMenu() {
-    if (menu || !document.body) return;
-    menu = document.createElement('div');
-    menu.id = 'claude-tts-menu';
-    menu.style.cssText = 'position:fixed;z-index:100000;display:none;min-width:200px;padding:6px;border-radius:12px;' +
-      'background:#30302e;border:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.45)';
-    menu.addEventListener('mousedown', e => e.preventDefault());
-    document.body.appendChild(menu);
-  }
-  function drawMenu() {
-    menu.textContent = '';
-    const section = title => {
-      const h = document.createElement('div');
-      h.textContent = title;
-      h.style.cssText = 'opacity:.55;font-size:.85em;padding:6px 10px 2px';
-      menu.appendChild(h);
-    };
-    const item = (text, active, action) => {
-      const r = document.createElement('div');
-      r.style.cssText = 'display:flex;justify-content:space-between;gap:16px;padding:6px 10px;border-radius:8px;cursor:pointer';
-      r.addEventListener('mouseenter', () => { r.style.background = 'rgba(255,255,255,.08)'; });
-      r.addEventListener('mouseleave', () => { r.style.background = 'transparent'; });
-      const t = document.createElement('span'); t.textContent = text;
-      const c = document.createElement('span'); c.textContent = active ? '✓' : ''; c.style.color = '#5b9bff';
-      r.appendChild(t); r.appendChild(c);
-      r.addEventListener('click', () => { action(); drawMenu(); });
-      menu.appendChild(r);
-    };
-    section('Voice (Italian)');
-    item('Female (Chiara)', gender === 'f', () => { gender = 'f'; save('claude-tts-gen', 'f'); });
-    item('Male (Dolce)', gender === 'm', () => { gender = 'm'; save('claude-tts-gen', 'm'); });
-    section('Speed');
-    item('Slow', speed === SPEEDS.slow, () => { speed = SPEEDS.slow; save('claude-tts-vel', speed); });
-    item('Normal', speed === SPEEDS.normal, () => { speed = SPEEDS.normal; save('claude-tts-vel', speed); });
-    item('Fast', speed === SPEEDS.fast, () => { speed = SPEEDS.fast; save('claude-tts-vel', speed); });
-  }
-  function placeMenu() {
-    const r = toggle.getBoundingClientRect();
-    menu.style.left = r.left + 'px';
-    menu.style.bottom = (innerHeight - r.top + 8) + 'px';
-    copyStyle(menu, model && model.isConnected ? model : toggle);
-  }
-  function openMenu() { createMenu(); drawMenu(); placeMenu(); menu.style.display = 'block'; }
-  function closeMenu() { if (menu) menu.style.display = 'none'; }
 
   // =====================================================================
   // --- reading state ---
@@ -273,9 +110,7 @@
   }
   function inInputArea(e) {
     const m = inputRect();
-    if (m) return e.clientY >= m.top - 40;
-    if (toggle) return e.clientY >= toggle.getBoundingClientRect().top - 90;
-    return false;
+    return !!m && e.clientY >= m.top - 40;
   }
 
   // =====================================================================
@@ -294,7 +129,7 @@
   // =====================================================================
   // --- a click on a message = its read-aloud button ---
   // reading → stop | otherwise → read from the beginning
-  const ours = el => el.closest && (el.closest('#claude-tts-auto') || el.closest('#claude-tts-menu') || el.closest('#claude-tts-panel'));
+  const ours = el => el.closest && el.closest('#claude-tts-panel');
   const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role="button"],[role="menuitem"],[contenteditable="true"]';
   const isReadButton = b => b === readButton || READ_LABEL.test(b.getAttribute('aria-label') || '');
   function messageButton(el) {
@@ -319,7 +154,6 @@
   }
   document.addEventListener('click', e => {
     if (ours(e.target)) return;
-    if (menuOpen()) { closeMenu(); return; }
     const b = e.target.closest && e.target.closest('button');
     if (b) {
       if (e.isTrusted && b === readButton && reading && !stopped) { silence(); return; }
@@ -357,11 +191,6 @@
   setInterval(() => {
     if (reading && ctx && audioEnd && ctx.currentTime > audioEnd + 2) reading = false;
   }, 300);
-
-  (function loop() {
-    placeToggle();
-    requestAnimationFrame(loop);
-  })();
 
   // =====================================================================
   // --- presses the read-aloud button by itself, only for the reply to your message ---
@@ -524,7 +353,7 @@
 
   const PANEL_ROWS = [
     { label: 'Read aloud', value: () => autoOn ? 'On' : 'Off',
-      click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); updateToggle(); } },
+      click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
@@ -572,7 +401,6 @@
 
   setInterval(() => {
     const head = leafWith(PANEL_HEAD);
-    panelOpen = !!head;
     if (!head) return;
     if (document.getElementById('claude-tts-panel')) return;
     const lang = leafWith(PANEL_LANG);

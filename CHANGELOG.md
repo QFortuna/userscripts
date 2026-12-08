@@ -4,6 +4,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.4 — 2026-12-08
+- Removed the "Read aloud: on/off" switch under the input box and its menu. All settings are now only in Claude's dictation panel.
+- Claude's "can make mistakes" line is no longer hidden.
+
 ### 1.3 — 2026-12-08
 - All settings are now also in Claude's dictation panel, under Language: Read aloud, Space dictation, Voice, Speed.
 - New setting: Space dictation on/off.
