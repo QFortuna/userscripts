@@ -1,9 +1,13 @@
-# Changelog — Claude Talk and Listen
+# Changelog
 
-Newest first.
+All notable changes to the scripts in this repository. Newest first.
 
-### 1.7 — 2026-12-08
-- The script moved to its own folder. Install and update links changed; existing installs switch to the new link by themselves.
+## Claude Model Switch
+
+### 1.0 — 2026-12-08
+- First public version: one button cycles HKU → SNT → OPS; the model selector opens the effort choice directly.
+
+## Claude Talk and Listen
 
 ### 1.6 — 2026-12-08
 - New setting: Tap to read on/off (tap a message to read it or stop it).
