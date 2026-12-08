@@ -1,0 +1,56 @@
+# Claude Talk and Listen
+
+Talk to Claude without touching the mouse. You dictate with the Space key, the message is sent, and Claude's reply is read aloud by itself.
+
+## Features
+
+**Talk (read aloud)**
+- Reads Claude's reply aloud automatically, but only for replies to messages you sent in this tab. Opening an old chat stays silent.
+- Click any of Claude's messages to read it from the beginning. Click it again to stop.
+
+**Settings**
+
+All settings are in Claude's dictation panel (the panel with the microphone and **Language**). Under **Language** there is a **Claude Talk and Listen** section. Tap a row to change its value:
+
+| Setting | Values |
+|---|---|
+| Auto read | On / Off (read each reply aloud by itself) |
+| Tap to read | On / Off (tap a message to read it or stop it) |
+| Space dictation | On / Off (turns the Space shortcuts on or off) |
+| Voice | Default, Chiara (female), Dolce (male). Chiara and Dolce work for Italian only |
+| Speed | Slow, Normal, Fast |
+
+**Listen (dictation)**
+
+| Key | Action |
+|---|---|
+| Space twice, quickly | Start dictation |
+| Space during dictation | Stop dictation and send the message |
+
+- When dictation starts, any reading in progress stops, so the microphone does not record Claude's voice.
+- After a dictated message is sent, the reply is read aloud as usual.
+
+## Install
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
+2. Open the **[install link](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen/claude-talk-and-listen.user.js)**. Tampermonkey shows the install page.
+3. Click **Install** and reload claude.ai.
+
+On Android you can use a browser with extensions (for example Vivaldi or Kiwi) with Tampermonkey. If the link opens as plain text, save the file and use Tampermonkey → **Utilities** → **Import from file**.
+
+## Notes
+
+- Tested only on Vivaldi for Android with Tampermonkey. Other browsers may work but are untested.
+- Works on claude.ai with the interface in English or Italian.
+- Dictation uses Claude's own dictate button, so it must be available in your account and browser.
+- The keyboard shortcuts need a physical keyboard.
+- Settings are saved in your browser.
+- The script depends on claude.ai's page layout. If Claude changes its interface, parts of it may stop working until the script is updated.
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](../LICENSE)

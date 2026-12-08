@@ -6,10 +6,10 @@
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); the selector opens the effort choice directly
 // @version      1.0
 // @match        https://claude.ai/*
-// @homepageURL  https://github.com/QFortuna/userscripts
+// @homepageURL  https://github.com/QFortuna/userscripts/tree/main/claude-model-switch
 // @supportURL   https://github.com/QFortuna/userscripts/issues
-// @downloadURL  https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js
-// @updateURL    https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js
+// @downloadURL  https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch/claude-model-switch.user.js
+// @updateURL    https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch/claude-model-switch.user.js
 // @grant        none
 // @run-at       document-idle
 // ==/UserScript==
