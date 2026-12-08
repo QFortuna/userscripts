@@ -1,0 +1,206 @@
+// ==UserScript==
+// @name         Claude Model Switch
+// @namespace    https://github.com/QFortuna/userscripts
+// @author       Myroslav
+// @license      MIT
+// @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); the selector opens the effort choice directly
+// @version      1.0
+// @match        https://claude.ai/*
+// @homepageURL  https://github.com/QFortuna/userscripts
+// @supportURL   https://github.com/QFortuna/userscripts/issues
+// @downloadURL  https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js
+// @updateURL    https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js
+// @grant        none
+// @run-at       document-idle
+// ==/UserScript==
+
+(function () {
+  // Claude's own labels, in English and Italian
+  const SELECTOR = /(opus|sonnet|haiku|fable|mythos)\s*[\d.]+|^\s*(automatica|auto)\s*$/i;
+  const MODEL_NAME = /^(opus|sonnet|haiku|fable|mythos)\s*[\d.]*$/i;
+  const MODEL_ITEM = /^\s*(opus|sonnet|haiku|fable|mythos)\b/i;
+  const SEPARATOR = /^[·•|–—-]$/;
+  const MORE = /altri modelli|more models|other models/i;
+  const EFFORT = /^\s*(impegno|effort)\b/i;
+  const ITEMS = '[role="menuitem"],[role="menuitemradio"],[role="option"]';
+  const MENU = '[role="menu"],[role="listbox"]';
+  const POPPER = '[data-radix-popper-content-wrapper]';
+
+  // cms-hidden: menu invisible while the script picks the model
+  // otherwise: model items hidden, "Effort" menu invisible, its submenu visible
+  const css = document.createElement('style');
+  css.textContent =
+    'html.cms-hidden ' + POPPER + ',html.cms-hidden ' + MENU.replace(',', ',html.cms-hidden ') + '{opacity:0!important}' +
+    'html:not(.cms-hidden) [data-cms-model]{display:none!important}' +
+    'html:not(.cms-hidden) [data-cms-parent]{visibility:hidden!important;pointer-events:none!important}' +
+    'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}';
+  document.head.appendChild(css);
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function waitFor(f, max = 1500) {
+    for (let t = 0; t < max; t += 50) { const r = f(); if (r) return r; await sleep(50); }
+    return null;
+  }
+  const OPT = { bubbles: true, cancelable: true, view: window, button: 0, pointerId: 1, pointerType: 'mouse', isPrimary: true };
+
+  function findSelector() {
+    const t = document.querySelector('[data-testid="model-selector-dropdown"]');
+    if (t) return t;
+    return [...document.querySelectorAll('button')].reverse().find(b => {
+      const r = b.getBoundingClientRect();
+      const text = (b.textContent || '').trim();
+      return r.height && r.bottom > innerHeight - 250 && text.length < 40 && SELECTOR.test(text);
+    }) || null;
+  }
+
+  // hides the model name in the selector (still readable by scripts, but takes no space)
+  function hideName(sel) {
+    sel.querySelectorAll('*').forEach(el => {
+      if (el.children.length || el.dataset.cmsGone) return;
+      const t = (el.textContent || '').trim();
+      if (!MODEL_NAME.test(t) && !SEPARATOR.test(t)) return;
+      el.dataset.cmsGone = '1';
+      el.style.cssText += ';position:absolute!important;visibility:hidden!important;pointer-events:none!important';
+    });
+  }
+
+  // in the open menu, marks the model items and "More models"
+  function markModelItems() {
+    document.querySelectorAll(ITEMS).forEach(v => {
+      if (v.dataset.cmsChecked) return;
+      v.dataset.cmsChecked = '1';
+      const t = v.innerText || v.textContent || '';
+      if (MODEL_ITEM.test(t) || MORE.test(t)) v.dataset.cmsModel = '1';
+    });
+  }
+
+  const items = () => [...document.querySelectorAll(ITEMS)].filter(v => v.getBoundingClientRect().height > 0);
+
+  // --- effort choice opens directly, in place of the "Effort" menu ---
+  let effort = null; // { t: Effort item, parent: Effort menu, sub: submenu, dx, dy, start }
+  function openEffortNow() {
+    if (busy) return;
+    if (effort && !effort.t.isConnected) effort = null;
+    if (effort) return;
+    const t = items().find(v => !v.dataset.cmsOpened && EFFORT.test(v.innerText || v.textContent || ''));
+    if (!t) return;
+    t.dataset.cmsOpened = '1';
+    const parent = t.closest(MENU) || t.closest(POPPER) || t.parentElement;
+    parent.dataset.cmsParent = '1';
+    effort = { t, parent, sub: null, dx: 0, dy: 0, start: performance.now() };
+    t.dispatchEvent(new MouseEvent('click', OPT));
+  }
+  function placeEffort() {
+    const s = effort;
+    if (!s) return;
+    if (!s.t.isConnected) { effort = null; return; }
+    if (!s.sub || !s.sub.isConnected) {
+      s.sub = [...document.querySelectorAll(MENU)].find(m =>
+        m !== s.parent && !m.contains(s.t) && m.getBoundingClientRect().height > 0) || null;
+      s.dx = s.dy = 0;
+      if (s.sub) s.sub.dataset.cmsSub = '1';
+    }
+    if (!s.sub) {
+      // the submenu did not open: the "Effort" menu becomes visible again
+      if (performance.now() - s.start > 400) delete s.parent.dataset.cmsParent;
+      return;
+    }
+    s.parent.dataset.cmsParent = '1';
+    // bottom-right corner of the submenu = bottom-right corner of the "Effort" menu
+    const p = s.parent.getBoundingClientRect();
+    const r = s.sub.getBoundingClientRect();
+    s.dx = p.right - (r.right - s.dx);
+    s.dy = p.bottom - (r.bottom - s.dy);
+    s.sub.style.translate = s.dx + 'px ' + s.dy + 'px';
+  }
+
+  async function open(sel) {
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup'].forEach(t =>
+      sel.dispatchEvent(new (t.startsWith('pointer') ? PointerEvent : MouseEvent)(t, OPT)));
+    if (await waitFor(() => items().length, 300)) return true;
+    sel.dispatchEvent(new MouseEvent('click', OPT));
+    return !!await waitFor(() => items().length, 1000);
+  }
+
+  function close() {
+    (document.activeElement || document.body).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true }));
+  }
+
+  let busy = false;
+  async function choose(name) {
+    const sel = findSelector();
+    if (busy || !sel) return;
+    if (new RegExp('\\b' + name + '\\b', 'i').test(sel.textContent)) return;
+    busy = true;
+    document.documentElement.classList.add('cms-hidden');
+    const re = new RegExp('^\\s*' + name + '\\b', 'i');
+    const find = () => items().find(v => re.test(v.innerText || v.textContent || ''));
+    try {
+      if (!await open(sel)) throw 0;
+      // the "Effort" item of this menu must not open by itself
+      document.querySelectorAll(ITEMS).forEach(v => { v.dataset.cmsOpened = '1'; });
+      let v = find();
+      if (!v) {
+        const more = items().find(x => MORE.test(x.textContent || ''));
+        if (more) { more.dispatchEvent(new MouseEvent('click', OPT)); v = await waitFor(find); }
+      }
+      if (!v) throw 0;
+      v.dispatchEvent(new MouseEvent('click', OPT));
+    } catch (e) {
+      close();
+    } finally {
+      setTimeout(() => { document.documentElement.classList.remove('cms-hidden'); busy = false; }, 400);
+    }
+  }
+
+  // --- one button: HKU -> SNT -> OPS -> HKU ---
+  const CYCLE = ['Haiku', 'Sonnet', 'Opus'];
+  const SHORT = { Haiku: 'HKU', Sonnet: 'SNT', Opus: 'OPS' };
+  let bar = null, sel = null, lastLook = 0, button;
+  const current = () => (sel && sel.isConnected ? sel.textContent || '' : '').toLowerCase();
+  const currentModel = () => CYCLE.find(m => current().includes(m.toLowerCase())) || '';
+
+  function createBar() {
+    bar = document.createElement('div');
+    bar.id = 'claude-model-switch';
+    bar.style.cssText = 'position:fixed;z-index:99999;display:none;transform:translate(-100%,-50%);user-select:none;white-space:nowrap';
+    button = document.createElement('span');
+    button.style.cssText = 'cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:600;letter-spacing:.05em';
+    button.addEventListener('mousedown', e => e.preventDefault());
+    button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
+    button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
+    button.addEventListener('click', () => {
+      const i = CYCLE.indexOf(currentModel());
+      choose(CYCLE[(i + 1) % CYCLE.length]); // unknown model (i = -1) -> Haiku
+    });
+    bar.appendChild(button);
+    document.body.appendChild(bar);
+  }
+
+  (function loop() {
+    if (!bar && document.body) createBar();
+    markModelItems();
+    openEffortNow();
+    placeEffort();
+    const now = performance.now();
+    if ((!sel || !sel.isConnected) && now - lastLook > 500) { lastLook = now; sel = findSelector(); }
+    if (bar) {
+      const r = sel && sel.isConnected ? sel.getBoundingClientRect() : null;
+      if (r && r.width) {
+        hideName(sel);
+        const s = getComputedStyle(sel);
+        bar.style.display = 'flex';
+        bar.style.left = (r.left - 6) + 'px';
+        bar.style.top = (r.top + r.height / 2) + 'px';
+        bar.style.fontFamily = s.fontFamily;
+        bar.style.fontSize = s.fontSize;
+        bar.style.color = s.color;
+        const m = currentModel();
+        button.textContent = m ? SHORT[m] : '···';
+        button.title = m || 'Model not in the cycle (click for Haiku)';
+      } else bar.style.display = 'none';
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
