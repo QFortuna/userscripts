@@ -26,7 +26,7 @@ All settings are in Claude's dictation panel (the panel with the microphone and 
 |---|---|
 | Read aloud | On / Off |
 | Space dictation | On / Off (turns the Space shortcuts on or off) |
-| Voice | Default, Female (Chiara), Male (Dolce). Female and Male work for Italian only |
+| Voice | Default, Chiara (female), Dolce (male). Chiara and Dolce work for Italian only |
 | Speed | Slow, Normal, Fast |
 
 **Listen (dictation)**

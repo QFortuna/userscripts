@@ -4,6 +4,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.5 — 2026-12-08
+- Fixed: in the dictation panel the value now replaces Claude's "Auto" text instead of covering it.
+- Shorter voice names: Default, Chiara, Dolce.
+
 ### 1.4 — 2026-12-08
 - Removed the "Read aloud: on/off" switch under the input box and its menu. All settings are now only in Claude's dictation panel.
 - Claude's "can make mistakes" line is no longer hidden.

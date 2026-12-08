@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.4
+// @version      1.5
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -346,7 +346,7 @@
     return c;
   }
 
-  const VOICE_STEPS = [['', 'Default'], ['f', 'Female (Chiara)'], ['m', 'Male (Dolce)']];
+  const VOICE_STEPS = [['', 'Default'], ['f', 'Chiara'], ['m', 'Dolce']];
   const SPEED_STEPS = [[SPEEDS.slow, 'Slow'], [SPEEDS.normal, 'Normal'], [SPEEDS.fast, 'Fast']];
   const next = (steps, v) => steps[(steps.findIndex(x => x[0] === v) + 1) % steps.length];
   const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
@@ -377,7 +377,9 @@
       const row = cleanClone(langRow);
       const t = textLeaves(row);
       const labelNode = t[0];
-      let valueNode = t.length > 1 ? t[t.length - 1] : null;
+      // the value goes where "Auto" was; extra copies of it are emptied
+      const valueNode = t.length > 1 ? t[1] : null;
+      t.slice(2).forEach(n => { if (n.textContent.trim() === t[1].textContent.trim()) n.textContent = ''; });
       if (labelNode) labelNode.textContent = item.label;
       const refresh = () => {
         if (valueNode) valueNode.textContent = item.value();
