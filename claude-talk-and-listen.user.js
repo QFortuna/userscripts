@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.8
+// @version      1.9
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -117,14 +117,15 @@
   // =====================================================================
   // --- auto read-aloud starts only after a message you sent in this tab ---
   let waitingReply = false;
+  let armWait = () => { waitingReply = true; };   // replaced below by the watcher
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
-    if (ed && (ed.innerText || ed.value || '').trim()) waitingReply = true;
+    if (ed && (ed.innerText || ed.value || '').trim()) armWait();
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
-    if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) waitingReply = true;
+    if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
   }, true);
 
   // =====================================================================
@@ -195,25 +196,30 @@
 
   // =====================================================================
   // --- presses the read-aloud button by itself, only for the reply to your message ---
+  // The page is checked only while a reply is awaited: from the moment you send
+  // until the reply's read-aloud button appears (or 15 minutes pass).
   const seen = new WeakSet();
-  let firstRound = true, path = location.pathname;
-  setInterval(() => {
-    if (location.pathname !== path) {
-      if (/\/chat\//.test(path)) waitingReply = false;
-      path = location.pathname;
-    }
-    if (!autoOn) return;   // auto read is off: nothing to look for
-    const list = [...document.querySelectorAll('button')]
-      .filter(b => READ_LABEL.test(b.getAttribute('aria-label') || ''));
-    const fresh = list.filter(b => !seen.has(b));
-    list.forEach(b => seen.add(b));
-    if (firstRound) { firstRound = false; return; }
-    const last = list[list.length - 1];   // only the last message in the chat
-    if (autoOn && waitingReply && last && fresh.includes(last)) {
-      waitingReply = false;
-      press(last);
-    }
-  }, 1000);
+  let watchTimer = 0, watchPath = '', watchUntil = 0;
+  const readButtons = () => [...document.querySelectorAll('button')]
+    .filter(b => READ_LABEL.test(b.getAttribute('aria-label') || ''));
+  function stopWatch() {
+    waitingReply = false;
+    if (watchTimer) { clearInterval(watchTimer); watchTimer = 0; }
+  }
+  armWait = () => {
+    waitingReply = true;
+    if (!autoOn) return;                         // auto read is off: nothing to watch
+    readButtons().forEach(b => seen.add(b));     // buttons that exist now belong to old messages
+    watchPath = location.pathname;
+    watchUntil = Date.now() + 15 * 60 * 1000;
+    if (watchTimer) return;
+    watchTimer = setInterval(() => {
+      if (!autoOn || !waitingReply || location.pathname !== watchPath && /\/chat\//.test(watchPath) || Date.now() > watchUntil) return stopWatch();
+      const list = readButtons();
+      const last = list[list.length - 1];        // only the last message in the chat
+      if (last && !seen.has(last)) { stopWatch(); press(last); }
+    }, 700);
+  };
 
   // =====================================================================
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
@@ -252,7 +258,7 @@
     let n = 0;
     const t = setInterval(() => {
       const b = sendButton();
-      if (b && !b.disabled) { clearInterval(t); waitingReply = true; press(b); }
+      if (b && !b.disabled) { clearInterval(t); armWait(); press(b); }
       else if (++n > 60) clearInterval(t);
     }, 100);
   }

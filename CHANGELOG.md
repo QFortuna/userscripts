@@ -52,6 +52,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.9 — 2026-12-08
+- Auto read now watches the page only while a reply is awaited (from the moment you send a message until the reply's read-aloud button appears, at most 15 minutes). No periodic check while you read or idle.
+
 ### 1.8 — 2026-12-08
 - With "Auto read" off, the script no longer scans the page for read-aloud buttons every second.
 
