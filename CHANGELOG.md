@@ -4,6 +4,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.3 — 2026-12-08
+- Smaller gaps: about one space between the model button, the effort and ATM/MNL.
+- ATM/MNL now sit on the same line as the other labels.
+
 ### 1.2 — 2026-12-08
 - Fixed: the button no longer covers the buttons next to it. It now sits in the toolbar and takes its own space.
 - ATM/MNL now also work when "Automatic" or "Manual" is a separate button in the toolbar.

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.2
+// @version      1.3
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -35,7 +35,9 @@
     'html:not(.cms-hidden) [data-cms-parent]{visibility:hidden!important;pointer-events:none!important}' +
     'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}' +
     '[data-cms-short]{font-size:0!important}' +
-    '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs)}';
+    '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh);vertical-align:baseline}' +
+    '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important}' +
+    '[data-cms-row]{column-gap:0!important}';
   document.head.appendChild(css);
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -75,7 +77,11 @@
       const hit = SHORT_MODE.find(([re]) => re.test(t));
       if (!hit) { if (el.dataset.cmsShort) delete el.dataset.cmsShort; return; }
       if (el.dataset.cmsShort === hit[1]) return;
-      if (!el.dataset.cmsShort) el.style.setProperty('--cms-fs', getComputedStyle(el).fontSize);
+      if (!el.dataset.cmsShort) {
+        const cs = getComputedStyle(el);
+        el.style.setProperty('--cms-fs', cs.fontSize);
+        el.style.setProperty('--cms-lh', cs.lineHeight);
+      }
       el.dataset.cmsShort = hit[1];
     });
   }
@@ -181,7 +187,7 @@
   function createButton() {
     button = document.createElement('span');
     button.id = 'claude-model-switch';
-    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px 6px;margin:0 6px;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;white-space:nowrap';
+    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px .3em;margin:0;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;white-space:nowrap';
     button.addEventListener('mousedown', e => e.preventDefault());
     button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
@@ -195,7 +201,9 @@
   function shortenToolbar() {
     document.querySelectorAll('button').forEach(b => {
       const r = b.getBoundingClientRect();
-      if (r.height && r.bottom > innerHeight - 250) shortenMode(b);
+      if (!r.height || r.bottom < innerHeight - 250) return;
+      shortenMode(b);
+      if (b.querySelector('[data-cms-short]')) b.dataset.cmsTight = '1';
     });
   }
 
@@ -210,6 +218,9 @@
     if (button) {
       if (sel && sel.isConnected && sel.parentNode) {
         if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
+        // one space between the items: no extra gap in the row, little padding on the selector
+        sel.dataset.cmsTight = '1';
+        if (sel.parentNode.nodeType === 1) sel.parentNode.dataset.cmsRow = '1';
         hideName(sel);
         const s = getComputedStyle(sel);
         button.style.fontFamily = s.fontFamily;
