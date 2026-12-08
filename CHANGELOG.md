@@ -4,6 +4,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.4 — 2026-12-08
+- The model button, the effort and ATM/MNL are aligned to the left.
+
 ### 1.3 — 2026-12-08
 - Smaller gaps: about one space between the model button, the effort and ATM/MNL.
 - ATM/MNL now sit on the same line as the other labels.

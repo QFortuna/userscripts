@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.3
+// @version      1.4
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -37,7 +37,13 @@
     '[data-cms-short]{font-size:0!important}' +
     '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh);vertical-align:baseline}' +
     '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important}' +
-    '[data-cms-row]{column-gap:0!important}';
+    '[data-cms-row]{column-gap:0!important}' +
+    '[data-cms-tight],[data-cms-left]{margin-left:0!important;justify-content:flex-start!important}';
+
+  // the model button, effort and ATM/MNL line up on the left, with no push to the right
+  function alignLeft(el) {
+    for (let i = 0; el && i < 3 && el !== document.body; i++, el = el.parentElement) el.dataset.cmsLeft = '1';
+  }
   document.head.appendChild(css);
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -203,7 +209,7 @@
       const r = b.getBoundingClientRect();
       if (!r.height || r.bottom < innerHeight - 250) return;
       shortenMode(b);
-      if (b.querySelector('[data-cms-short]')) b.dataset.cmsTight = '1';
+      if (b.querySelector('[data-cms-short]')) { b.dataset.cmsTight = '1'; alignLeft(b); }
     });
   }
 
@@ -220,6 +226,7 @@
         if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
         // one space between the items: no extra gap in the row, little padding on the selector
         sel.dataset.cmsTight = '1';
+        alignLeft(sel);
         if (sel.parentNode.nodeType === 1) sel.parentNode.dataset.cmsRow = '1';
         hideName(sel);
         const s = getComputedStyle(sel);
