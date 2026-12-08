@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.1
+// @version      1.2
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -173,16 +173,15 @@
   // --- one button: HKU -> SNT -> OPS -> HKU ---
   const CYCLE = ['Haiku', 'Sonnet', 'Opus'];
   const SHORT = { Haiku: 'HKU', Sonnet: 'SNT', Opus: 'OPS' };
-  let bar = null, sel = null, lastLook = 0, button;
+  let sel = null, lastLook = 0, lastShort = 0, button = null;
   const current = () => (sel && sel.isConnected ? sel.textContent || '' : '').toLowerCase();
   const currentModel = () => CYCLE.find(m => current().includes(m.toLowerCase())) || '';
 
-  function createBar() {
-    bar = document.createElement('div');
-    bar.id = 'claude-model-switch';
-    bar.style.cssText = 'position:fixed;z-index:99999;display:none;transform:translate(-100%,-50%);user-select:none;white-space:nowrap';
+  // the button sits in the toolbar itself, just before the selector, so it takes real space
+  function createButton() {
     button = document.createElement('span');
-    button.style.cssText = 'cursor:pointer;padding:2px 6px;border-radius:6px;font-weight:600;letter-spacing:.05em';
+    button.id = 'claude-model-switch';
+    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px 6px;margin:0 6px;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;white-space:nowrap';
     button.addEventListener('mousedown', e => e.preventDefault());
     button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
@@ -190,33 +189,36 @@
       const i = CYCLE.indexOf(currentModel());
       choose(CYCLE[(i + 1) % CYCLE.length]); // unknown model (i = -1) -> Haiku
     });
-    bar.appendChild(button);
-    document.body.appendChild(bar);
+  }
+
+  // "Automatic" / "Manual" may sit in their own button in the toolbar, not in the selector
+  function shortenToolbar() {
+    document.querySelectorAll('button').forEach(b => {
+      const r = b.getBoundingClientRect();
+      if (r.height && r.bottom > innerHeight - 250) shortenMode(b);
+    });
   }
 
   (function loop() {
-    if (!bar && document.body) createBar();
+    if (!button && document.body) createButton();
     markModelItems();
     openEffortNow();
     placeEffort();
     const now = performance.now();
     if ((!sel || !sel.isConnected) && now - lastLook > 500) { lastLook = now; sel = findSelector(); }
-    if (bar) {
-      const r = sel && sel.isConnected ? sel.getBoundingClientRect() : null;
-      if (r && r.width) {
+    if (now - lastShort > 300) { lastShort = now; shortenToolbar(); }
+    if (button) {
+      if (sel && sel.isConnected && sel.parentNode) {
+        if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
         hideName(sel);
-        shortenMode(sel);
         const s = getComputedStyle(sel);
-        bar.style.display = 'flex';
-        bar.style.left = (r.left - 6) + 'px';
-        bar.style.top = (r.top + r.height / 2) + 'px';
-        bar.style.fontFamily = s.fontFamily;
-        bar.style.fontSize = s.fontSize;
-        bar.style.color = s.color;
+        button.style.fontFamily = s.fontFamily;
+        button.style.fontSize = s.fontSize;
+        button.style.color = s.color;
         const m = currentModel();
         button.textContent = m ? SHORT[m] : '···';
         button.title = m || 'Model not in the cycle (click for Haiku)';
-      } else bar.style.display = 'none';
+      } else if (button.isConnected) button.remove();
     }
     requestAnimationFrame(loop);
   })();
