@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to the scripts in this repository. Newest first.
+
+## Claude Talk and Listen
+
+### 1.2 — 2026-12-08
+- No code changes. Version bump to test automatic updates in Tampermonkey.
+
+### 1.1 — 2026-12-08
+- Removed the Ctrl+M shortcut. Dictation now uses only the Space key.
+
+### 1.0 — 2026-12-08
+- First public release.
+- Merges two earlier private scripts: auto read-aloud and Space-key dictation.
+- Auto read-aloud of Claude's replies, only for messages sent in the current tab.
+- "Read aloud: on/off" switch with a voice and speed menu (voice choice for Italian only).
+- Click a message to read it from the beginning; click again to stop.
+- Space twice starts dictation; Space during dictation stops it and sends the message.
+- Starting dictation stops any reading in progress, so the microphone does not record Claude's voice.
+- Works with the claude.ai interface in English and Italian.

@@ -48,6 +48,10 @@ On Android you can use a browser with extensions (for example Vivaldi or Kiwi) w
 - Settings (on/off, voice, speed) are saved in your browser.
 - The script depends on claude.ai's page layout. If Claude changes its interface, parts of it may stop working until the script is updated.
 
+### Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ### License
 
 [MIT](LICENSE)
