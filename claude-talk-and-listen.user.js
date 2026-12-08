@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.6
+// @version      1.7
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -404,11 +404,29 @@
     langRow.after(block);
   }
 
-  setInterval(() => {
+  // looks for the panel only when it can have appeared: after a click or when new text with its title is added
+  let panelTimer = 0;
+  function findPanel() {
+    panelTimer = 0;
+    if (document.getElementById('claude-tts-panel')) return;
     const head = leafWith(PANEL_HEAD);
     if (!head) return;
-    if (document.getElementById('claude-tts-panel')) return;
     const lang = leafWith(PANEL_LANG);
     if (lang) { try { buildPanel(head, lang); } catch (e) {} }
-  }, 300);
+  }
+  function askPanel(delay) {
+    if (panelTimer) return;
+    panelTimer = setTimeout(findPanel, delay);
+  }
+  const TITLE_ANY = /dictation settings|impostazioni dettatura/i;
+  new MutationObserver(list => {
+    for (const m of list) {
+      for (const n of m.addedNodes) {
+        const t = n.nodeType === 1 ? n.textContent : n.nodeType === 3 ? n.parentElement && n.parentElement.textContent : '';
+        if (t && t.length < 3000 && TITLE_ANY.test(t)) { askPanel(50); return; }
+      }
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  // the panel opens after your click: check shortly after it, and once more in case it is slow
+  document.addEventListener('click', () => { askPanel(250); setTimeout(() => askPanel(0), 900); }, true);
 })();
