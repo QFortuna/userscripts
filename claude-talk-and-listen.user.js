@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (voice and speed menu, click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send)
-// @version      1.1
+// @version      1.2
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
