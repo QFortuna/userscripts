@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.4
+// @version      1.5
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -75,7 +75,12 @@
   }
 
   // in the selector, "Automatic" / "Manual" are shown as three letters to save space
-  const SHORT_MODE = [[/^auto(matic[oa]?)?$/i, 'ATM'], [/^manual[ei]?$/i, 'MNL']];
+  const SHORT_MODE = [
+    [/^auto(matic[oa]?)?$/i, 'ATM'], [/^manual[ei]?$/i, 'MNL'],
+    // effort levels
+    [/^(basso|low)$/i, 'BSS'], [/^(medio|medium)$/i, 'MDO'], [/^(alto|high)$/i, 'LTO'],
+    [/^(massimo|max(imum)?)$/i, 'MSS'],
+  ];
   function shortenMode(sel) {
     sel.querySelectorAll('*').forEach(el => {
       if (el.children.length) return;
@@ -197,10 +202,43 @@
     button.addEventListener('mousedown', e => e.preventDefault());
     button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
+    // long press (0.8 s): writes a short layout report of the toolbar into the message box
+    let pressTimer = null, pressed = false;
+    button.addEventListener('pointerdown', () => {
+      pressed = false;
+      pressTimer = setTimeout(() => { pressed = true; reportLayout(); }, 800);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t =>
+      button.addEventListener(t, () => clearTimeout(pressTimer)));
+    button.addEventListener('contextmenu', e => e.preventDefault());
     button.addEventListener('click', () => {
+      if (pressed) { pressed = false; return; }
       const i = CYCLE.indexOf(currentModel());
       choose(CYCLE[(i + 1) % CYCLE.length]); // unknown model (i = -1) -> Haiku
     });
+  }
+
+  function reportLayout() {
+    let row = button.parentElement;
+    for (let i = 0; i < 3 && row && row.parentElement; i++) row = row.parentElement;
+    const lines = [];
+    const walk = (el, depth) => {
+      if (depth > 6) return;
+      const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+      if (!r.width) return;
+      const text = el.children.length ? '' : ' "' + (el.textContent || '').trim().slice(0, 15) + '"';
+      lines.push('-'.repeat(depth) + el.tagName.toLowerCase() + ' x' + Math.round(r.left) + ' w' + Math.round(r.width) +
+        ' ' + cs.display + (cs.columnGap !== 'normal' ? ' gap' + cs.columnGap : '') +
+        ' m' + cs.marginLeft + '/' + cs.marginRight + ' p' + cs.paddingLeft + '/' + cs.paddingRight +
+        (cs.minWidth !== '0px' && cs.minWidth !== 'auto' ? ' min' + cs.minWidth : '') +
+        (cs.justifyContent !== 'normal' ? ' j:' + cs.justifyContent : '') + (cs.flexGrow !== '0' ? ' grow' : '') + text);
+      [...el.children].forEach(c => { if (c.tagName !== 'svg') walk(c, depth + 1); });
+    };
+    walk(row, 0);
+    const box = document.querySelector('div[contenteditable="true"]');
+    if (!box) return;
+    box.focus();
+    document.execCommand('insertText', false, 'LAYOUT ' + innerWidth + '\n' + lines.join('\n').slice(0, 6000));
   }
 
   // "Automatic" / "Manual" may sit in their own button in the toolbar, not in the selector
@@ -208,6 +246,7 @@
     document.querySelectorAll('button').forEach(b => {
       const r = b.getBoundingClientRect();
       if (!r.height || r.bottom < innerHeight - 250) return;
+      if (b.closest(MENU) || b.closest(POPPER)) return; // not inside open menus
       shortenMode(b);
       if (b.querySelector('[data-cms-short]')) { b.dataset.cmsTight = '1'; alignLeft(b); }
     });

@@ -9,6 +9,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.5 — 2026-12-08
+- Effort shown as three capital letters: BSS (Low), MDO (Medium), LTO (High), MSS (Max).
+- Temporary: a long press on the model button writes a short layout report into the message box (to fix spacing problems).
+
 ### 1.4 — 2026-12-08
 - The model button, the effort and ATM/MNL are aligned to the left.
 

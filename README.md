@@ -74,6 +74,7 @@ Change Claude's model with one click, without opening the menu.
 - If another model is active (for example Fable), the button shows **···** and a click switches to Haiku.
 - The model name is hidden inside the selector, so the button takes its place.
 - In the selector, **Automatic** and **Manual** are shortened to **ATM** and **MNL**.
+- The effort is shortened too: **BSS** (Low), **MDO** (Medium), **LTO** (High), **MSS** (Max).
 - Clicking the selector opens the effort choice directly, without the extra menu step. The model items are hidden from that menu, because the button already switches models.
 
 ### 📦 Install
