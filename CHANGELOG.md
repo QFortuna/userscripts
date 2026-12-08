@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### Removed — 2026-12-08
+- The script was removed from this repository. Last version: 1.11.
+
 ### 1.11 — 2026-12-08
 - Faster on slow devices (e-readers): the script no longer runs 60 times a second. It wakes only when the page changes, and skips work that is already done.
 
