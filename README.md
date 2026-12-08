@@ -28,7 +28,6 @@ Talk to Claude without touching the mouse. You dictate with the Space key, the m
 |---|---|
 | Space twice, quickly | Start dictation |
 | Space during dictation | Stop dictation and send the message |
-| Ctrl+M | Turn dictation on or off without sending |
 
 - When dictation starts, any reading in progress stops, so the microphone does not record Claude's voice.
 - After a dictated message is sent, the reply is read aloud as usual.

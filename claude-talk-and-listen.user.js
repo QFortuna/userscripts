@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (voice and speed menu, click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send, Ctrl+M = on/off)
-// @version      1.0
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies (voice and speed menu, click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send)
+// @version      1.1
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -381,7 +381,7 @@
   }, 1000);
 
   // =====================================================================
-  // --- DICTATION: Space x2 = start; Space while dictating = stop and send; Ctrl+M = on/off ---
+  // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
   function toast(t) {
@@ -445,13 +445,6 @@
   }, true);
 
   window.addEventListener('keydown', e => {
-    if (e.ctrlKey && !e.altKey && !e.shiftKey && e.code === 'KeyM') {
-      e.preventDefault();
-      e.stopPropagation();
-      toggleDictation();
-      return;
-    }
-
     const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
     if (!onlySpace) { lastSpace = 0; return; }
 
