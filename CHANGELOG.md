@@ -52,6 +52,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.8 — 2026-12-08
+- With "Auto read" off, the script no longer scans the page for read-aloud buttons every second.
+
 ### 1.7 — 2026-12-08
 - Lighter on slow devices: the settings panel is no longer searched for 3 times a second. The script looks for it only after a click, or when its title appears on the page.
 

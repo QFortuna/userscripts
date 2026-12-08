@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.7
+// @version      1.8
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -202,6 +202,7 @@
       if (/\/chat\//.test(path)) waitingReply = false;
       path = location.pathname;
     }
+    if (!autoOn) return;   // auto read is off: nothing to look for
     const list = [...document.querySelectorAll('button')]
       .filter(b => READ_LABEL.test(b.getAttribute('aria-label') || ''));
     const fresh = list.filter(b => !seen.has(b));
