@@ -42,6 +42,7 @@ On Android you can use a browser with extensions (for example Vivaldi or Kiwi) w
 
 ### Notes
 
+- Tested only on Vivaldi for Android with Tampermonkey. Other browsers may work but are untested.
 - Works on claude.ai with the interface in English or Italian.
 - Dictation uses Claude's own dictate button, so it must be available in your account and browser.
 - The keyboard shortcuts need a physical keyboard.
