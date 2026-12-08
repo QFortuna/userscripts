@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.5
+// @version      1.6
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -31,6 +31,7 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
   let spaceOn = load('claude-tts-space', '1') === '1';
+  let tapOn = load('claude-tts-tap', '1') === '1';
 
   // =====================================================================
   // --- voice WebSocket: set voice and speed ---
@@ -160,7 +161,7 @@
       if (READ_LABEL.test(b.getAttribute('aria-label') || '')) newReading(b);
       return;
     }
-    if (!e.isTrusted || e.button !== 0 || inInputArea(e)) return;
+    if (!tapOn || !e.isTrusted || e.button !== 0 || inInputArea(e)) return;
     if (e.target.closest(INTERACTIVE)) return;
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;   // you are selecting text
@@ -352,8 +353,10 @@
   const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
 
   const PANEL_ROWS = [
-    { label: 'Read aloud', value: () => autoOn ? 'On' : 'Off',
+    { label: 'Auto read', value: () => autoOn ? 'On' : 'Off',
       click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
+    { label: 'Tap to read', value: () => tapOn ? 'On' : 'Off',
+      click: () => { tapOn = !tapOn; save('claude-tts-tap', tapOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),

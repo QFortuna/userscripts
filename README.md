@@ -24,7 +24,8 @@ All settings are in Claude's dictation panel (the panel with the microphone and 
 
 | Setting | Values |
 |---|---|
-| Read aloud | On / Off |
+| Auto read | On / Off (read each reply aloud by itself) |
+| Tap to read | On / Off (tap a message to read it or stop it) |
 | Space dictation | On / Off (turns the Space shortcuts on or off) |
 | Voice | Default, Chiara (female), Dolce (male). Chiara and Dolce work for Italian only |
 | Speed | Slow, Normal, Fast |

@@ -4,6 +4,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.6 — 2026-12-08
+- New setting: Tap to read on/off (tap a message to read it or stop it).
+- "Read aloud" setting renamed to "Auto read".
+
 ### 1.5 — 2026-12-08
 - Fixed: in the dictation panel the value now replaces Claude's "Auto" text instead of covering it.
 - Shorter voice names: Default, Chiara, Dolce.
