@@ -4,6 +4,12 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.3 — 2026-12-08
+- All settings are now also in Claude's dictation panel, under Language: Read aloud, Space dictation, Voice, Speed.
+- New setting: Space dictation on/off.
+- Voice can be set back to Claude's default voice.
+- Fixed: the "Read aloud" switch no longer covers Claude's dictation panel.
+
 ### 1.2 — 2026-12-08
 - No code changes. Version bump to test automatic updates in Tampermonkey.
 

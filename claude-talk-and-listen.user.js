@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (voice and speed menu, click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send)
-// @version      1.2
+// @version      1.3
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -34,6 +34,8 @@
   let gender = load('claude-tts-gen', '');
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
+  let spaceOn = load('claude-tts-space', '1') === '1';
+  let panelOpen = false;   // Claude's dictation panel is open
 
   // =====================================================================
   // --- voice WebSocket: set voice and speed ---
@@ -132,6 +134,8 @@
   function placeToggle() {
     createToggle();
     if (!toggle) return;
+    toggle.style.display = panelOpen ? 'none' : '';
+    if (panelOpen) { if (menuOpen()) closeMenu(); return; }
     const now = performance.now();
     if ((!disclaimer || !disclaimer.isConnected || !model || !model.isConnected) && now - lastSearch > 500) {
       lastSearch = now; disclaimer = findDisclaimer(); model = findModelName();
@@ -290,7 +294,7 @@
   // =====================================================================
   // --- a click on a message = its read-aloud button ---
   // reading → stop | otherwise → read from the beginning
-  const ours = el => el.closest && (el.closest('#claude-tts-auto') || el.closest('#claude-tts-menu'));
+  const ours = el => el.closest && (el.closest('#claude-tts-auto') || el.closest('#claude-tts-menu') || el.closest('#claude-tts-panel'));
   const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role="button"],[role="menuitem"],[contenteditable="true"]';
   const isReadButton = b => b === readButton || READ_LABEL.test(b.getAttribute('aria-label') || '');
   function messageButton(el) {
@@ -445,6 +449,8 @@
   }, true);
 
   window.addEventListener('keydown', e => {
+    if (!spaceOn) return;
+
     const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
     if (!onlySpace) { lastSpace = 0; return; }
 
@@ -480,4 +486,96 @@
       lastSpace = now;
     }
   }, true);
+
+  // =====================================================================
+  // --- settings inside Claude's dictation panel, under "Language" ---
+  const PANEL_HEAD = /^(impostazioni dettatura|dictation settings)$/i;
+  const PANEL_LANG = /^(lingua|language)$/i;
+  function leafWith(re) {
+    for (const el of document.querySelectorAll('div,span,p,h2,h3,h4,label,button')) {
+      if (el.children.length || !re.test((el.textContent || '').trim())) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) return el;
+    }
+    return null;
+  }
+  // the highest ancestor of el that does not contain other
+  function rowOf(el, other) {
+    let r = el;
+    while (r.parentElement && r.parentElement !== document.body && !r.parentElement.contains(other)) r = r.parentElement;
+    return r;
+  }
+  function textLeaves(root) {
+    const out = [];
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim()) out.push(n);
+    return out;
+  }
+  function cleanClone(el) {
+    const c = el.cloneNode(true);
+    [c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
+    return c;
+  }
+
+  const VOICE_STEPS = [['', 'Default'], ['f', 'Female (Chiara)'], ['m', 'Male (Dolce)']];
+  const SPEED_STEPS = [[SPEEDS.slow, 'Slow'], [SPEEDS.normal, 'Normal'], [SPEEDS.fast, 'Fast']];
+  const next = (steps, v) => steps[(steps.findIndex(x => x[0] === v) + 1) % steps.length];
+  const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
+
+  const PANEL_ROWS = [
+    { label: 'Read aloud', value: () => autoOn ? 'On' : 'Off',
+      click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); updateToggle(); } },
+    { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
+      click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
+    { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
+      click: () => { gender = next(VOICE_STEPS, gender)[0]; save('claude-tts-gen', gender); } },
+    { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),
+      click: () => { speed = next(SPEED_STEPS, speed)[0]; save('claude-tts-vel', speed); } },
+  ];
+
+  function buildPanel(head, lang) {
+    const headRow = rowOf(head, lang);
+    const langRow = rowOf(lang, head);
+    const block = document.createElement('div');
+    block.id = 'claude-tts-panel';
+
+    const h = cleanClone(headRow);
+    const ht = textLeaves(h);
+    if (ht[0]) ht[0].textContent = 'Claude Talk and Listen';
+    block.appendChild(h);
+
+    PANEL_ROWS.forEach(item => {
+      const row = cleanClone(langRow);
+      const t = textLeaves(row);
+      const labelNode = t[0];
+      let valueNode = t.length > 1 ? t[t.length - 1] : null;
+      if (labelNode) labelNode.textContent = item.label;
+      const refresh = () => {
+        if (valueNode) valueNode.textContent = item.value();
+        else if (labelNode) labelNode.textContent = item.label + ': ' + item.value();
+      };
+      refresh();
+      row.style.cursor = 'pointer';
+      row.addEventListener('pointerdown', e => e.stopPropagation());
+      row.addEventListener('mousedown', e => e.stopPropagation());
+      row.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        item.click();
+        refresh();
+      });
+      block.appendChild(row);
+    });
+
+    langRow.after(block);
+  }
+
+  setInterval(() => {
+    const head = leafWith(PANEL_HEAD);
+    panelOpen = !!head;
+    if (!head) return;
+    if (document.getElementById('claude-tts-panel')) return;
+    const lang = leafWith(PANEL_LANG);
+    if (lang) { try { buildPanel(head, lang); } catch (e) {} }
+  }, 300);
 })();

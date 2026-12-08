@@ -22,6 +22,14 @@ Talk to Claude without touching the mouse. You dictate with the Space key, the m
   - Speed: Slow, Normal or Fast.
 - Click any of Claude's messages to read it from the beginning. Click it again to stop.
 
+**Settings in Claude's dictation panel**
+- Open Claude's dictation settings (the panel with the microphone and **Language**). Under **Language** you find a **Claude Talk and Listen** section:
+  - Read aloud: On / Off
+  - Space dictation: On / Off (turns the Space shortcuts on or off)
+  - Voice: Default, Female (Chiara), Male (Dolce)
+  - Speed: Slow, Normal, Fast
+- Tap a row to change its value.
+
 **Listen (dictation)**
 
 | Key | Action |
