@@ -9,6 +9,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.9 — 2026-12-08
+- The buttons are on the right again, as in Claude's own layout.
+- Same small gap between the model button, the effort and ATM/MNL.
+
 ### 1.8 — 2026-12-08
 - Fixed: the smaller padding now really applies (Claude's own styles were winning), so the gaps are smaller.
 - The layout report also shows the model button, the selector and hidden boxes.
@@ -24,7 +28,7 @@ All notable changes to the scripts in this repository. Newest first.
 - Temporary: a long press on the model button writes a short layout report into the message box (to fix spacing problems).
 
 ### 1.4 — 2026-12-08
-- The model button, the effort and ATM/MNL are aligned to the left.
+- The model button, the effort and ATM/MNL are aligned to the left (undone in 1.9).
 
 ### 1.3 — 2026-12-08
 - Smaller gaps: about one space between the model button, the effort and ATM/MNL.

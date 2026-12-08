@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.8
+// @version      1.9
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -37,24 +37,25 @@
     '[data-cms-gone]{display:none!important}' +
     '[data-cms-short]{font-size:0!important}' +
     '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs);line-height:var(--cms-lh);vertical-align:baseline}' +
-    '[data-cms-tight]{padding-left:.3em!important;padding-right:.3em!important;column-gap:.2em!important;min-width:0!important;width:auto!important}' +
-    '[data-cms-row]{column-gap:0!important}' +
-    '[data-cms-tight],[data-cms-left]{margin-left:0!important;justify-content:flex-start!important}';
+    '[data-cms-short]{margin-left:0!important;margin-right:0!important}';
 
   // inline !important wins over Claude's own !important classes
   function tighten(el) {
     el.dataset.cmsTight = '1';
     const st = el.style;
-    st.setProperty('padding-left', '4px', 'important');
-    st.setProperty('padding-right', '4px', 'important');
-    st.setProperty('column-gap', '2px', 'important');
+    st.setProperty('padding-left', '2px', 'important');
+    st.setProperty('padding-right', '2px', 'important');
+    st.setProperty('column-gap', '0', 'important');
     st.setProperty('min-width', '0', 'important');
-    st.setProperty('margin-left', '0', 'important');
-  }
-
-  // the model button, effort and ATM/MNL line up on the left, with no push to the right
-  function alignLeft(el) {
-    for (let i = 0; el && i < 3 && el !== document.body; i++, el = el.parentElement) el.dataset.cmsLeft = '1';
+    // inner boxes: no extra margin or padding around the short label
+    el.querySelectorAll('*').forEach(c => {
+      if (!c.querySelector('[data-cms-short]') && !c.dataset.cmsShort) return;
+      c.style.setProperty('margin-left', '0', 'important');
+      c.style.setProperty('margin-right', '0', 'important');
+      c.style.setProperty('padding-left', '0', 'important');
+      c.style.setProperty('padding-right', '0', 'important');
+      c.style.setProperty('column-gap', '0', 'important');
+    });
   }
   document.head.appendChild(css);
 
@@ -216,7 +217,7 @@
   function createButton() {
     button = document.createElement('span');
     button.id = 'claude-model-switch';
-    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px .3em;margin:0;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap';
+    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px;margin:0;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap';
     button.addEventListener('mousedown', e => e.preventDefault());
     button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
@@ -272,7 +273,7 @@
       if (!r.height || r.bottom < innerHeight - 250) return;
       if (b.closest(MENU) || b.closest(POPPER)) return; // not inside open menus
       shortenMode(b);
-      if (b.querySelector('[data-cms-short]')) { tighten(b); alignLeft(b); }
+      if (b.querySelector('[data-cms-short]')) tighten(b);
     });
   }
 
@@ -289,8 +290,6 @@
         if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
         // one space between the items: no extra gap in the row, little padding on the selector
         tighten(sel);
-        alignLeft(sel);
-        if (sel.parentNode.nodeType === 1) sel.parentNode.dataset.cmsRow = '1';
         hideName(sel);
         const s = getComputedStyle(sel);
         button.style.fontFamily = s.fontFamily;
