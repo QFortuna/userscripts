@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.11 — 2026-12-08
+- Faster on slow devices (e-readers): the script no longer runs 60 times a second. It wakes only when the page changes, and skips work that is already done.
+
 ### 1.10 — 2026-12-08
 - Fixed: ATM/MNL no longer sit a little higher than the other labels.
 

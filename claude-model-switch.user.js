@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.10
+// @version      1.11
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -277,7 +277,12 @@
     });
   }
 
-  (function loop() {
+  // runs only when the page changes (MutationObserver), never on a fixed fast timer.
+  // Every write below is skipped when nothing changes, so our own edits do not wake it again.
+  let lastRun = 0, timer = 0, heavyAt = 0;
+  function tick() {
+    timer = 0;
+    lastRun = performance.now();
     if (!button && document.body) createButton();
     markModelItems();
     openEffortNow();
@@ -288,18 +293,33 @@
     if (button) {
       if (sel && sel.isConnected && sel.parentNode) {
         if (button.nextSibling !== sel) sel.parentNode.insertBefore(button, sel);
-        // one space between the items: no extra gap in the row, little padding on the selector
-        tighten(sel);
-        hideName(sel);
-        const s = getComputedStyle(sel);
-        button.style.fontFamily = s.fontFamily;
-        button.style.fontSize = s.fontSize;
-        button.style.color = s.color;
+        // layout work: only when the selector changed since the last time
+        const sig = sel.textContent;
+        if (sig !== button.dataset.cmsSig) {
+          button.dataset.cmsSig = sig;
+          tighten(sel);
+          hideName(sel);
+          const s = getComputedStyle(sel);
+          button.style.fontFamily = s.fontFamily;
+          button.style.fontSize = s.fontSize;
+          button.style.color = s.color;
+        }
         const m = currentModel();
-        button.textContent = m ? SHORT[m] : '···';
-        button.title = m || 'Model not in the cycle (click for Haiku)';
+        const label = m ? SHORT[m] : '···';
+        if (button.textContent !== label) button.textContent = label;
+        const title = m || 'Model not in the cycle (click for Haiku)';
+        if (button.title !== title) button.title = title;
       } else if (button.isConnected) button.remove();
     }
-    requestAnimationFrame(loop);
-  })();
+    // the effort submenu needs a few quick passes while it opens and settles
+    if (effort) schedule(60);
+  }
+  function schedule(delay) {
+    if (timer) return;
+    const wait = Math.max(delay || 0, 150 - (performance.now() - lastRun), 0);
+    timer = setTimeout(tick, wait);
+  }
+  new MutationObserver(() => schedule(0)).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(() => schedule(0), 2000);   // safety net
+  schedule(0);
 })();
