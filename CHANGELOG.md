@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.7 — 2026-12-08
+- Fixed: the long press for the layout report now works on touch screens.
+
 ### 1.6 — 2026-12-08
 - Fixed: the hidden model name no longer leaves an empty space in the selector, so the effort no longer looks pushed to the right.
 

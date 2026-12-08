@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
-// @version      1.6
+// @version      1.7
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -205,7 +205,7 @@
   function createButton() {
     button = document.createElement('span');
     button.id = 'claude-model-switch';
-    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px .3em;margin:0;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;white-space:nowrap';
+    button.style.cssText = 'display:inline-flex;align-items:center;flex:none;cursor:pointer;padding:2px .3em;margin:0;border-radius:6px;font-weight:600;letter-spacing:.05em;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;white-space:nowrap';
     button.addEventListener('mousedown', e => e.preventDefault());
     button.addEventListener('mouseenter', () => { button.style.background = 'rgba(128,128,128,.18)'; });
     button.addEventListener('mouseleave', () => { button.style.background = 'transparent'; });
@@ -215,9 +215,14 @@
       pressed = false;
       pressTimer = setTimeout(() => { pressed = true; reportLayout(); }, 800);
     });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(t =>
+    ['pointerup', 'pointerleave'].forEach(t =>
       button.addEventListener(t, () => clearTimeout(pressTimer)));
-    button.addEventListener('contextmenu', e => e.preventDefault());
+    // on touch screens a long press fires "contextmenu" (and may cancel the pointer)
+    button.addEventListener('contextmenu', e => {
+      e.preventDefault();
+      clearTimeout(pressTimer);
+      if (!pressed) { pressed = true; reportLayout(); }
+    });
     button.addEventListener('click', () => {
       if (pressed) { pressed = false; return; }
       const i = CYCLE.indexOf(currentModel());
