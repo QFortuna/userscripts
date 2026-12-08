@@ -2,6 +2,11 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Claude Insert Chat Link
+
+### 1.0 — 2026-12-08
+- First public version: Alt+U inserts the link of the current chat into the message box.
+
 ## Claude Model Switch
 
 ### 1.4 — 2026-12-08

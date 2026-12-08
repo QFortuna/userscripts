@@ -6,6 +6,7 @@ Userscripts for [Tampermonkey](https://www.tampermonkey.net/) and similar manage
 |---|---|---|
 | 🎙️ [Claude Talk and Listen](#claude-talk-and-listen) | Hands-free voice for claude.ai: replies are read aloud automatically, and you dictate with the Space key | ⬇️ [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js) |
 | 🔁 [Claude Model Switch](#claude-model-switch) | One button cycles Haiku, Sonnet and Opus; the model selector opens the effort choice directly | ⬇️ [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-model-switch.user.js) |
+| 🔗 [Claude Insert Chat Link](#claude-insert-chat-link) | Alt+U puts the link of the current chat into the message box | ⬇️ [Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-insert-chat-link.user.js) |
 
 ---
 
@@ -86,6 +87,30 @@ Change Claude's model with one click, without opening the menu.
 - Works on claude.ai with the interface in English or Italian.
 - Only the models your account offers can be selected.
 - The script depends on claude.ai's page layout. If Claude changes its interface, parts of it may stop working until the script is updated.
+
+---
+
+<a id="claude-insert-chat-link"></a>
+## 🔗 Claude Insert Chat Link
+
+Put the link of the current chat into your message with one shortcut.
+
+### ✨ Features
+
+- ⌨️ **Alt+U** inserts the link of the chat you are in at the cursor in the message box, followed by a space.
+- 🧭 Useful to reference this chat in your own message, for example to save it in your notes or index.
+- 📋 The link goes only into the message box. The clipboard is not touched.
+
+### 📦 Install
+
+1. Install [Tampermonkey](https://www.tampermonkey.net/) in your browser.
+2. Open the **[install link](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-insert-chat-link.user.js)** and click **Install**.
+3. Reload claude.ai.
+
+### 📌 Notes
+
+- Needs a physical keyboard.
+- Works with any keyboard layout, because it reads the U key by its position.
 
 ---
 
