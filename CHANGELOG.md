@@ -4,6 +4,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Model Switch
 
+### 1.1 — 2026-12-08
+- In the model selector, "Automatic" and "Manual" are shown as **ATM** and **MNL** to save space.
+
 ### 1.0 — 2026-12-08
 - First public version: one button cycles HKU → SNT → OPS; the model selector opens the effort choice directly.
 

@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); the selector opens the effort choice directly
-// @version      1.0
+// @description  One button next to claude.ai's model selector cycles HKU → SNT → OPS (Haiku, Sonnet, Opus); Automatic/Manual shown as ATM/MNL; the selector opens the effort choice directly
+// @version      1.1
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -33,7 +33,9 @@
     'html.cms-hidden ' + POPPER + ',html.cms-hidden ' + MENU.replace(',', ',html.cms-hidden ') + '{opacity:0!important}' +
     'html:not(.cms-hidden) [data-cms-model]{display:none!important}' +
     'html:not(.cms-hidden) [data-cms-parent]{visibility:hidden!important;pointer-events:none!important}' +
-    'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}';
+    'html:not(.cms-hidden) [data-cms-sub]{visibility:visible!important;pointer-events:auto!important}' +
+    '[data-cms-short]{font-size:0!important}' +
+    '[data-cms-short]::after{content:attr(data-cms-short);font-size:var(--cms-fs)}';
   document.head.appendChild(css);
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -61,6 +63,20 @@
       if (!MODEL_NAME.test(t) && !SEPARATOR.test(t)) return;
       el.dataset.cmsGone = '1';
       el.style.cssText += ';position:absolute!important;visibility:hidden!important;pointer-events:none!important';
+    });
+  }
+
+  // in the selector, "Automatic" / "Manual" are shown as three letters to save space
+  const SHORT_MODE = [[/^auto(matic[oa]?)?$/i, 'ATM'], [/^manual[ei]?$/i, 'MNL']];
+  function shortenMode(sel) {
+    sel.querySelectorAll('*').forEach(el => {
+      if (el.children.length) return;
+      const t = (el.textContent || '').trim();
+      const hit = SHORT_MODE.find(([re]) => re.test(t));
+      if (!hit) { if (el.dataset.cmsShort) delete el.dataset.cmsShort; return; }
+      if (el.dataset.cmsShort === hit[1]) return;
+      if (!el.dataset.cmsShort) el.style.setProperty('--cms-fs', getComputedStyle(el).fontSize);
+      el.dataset.cmsShort = hit[1];
     });
   }
 
@@ -189,6 +205,7 @@
       const r = sel && sel.isConnected ? sel.getBoundingClientRect() : null;
       if (r && r.width) {
         hideName(sel);
+        shortenMode(sel);
         const s = getComputedStyle(sel);
         bar.style.display = 'flex';
         bar.style.left = (r.left - 6) + 'px';
