@@ -53,7 +53,8 @@ On Android you can use a browser with extensions (for example Vivaldi or Kiwi) w
 
 ### 📌 Notes
 
-- Tested only on Vivaldi for Android with Tampermonkey. Other browsers may work but are untested.
+- Tested on an Onyx Boox Kon-Tiki 2 e-reader (Android) with Vivaldi and Tampermonkey. Other browsers and devices may work but are untested.
+- Built to be light on slow devices such as e-readers: no frequent scanning of the page. Auto read looks for the reply only after you send a message, the settings panel is searched for only after a click or when it appears, and everything else reacts to your own key presses and clicks.
 - Works on claude.ai with the interface in English or Italian.
 - Dictation uses Claude's own dictate button, so it must be available in your account and browser.
 - The keyboard shortcuts need a physical keyboard.
