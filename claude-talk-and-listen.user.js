@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.12
+// @version      1.13
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -229,11 +229,32 @@
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = big
+    d.style.cssText = big === 'quote'
+      ? 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:none;max-width:80vw;text-align:center;font:600 20px sans-serif;line-height:1.3;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff'
+      : big
       ? 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:none;font:42px sans-serif;line-height:1.2'
       : 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), 1500);
+    setTimeout(() => d.remove(), big === 'quote' ? 4000 : 1500);
+  }
+
+  // a random sentence from a random message of this chat (yours or Claude's)
+  const USER_MSG = '[data-testid="user-message"]';
+  const CLAUDE_MSG = '.font-claude-response, .font-claude-message';
+  function randomQuote() {
+    const msgs = [...document.querySelectorAll(USER_MSG + ', ' + CLAUDE_MSG)]
+      .filter(m => !m.parentElement.closest(USER_MSG + ', ' + CLAUDE_MSG));
+    for (let tries = 0; tries < 10 && msgs.length; tries++) {
+      const m = msgs[Math.floor(Math.random() * msgs.length)];
+      const who = m.matches(USER_MSG) ? '👤 ' : '🤖 ';
+      const parts = (m.innerText || '').split(/(?<=[.!?…])\s+|\n+/)
+        .map(x => x.trim()).filter(x => x.split(/\s+/).length >= 4);
+      if (!parts.length) continue;
+      let words = parts[Math.floor(Math.random() * parts.length)].split(/\s+/);
+      const cut = words.length > 20;
+      return who + words.slice(0, 20).join(' ') + (cut ? '…' : '');
+    }
+    return null;
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
@@ -291,7 +312,9 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
+    const q = randomQuote();
+    if (q) toast(q, 'quote');
+    else toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
   }
 
   document.addEventListener('click', e => {

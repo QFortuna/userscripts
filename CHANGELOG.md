@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.13 — 2026-12-09
+- Space x2 now shows a random sentence from a random message of the current chat (👤 yours, 🤖 Claude's), for 4 seconds, with no background. In an empty chat: the 3 random emoji as before.
+
 ### 1.12 — 2026-12-09
 - Space x2 window is now 1 second (was 0.5).
 - Dictation ON/OFF is now shown as 3 random emoji, 3 times bigger, with no background.
