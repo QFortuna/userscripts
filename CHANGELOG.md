@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.51 — 2026-12-09
+- Grammar check: shorter. Only a few words around the error are shown, not the whole sentence. The wrong words are underlined and the right words are right under them, a little bigger.
+
 ### 1.50 — 2026-12-09
 - Grammar check: under your underlined sentence, centred and a little bigger, you now see the right version.
 - Only serious errors for B2 are shown. Minor ones are skipped.
