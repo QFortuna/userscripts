@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.24 — 2026-12-09
+- Settings moved from Claude's dictation panel to the Tampermonkey menu (click the Tampermonkey icon on claude.ai). Lighter: the script no longer watches every change of the page to find the panel.
+
 ### 1.23 — 2026-12-09
 - Lighter: the check for the end of the voice runs only while something is read (before: every 0.3 s, always).
 - Lighter: the search for Claude's dictation panel runs only after a click on a button, not after every click on the page.

@@ -3,19 +3,24 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.23
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
+// @version      1.24
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
 // @downloadURL  https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js
 // @updateURL    https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js
-// @grant        none
+// @grant        GM_registerMenuCommand
+// @grant        GM_unregisterMenuCommand
+// @grant        unsafeWindow
 // @sandbox      raw
 // @run-at       document-start
 // ==/UserScript==
 
 (function () {
+  // the page's own window: needed to change its WebSocket
+  const W = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
+
   // Claude's own labels, in English and Italian
   const READ_LABEL = /read aloud|leggi ad alta voce/i;
   const SEND_LABEL = /send|invia|retry|riprova|regenerate|rigenera/i;
@@ -35,8 +40,8 @@
 
   // =====================================================================
   // --- voice WebSocket: set voice and speed ---
-  const OrigWS = window.WebSocket;
-  window.WebSocket = function (url, p) {
+  const OrigWS = W.WebSocket;
+  W.WebSocket = function (url, p) {
     let u = String(url);
     if (!/text_to_speech/.test(u)) return p ? new OrigWS(url, p) : new OrigWS(url);
     try {
@@ -49,8 +54,8 @@
     } catch (e) {}
     return p ? new OrigWS(u, p) : new OrigWS(u);
   };
-  window.WebSocket.prototype = OrigWS.prototype;
-  Object.assign(window.WebSocket, OrigWS);
+  W.WebSocket.prototype = OrigWS.prototype;
+  Object.assign(W.WebSocket, OrigWS);
 
   // =====================================================================
   // --- reading state ---
@@ -84,7 +89,7 @@
 
   function press(b) {
     const r = b.getBoundingClientRect();
-    const o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
+    const o = { bubbles: true, cancelable: true, view: W, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
     b.dispatchEvent(new PointerEvent('pointerdown', o));
     b.dispatchEvent(new MouseEvent('mousedown', o));
     b.dispatchEvent(new PointerEvent('pointerup', o));
@@ -142,7 +147,6 @@
   // =====================================================================
   // --- a click on a message = its read-aloud button ---
   // reading → stop | otherwise → read from the beginning
-  const ours = el => el.closest && el.closest('#claude-tts-panel');
   const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role="button"],[role="menuitem"],[contenteditable="true"]';
   const isReadButton = b => b === readButton || READ_LABEL.test(b.getAttribute('aria-label') || '');
   function messageButton(el) {
@@ -166,7 +170,6 @@
     restart();
   }
   document.addEventListener('click', e => {
-    if (ours(e.target)) return;
     const b = e.target.closest && e.target.closest('button');
     if (b) {
       if (e.isTrusted && b === readButton && reading && !stopped) { silence(); return; }
@@ -183,7 +186,7 @@
 
   // =====================================================================
   // --- audio chunks: needed to stop the voice and know when it ends ---
-  const S = AudioBufferSourceNode.prototype;
+  const S = W.AudioBufferSourceNode.prototype;
   const origStart = S.start;
   S.start = function (when, ...rest) {
     const res = origStart.call(this, when, ...rest);
@@ -291,7 +294,7 @@
     }
   }, true);
 
-  window.addEventListener('keydown', e => {
+  W.addEventListener('keydown', e => {
     if (!spaceOn) return;
 
     const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
@@ -330,46 +333,19 @@
   }, true);
 
   // =====================================================================
-  // --- settings inside Claude's dictation panel, under "Language" ---
-  const PANEL_HEAD = /^(impostazioni dettatura|dictation settings)$/i;
-  const PANEL_LANG = /^(lingua|language)$/i;
-  function leafWith(re) {
-    for (const el of document.querySelectorAll('div,span,p,h2,h3,h4,label,button')) {
-      if (el.children.length || !re.test((el.textContent || '').trim())) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width && r.height) return el;
-    }
-    return null;
-  }
-  // the highest ancestor of el that does not contain other
-  function rowOf(el, other) {
-    let r = el;
-    while (r.parentElement && r.parentElement !== document.body && !r.parentElement.contains(other)) r = r.parentElement;
-    return r;
-  }
-  function textLeaves(root) {
-    const out = [];
-    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim()) out.push(n);
-    return out;
-  }
-  function cleanClone(el) {
-    const c = el.cloneNode(true);
-    [c, ...c.querySelectorAll('[id]')].forEach(x => x.removeAttribute('id'));
-    return c;
-  }
-
+  // --- settings in the Tampermonkey menu ---
   const VOICE_STEPS = [['', 'Default'], ['f', 'Chiara'], ['m', 'Dolce']];
   const SPEED_STEPS = [[SPEEDS.slow, 'Slow'], [SPEEDS.normal, 'Normal'], [SPEEDS.fast, 'Fast']];
   const next = (steps, v) => steps[(steps.findIndex(x => x[0] === v) + 1) % steps.length];
   const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
+  const onOff = v => v ? 'On' : 'Off';
 
-  const PANEL_ROWS = [
-    { label: 'Auto read', value: () => autoOn ? 'On' : 'Off',
+  const MENU = [
+    { label: 'Auto read', value: () => onOff(autoOn),
       click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
-    { label: 'Tap to read', value: () => tapOn ? 'On' : 'Off',
+    { label: 'Tap to read', value: () => onOff(tapOn),
       click: () => { tapOn = !tapOn; save('claude-tts-tap', tapOn ? '1' : '0'); } },
-    { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
+    { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
       click: () => { gender = next(VOICE_STEPS, gender)[0]; save('claude-tts-gen', gender); } },
@@ -377,71 +353,12 @@
       click: () => { speed = next(SPEED_STEPS, speed)[0]; save('claude-tts-vel', speed); } },
   ];
 
-  function buildPanel(head, lang) {
-    const headRow = rowOf(head, lang);
-    const langRow = rowOf(lang, head);
-    const block = document.createElement('div');
-    block.id = 'claude-tts-panel';
-
-    const h = cleanClone(headRow);
-    const ht = textLeaves(h);
-    if (ht[0]) ht[0].textContent = 'Claude Talk and Listen';
-    block.appendChild(h);
-
-    PANEL_ROWS.forEach(item => {
-      const row = cleanClone(langRow);
-      const t = textLeaves(row);
-      const labelNode = t[0];
-      // the value goes where "Auto" was; extra copies of it are emptied
-      const valueNode = t.length > 1 ? t[1] : null;
-      t.slice(2).forEach(n => { if (n.textContent.trim() === t[1].textContent.trim()) n.textContent = ''; });
-      if (labelNode) labelNode.textContent = item.label;
-      const refresh = () => {
-        if (valueNode) valueNode.textContent = item.value();
-        else if (labelNode) labelNode.textContent = item.label + ': ' + item.value();
-      };
-      refresh();
-      row.style.cursor = 'pointer';
-      row.addEventListener('pointerdown', e => e.stopPropagation());
-      row.addEventListener('mousedown', e => e.stopPropagation());
-      row.addEventListener('click', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        item.click();
-        refresh();
-      });
-      block.appendChild(row);
-    });
-
-    langRow.after(block);
+  let menuIds = [];
+  function buildMenu() {
+    if (typeof GM_registerMenuCommand !== 'function') return;
+    menuIds.forEach(id => { try { GM_unregisterMenuCommand(id); } catch (e) {} });
+    menuIds = MENU.map(item => GM_registerMenuCommand(item.label + ': ' + item.value(),
+      () => { item.click(); buildMenu(); }, { autoClose: false }));
   }
-
-  // looks for the panel only when it can have appeared: after a click or when new text with its title is added
-  let panelTimer = 0;
-  function findPanel() {
-    panelTimer = 0;
-    if (document.getElementById('claude-tts-panel')) return;
-    const head = leafWith(PANEL_HEAD);
-    if (!head) return;
-    const lang = leafWith(PANEL_LANG);
-    if (lang) { try { buildPanel(head, lang); } catch (e) {} }
-  }
-  function askPanel(delay) {
-    if (panelTimer) return;
-    panelTimer = setTimeout(findPanel, delay);
-  }
-  const TITLE_ANY = /dictation settings|impostazioni dettatura/i;
-  new MutationObserver(list => {
-    for (const m of list) {
-      for (const n of m.addedNodes) {
-        const t = n.nodeType === 1 ? n.textContent : n.nodeType === 3 ? n.parentElement && n.parentElement.textContent : '';
-        if (t && t.length < 3000 && TITLE_ANY.test(t)) { askPanel(50); return; }
-      }
-    }
-  }).observe(document.documentElement, { childList: true, subtree: true });
-  // the panel opens after a click on a button: check shortly after it, and once more in case it is slow
-  document.addEventListener('click', e => {
-    if (!(e.target.closest && e.target.closest('button,[role="button"],[role="menuitem"]'))) return;
-    askPanel(250); setTimeout(() => askPanel(0), 900);
-  }, true);
+  buildMenu();
 })();
