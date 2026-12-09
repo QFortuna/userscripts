@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.41 — 2026-12-09
+- Grammar check: when Google is too busy ("high demand"), the script waits and tries again twice, then tries the other model, before showing an error.
+
 ### 1.40 — 2026-12-09
 - Grammar check uses gemini-3.1-flash-lite (gemini-2.5-flash-lite is no longer available to new users). If Google refuses a model, the next cheap one is tried by itself.
 

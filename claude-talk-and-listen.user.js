@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.40
+// @version      1.41
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -433,8 +433,8 @@
     const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters and obvious speech-recognition slips. '
       + 'If the text is not mainly in Italian, set lang to "other". Otherwise give score 0-100 for grammar and word choice for a B2 learner (100 = no errors), '
       + 'and in fix the single most important error as "wrong → right" (a few words), or "" if there is none.\n\nText:\n' + text;
-    ask(0);
-    function ask(m) {
+    ask(0, 0);
+    function ask(m, tries) {
     GM_xmlhttpRequest({
       method: 'POST',
       url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
@@ -453,7 +453,12 @@
             let msg = '';
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
             // model retired or not offered to this key: try the next one
-            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1);
+            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+            // too busy ("high demand"): wait and try again, then try the other model
+            if (r.status === 429 || r.status >= 500) {
+              if (tries < 2) return setTimeout(() => ask(m, tries + 1), 2000 * (tries + 1));
+              if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+            }
             toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
           }
