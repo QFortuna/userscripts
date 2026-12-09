@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.27
+// @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
+// @version      1.28
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -32,7 +32,8 @@
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
-  let autoOn = load('claude-tts-auto', '0') === '1';   // off by default
+  let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
+  let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let spaceOn = load('claude-tts-space', '1') === '1';
 
   // =====================================================================
@@ -154,18 +155,80 @@
   }
   armWait = () => {
     waitingReply = true;
-    if (!autoOn) return;                         // auto read is off: nothing to watch
+    stopRsvp();
+    if (!autoMode) return;                       // auto read is off: nothing to watch
     readButtons().forEach(b => seen.add(b));     // buttons that exist now belong to old messages
     watchPath = location.pathname;
     watchUntil = Date.now() + 15 * 60 * 1000;
     if (watchTimer) return;
     watchTimer = setInterval(() => {
-      if (!autoOn || !waitingReply || location.pathname !== watchPath && /\/chat\//.test(watchPath) || Date.now() > watchUntil) return stopWatch();
+      if (!autoMode || !waitingReply || location.pathname !== watchPath && /\/chat\//.test(watchPath) || Date.now() > watchUntil) return stopWatch();
       const list = readButtons();
       const last = list[list.length - 1];        // only the last message in the chat
-      if (last && !seen.has(last)) { stopWatch(); press(last); }
+      if (last && !seen.has(last)) { stopWatch(); if (autoMode === 2) startRsvp(last); else press(last); }
     }, 700);
   };
+
+  // =====================================================================
+  // --- RSVP: the reply shown one word at a time, in the middle of the screen ---
+  // Click the word = pause / go on. Esc = close.
+  let rsvpBox = null, rsvpTimer = 0;
+
+  // the text of the message that owns this read-aloud button (code blocks left out)
+  function messageText(b) {
+    const count = el => [...el.querySelectorAll('button')].filter(x => READ_LABEL.test(x.getAttribute('aria-label') || '')).length;
+    let el = b;
+    for (let p = el.parentElement; p && p !== document.body && count(p) <= 1
+         && !p.querySelector('[data-testid="user-message"], [contenteditable="true"], textarea'); p = p.parentElement) el = p;
+    const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,div,td,th,blockquote,tr';
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let out = '', lastBlock = null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const p = n.parentElement;
+      if (!p || p.closest('pre,button,svg,style,script')) continue;
+      const blk = p.closest(BLOCK);
+      if (out && blk !== lastBlock) out += ' ';
+      out += n.textContent;
+      lastBlock = blk;
+    }
+    return out;
+  }
+
+  function stopRsvp() {
+    clearTimeout(rsvpTimer);
+    if (rsvpBox) { rsvpBox.remove(); rsvpBox = null; }
+  }
+
+  function startRsvp(b) {
+    stopRsvp();
+    const words = messageText(b).split(/\s+/).filter(Boolean);
+    if (!words.length || !document.body) return;
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#222;color:#fff;padding:24px 40px;border-radius:16px;font:600 42px sans-serif;text-align:center;min-width:240px;max-width:90vw;cursor:pointer;user-select:none';
+    document.body.appendChild(box);
+    rsvpBox = box;
+    let i = 0, paused = false;
+    const delay = w => {
+      let d = 60000 / rsvpWpm;
+      if (/[.!?…]$/.test(w)) d *= 2.2;          // end of a sentence: a longer pause
+      else if (/[,;:]$/.test(w)) d *= 1.6;
+      else if (w.length > 9) d *= 1.3;          // long word: a little longer
+      return d;
+    };
+    const step = () => {
+      if (rsvpBox !== box) return;
+      if (i >= words.length) return stopRsvp();
+      const w = words[i++];
+      box.textContent = w;
+      rsvpTimer = setTimeout(step, delay(w));
+    };
+    box.addEventListener('click', () => {
+      paused = !paused;
+      if (paused) clearTimeout(rsvpTimer); else step();
+    });
+    step();
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') stopRsvp(); }, true);
 
   // =====================================================================
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
@@ -217,7 +280,7 @@
   function toggleDictation() {
     const b = dictateButton();
     if (!b) { toast('Dictate button not found'); return; }
-    if (!dictating) stopReading();
+    if (!dictating) { stopReading(); stopRsvp(); }
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
@@ -270,14 +333,18 @@
 
   // =====================================================================
   // --- settings in the Tampermonkey menu ---
+  const AUTO_STEPS = [[0, 'Off'], [1, 'Voice'], [2, 'RSVP']];
+  const RSVP_STEPS = [[200, '200'], [300, '300'], [400, '400'], [500, '500']];
   const SPEED_STEPS = [[SPEEDS.slow, 'Slow'], [SPEEDS.normal, 'Normal'], [SPEEDS.fast, 'Fast']];
   const next = (steps, v) => steps[(steps.findIndex(x => x[0] === v) + 1) % steps.length];
   const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
   const onOff = v => v ? 'On' : 'Off';
 
   const MENU = [
-    { label: 'Auto read', value: () => onOff(autoOn),
-      click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
+    { label: 'Auto read', value: () => labelOf(AUTO_STEPS, autoMode),
+      click: () => { autoMode = next(AUTO_STEPS, autoMode)[0]; save('claude-tts-auto', autoMode); } },
+    { label: 'RSVP speed', value: () => labelOf(RSVP_STEPS, rsvpWpm) + ' wpm',
+      click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),

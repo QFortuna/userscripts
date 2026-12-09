@@ -17,13 +17,16 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 **What it does**
 
 - **Dictation with Space.** Space twice starts dictation. Space again stops it and sends the message.
-- **Auto read** (off by default). Every reply to your message is read aloud by itself, like the auto-play in Google Gemini.
+- **Auto read** (off by default). Every reply to your message is played by itself. Two ways, you choose one:
+  - **Voice:** the reply is read aloud, like the auto-play in Google Gemini.
+  - **RSVP:** the reply appears one word at a time in the middle of the screen. Click the word to pause or go on. Esc closes it. Code blocks are skipped.
 
 **Settings**
 
 In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click a setting to change it.
 
-- Auto read: on / off
+- Auto read: off / voice / RSVP
+- RSVP speed: 200, 300, 400 or 500 words per minute
 - Space dictation: on / off
 - Speed: slow, normal or fast
 
