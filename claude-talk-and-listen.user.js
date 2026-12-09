@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.33
+// @version      1.34
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -35,7 +35,7 @@
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let spaceOn = load('claude-tts-space', '1') === '1';
-  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when dictation starts, off by default
+  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when a message is sent, off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -100,11 +100,12 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
-    if (ed && (ed.innerText || ed.value || '').trim()) armWait();
+    if (ed && (ed.innerText || ed.value || '').trim()) { armWait(); showEmoji(); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
+    if (b && b.matches(SEND_BUTTON)) showEmoji();   // also the send click made by the script after dictation
   }, true);
 
   // =====================================================================
@@ -274,9 +275,11 @@
     }
     return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
   }
-  // 3 random emoji, big, in the middle of the screen, no background
+  // 3 random emoji, big, in the middle of the screen, no background; shown when a message is sent
+  let lastEmoji = 0;
   function showEmoji() {
-    if (!emojiOn || !document.body) return;
+    if (!emojiOn || !document.body || Date.now() - lastEmoji < 1000) return;
+    lastEmoji = Date.now();
     const d = document.createElement('div');
     d.textContent = randomEmoji() + randomEmoji() + randomEmoji();
     d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;font:56px sans-serif;line-height:1.2;white-space:nowrap';
@@ -325,7 +328,6 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    showEmoji();
   }
 
   document.addEventListener('click', e => {
@@ -389,7 +391,7 @@
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
-    { label: 'Emoji on dictation', value: () => onOff(emojiOn),
+    { label: 'Emoji on send', value: () => onOff(emojiOn),
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),
       click: () => { speed = next(SPEED_STEPS, speed)[0]; save('claude-tts-vel', speed); } },

@@ -42,7 +42,7 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Auto read: off / voice / RSVP
 - RSVP speed: 200, 300, 400 or 500 words per minute
 - Space dictation: on / off
-- Emoji on dictation: on / off (off by default). When dictation starts or stops with Space twice, 3 random emoji appear in the middle of the screen for a moment.
+- Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
 - Speed: slow, normal or fast
 
 **Notes**

@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.34 — 2026-12-09
+- The 3 random emoji now appear when a message is sent (Enter, the send button, or Space while dictating), not when dictation starts. The setting is now called "Emoji on send" (still off by default; your choice is kept).
+
 ### 1.33 — 2026-12-09
 - Removed the option "RSVP without vowels".
 
