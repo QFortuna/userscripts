@@ -55,6 +55,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.12 — 2026-12-09
+- Space x2 window is now 1 second (was 0.5).
+- Dictation ON/OFF is now shown as 3 random emoji, 3 times bigger, with no background.
+
 ### 1.11 — 2026-12-09
 - The random emoji now comes from all emoji, not from a short list.
 

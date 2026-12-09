@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.11
+// @version      1.12
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -225,11 +225,13 @@
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
-  function toast(t) {
+  function toast(t, big) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
+    d.style.cssText = big
+      ? 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:none;font:42px sans-serif;line-height:1.2'
+      : 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 1500);
   }
@@ -289,7 +291,7 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    toast(randomEmoji() + ' ' + (dictating ? 'Dictation ON' : 'Dictation OFF') + (info ? ' (' + info + ')' : ''));
+    toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
   }
 
   document.addEventListener('click', e => {
@@ -327,7 +329,7 @@
     if (!inTextField()) e.preventDefault();
 
     const interval = now - lastSpace;
-    if (interval < 500) {
+    if (interval < 1000) {
       e.preventDefault();
       e.stopPropagation();
       lastSpace = 0;
