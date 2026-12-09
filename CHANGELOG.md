@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.48 — 2026-12-09
+- Grammar check: new, shorter prompt for Gemini. Clear steps, a rule for choosing between several errors (the one you are most likely to repeat), and the key rule repeated at the end.
+
 ### 1.47 — 2026-12-09
 - Grammar check is now a challenge: it shows only your sentence with the mistakes underlined. The right version is not shown, you find it yourself.
 
