@@ -17,7 +17,6 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 - 🔛 **Space twice:** start dictation. **Space:** stop and send.
 - 🔛 Outside the text box, Space does not scroll the page (so the first press of Space x2 does not move it). To scroll, use the mouse wheel, the arrows or Page Down.
 - 🔛 Replies to your messages are read aloud automatically.
-- 🔛 Tap a message to read it. Tap again to stop.
 - Settings (auto read, tap to read, Space, voice, speed) are in the Tampermonkey menu: on claude.ai, click the Tampermonkey icon and click a setting to change it. 🔛 marks what you can turn on or off.
 
 Dictation needs a physical keyboard. Without one, auto read still works: every reply plays aloud by itself, like the auto-play in Google Gemini. Works with claude.ai in English or Italian.
