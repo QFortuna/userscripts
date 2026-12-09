@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.16
+// @version      1.17
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -226,17 +226,15 @@
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
-  function toast(t, big) {
+  function toast(t, style) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = big === 'quote'
+    d.style.cssText = style === 'quote'
       ? 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;max-width:80vw;text-align:center;font:600 20px sans-serif;line-height:1.3;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff'
-      : big
-      ? 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;pointer-events:none;background:none;font:42px sans-serif;line-height:1.2'
       : 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), big === 'quote' ? 4000 : 1500);
+    setTimeout(() => d.remove(), style === 'quote' ? 4000 : 1500);
   }
 
   // a random sentence from a random Claude message of this chat (any message, not only the last ones)
@@ -307,28 +305,14 @@
     if (reading && !stopped) stop();
   }
 
-  // every emoji the browser knows (skin-tone swatches left out), built once on first use
-  let EMOJIS = null;
-  function randomEmoji() {
-    if (!EMOJIS) {
-      EMOJIS = [];
-      for (let c = 0x1F300; c <= 0x1FAFF; c++) {
-        if (c >= 0x1F3FB && c <= 0x1F3FF) continue;
-        const ch = String.fromCodePoint(c);
-        if (/\p{Emoji_Presentation}/u.test(ch)) EMOJIS.push(ch);
-      }
-    }
-    return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-  }
 
-  function toggleDictation(info) {
+  function toggleDictation() {
     const b = dictateButton();
     if (!b) { toast('Dictate button not found'); return; }
     if (!dictating) stopReading();
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
   }
 
   document.addEventListener('click', e => {
@@ -370,7 +354,7 @@
       e.stopPropagation();
       lastSpace = 0;
       if (inTextField()) removeSpace();
-      toggleDictation(interval + ' ms');
+      toggleDictation();
     } else {
       lastSpace = now;
     }
