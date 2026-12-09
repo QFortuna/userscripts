@@ -55,6 +55,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.50 — 2026-12-09
+- Grammar check: under your underlined sentence, centred and a little bigger, you now see the right version.
+- Only serious errors for B2 are shown. Minor ones are skipped.
+
 ### 1.49 — 2026-12-09
 - Grammar check: the prompt no longer mentions voice dictation or speech-recognition slips. Every error counts; only punctuation, capital letters and style are ignored.
 

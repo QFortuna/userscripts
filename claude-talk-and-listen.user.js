@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.49
+// @version      1.50
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -413,15 +413,21 @@
     return el;
   }
 
-  // only your sentence, with the mistakes underlined: the right version is not shown (a challenge: find it yourself).
+  // your sentence with the mistakes underlined, and under it, centred and a little bigger, the right version.
   // White box, black text and border: clear on e-ink. Middle of the screen, 10 seconds.
-  function grammarCard(wrong) {
+  function grammarCard(wrong, right) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:#fff;color:#000;border:3px solid #000;padding:20px 28px;border-radius:16px;text-align:left;font:32px sans-serif;line-height:1.4;white-space:nowrap';
     d.append(marked(wrong));
+    if (right) {
+      const r = document.createElement('div');
+      r.textContent = right;
+      r.style.cssText = 'margin:14px 0 6px;text-align:center;font-size:1.2em';
+      d.append(r);
+    }
     document.body.appendChild(d);
-    // each sentence stays on one line: if the box is wider than the screen, the text gets smaller (down to 12 px)
+    // each sentence stays on one line: if the box is wider than the screen, both lines get smaller together (down to 12 px)
     const avail = (W.innerWidth || 800) * 0.94, width = d.getBoundingClientRect().width;
     if (width > avail) d.style.fontSize = Math.max(12, Math.floor(32 * avail / width)) + 'px';
     setTimeout(() => d.remove(), 10000);
@@ -439,13 +445,14 @@
     if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
     toast('Grammar check…');
     const prompt = 'You check the Italian of a learner at level B2.\n\n'
-      + 'Task: find the one sentence with the most important real error of grammar or word choice that a B2 learner should know.\n\n'
+      + 'Task: find the one sentence with the most serious real error of grammar or word choice for a B2 learner. Ignore minor errors that do not matter at B2.\n\n'
       + 'Ignore punctuation, capital letters and style.\n\n'
       + 'If several errors compete, pick the one the learner is most likely to repeat.\n\n'
-      + 'Answer with two fields:\n'
+      + 'Answer with three fields:\n'
       + '- lang: "it" if the text is mainly Italian, otherwise "other".\n'
-      + '- wrong: the chosen sentence copied exactly as written, with [[double square brackets]] around the wrong words. Use "" if there is no error worth knowing.\n\n'
-      + 'Remember: one sentence only, or "" if there is nothing worth knowing.\n\nText:\n' + text;
+      + '- wrong: the chosen sentence copied exactly as written, with [[double square brackets]] around the wrong words. Use "" if there is no serious error.\n'
+      + '- right: the same sentence corrected, without brackets. Use "" if wrong is "".\n\n'
+      + 'Remember: one sentence only, or "" in wrong and right if there is no serious error.\n\nText:\n' + text;
     ask(0, 0);
     function ask(m, tries) {
     GM_xmlhttpRequest({
@@ -456,7 +463,7 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, wrong: { type: 'STRING' } }, required: ['lang', 'wrong'] },
+          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, wrong: { type: 'STRING' }, right: { type: 'STRING' } }, required: ['lang', 'wrong', 'right'] },
         },
       }),
       timeout: 15000,
@@ -478,7 +485,7 @@
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
           const wrong = (out.wrong || '').trim();
-          if (wrong) grammarCard(wrong);   // no correction worth knowing: nothing is shown
+          if (wrong) grammarCard(wrong, (out.right || '').trim());   // no serious error: nothing is shown
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),
