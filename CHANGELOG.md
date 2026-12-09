@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.49 — 2026-12-09
+- Grammar check: the prompt no longer mentions voice dictation or speech-recognition slips. Every error counts; only punctuation, capital letters and style are ignored.
+
 ### 1.48 — 2026-12-09
 - Grammar check: new, shorter prompt for Gemini. Clear steps, a rule for choosing between several errors (the one you are most likely to repeat), and the key rule repeated at the end.
 

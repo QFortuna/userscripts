@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.48
+// @version      1.49
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -438,9 +438,9 @@
     if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
     if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
     toast('Grammar check…');
-    const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice.\n\n'
+    const prompt = 'You check the Italian of a learner at level B2.\n\n'
       + 'Task: find the one sentence with the most important real error of grammar or word choice that a B2 learner should know.\n\n'
-      + 'Ignore punctuation, capital letters, style and obvious speech-recognition slips. Dictation produces them, so they are not the learner\'s mistakes.\n\n'
+      + 'Ignore punctuation, capital letters and style.\n\n'
       + 'If several errors compete, pick the one the learner is most likely to repeat.\n\n'
       + 'Answer with two fields:\n'
       + '- lang: "it" if the text is mainly Italian, otherwise "other".\n'
