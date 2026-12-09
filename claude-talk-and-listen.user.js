@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.38
+// @version      1.39
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -264,13 +264,13 @@
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
-  function toast(t) {
+  function toast(t, ms) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
+    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif;max-width:90vw;text-align:center';
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), 1500);
+    setTimeout(() => d.remove(), ms || 1500);
   }
 
   // every emoji the browser knows (skin-tone swatches left out), built once on first use
@@ -449,7 +449,7 @@
           if (r.status !== 200) {
             let msg = '';
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
-            toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 120) : ''));
+            toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
           }
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
@@ -459,10 +459,10 @@
           gmSet('streak', streak);
           if (streak > gmGet('bestStreak', 0)) gmSet('bestStreak', streak);
           grammarCard(score, (out.fix || '').trim());
-        } catch (e) { toast('Grammar check: unreadable answer'); }
+        } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
-      onerror: () => toast('Grammar check: no connection'),
-      ontimeout: () => toast('Grammar check: no answer'),
+      onerror: () => toast('Grammar check: no connection', 8000),
+      ontimeout: () => toast('Grammar check: no answer', 8000),
     });
   }
 

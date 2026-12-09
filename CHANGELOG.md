@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.39 — 2026-12-09
+- Grammar check errors stay on screen for 12 seconds, long enough to read Google's message.
+
 ### 1.38 — 2026-12-09
 - The send button is recognised more broadly (any button whose label starts with "Send" or "Invia").
 
