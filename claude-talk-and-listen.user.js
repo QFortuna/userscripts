@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.9
+// @version      1.10
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -268,6 +268,8 @@
     if (reading && !stopped) stop();
   }
 
+  const EMOJIS = ['🎙️', '🦜', '🐙', '🌈', '🚀', '🍀', '🦄', '🔥', '🌻', '🎧', '🐢', '⭐'];
+
   function toggleDictation(info) {
     const b = dictateButton();
     if (!b) { toast('Dictate button not found'); return; }
@@ -275,7 +277,8 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    toast((dictating ? 'Dictation ON' : 'Dictation OFF') + (info ? ' (' + info + ')' : ''));
+    const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    toast(emoji + ' ' + (dictating ? 'Dictation ON' : 'Dictation OFF') + (info ? ' (' + info + ')' : ''));
   }
 
   document.addEventListener('click', e => {
