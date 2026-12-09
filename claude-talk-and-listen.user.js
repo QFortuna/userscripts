@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.41
+// @version      1.42
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -446,7 +446,7 @@
           responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, score: { type: 'INTEGER' }, fix: { type: 'STRING' } }, required: ['lang', 'score', 'fix'] },
         },
       }),
-      timeout: 20000,
+      timeout: 15000,
       onload: r => {
         try {
           if (r.status !== 200) {
@@ -472,7 +472,10 @@
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),
-      ontimeout: () => toast('Grammar check: no answer', 8000),
+      ontimeout: () => {                 // no answer in time: try the other model once, then give up
+        if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+        toast('Grammar check: Google did not answer (busy or slow connection)', 8000);
+      },
     });
     }
   }

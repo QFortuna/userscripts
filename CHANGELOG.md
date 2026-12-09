@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.42 — 2026-12-09
+- Grammar check: if a model does not answer within 15 seconds, the other model is tried before showing an error.
+
 ### 1.41 — 2026-12-09
 - Grammar check: when Google is too busy ("high demand"), the script waits and tries again twice, then tries the other model, before showing an error.
 
