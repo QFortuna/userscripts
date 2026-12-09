@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.32 — 2026-12-09
+- New RSVP option "RSVP without vowels" (off by default): the vowels in the middle of a word are dropped; the first and the last letter always stay, even if they are vowels. Latin vowels (without y) and Cyrillic vowels.
+
 ### 1.31 — 2026-12-09
 - Back, as an option: 3 random emoji in the middle of the screen when you start dictation with Space x2 (4 times bigger than normal text, no background). Setting "Emoji on dictation", off by default.
 
