@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.14
+// @version      1.15
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -240,9 +240,18 @@
 
   // a random sentence from a random Claude message of this chat (any message, not only the last ones)
   const CLAUDE_MSG = '.font-claude-response, .font-claude-message';
+  // fallback: from a message's read-aloud button, climb up to the whole message
+  function messageBlock(b) {
+    const count = el => [...el.querySelectorAll('button')].filter(x => READ_LABEL.test(x.getAttribute('aria-label') || '')).length;
+    let el = b;
+    for (let p = el.parentElement; p && p !== document.body && count(p) <= 1
+         && !p.querySelector('[data-testid="user-message"], [contenteditable="true"], textarea'); p = p.parentElement) el = p;
+    return el;
+  }
   function randomQuote() {
-    const msgs = [...document.querySelectorAll(CLAUDE_MSG)]
+    let msgs = [...document.querySelectorAll(CLAUDE_MSG)]
       .filter(m => !m.parentElement.closest(CLAUDE_MSG));
+    if (!msgs.length) msgs = readButtons().map(messageBlock);
     for (let tries = 0; tries < 10 && msgs.length; tries++) {
       const m = msgs[Math.floor(Math.random() * msgs.length)];
       const parts = (m.innerText || '').split(/(?<=[.!?…])\s+|\n+/)

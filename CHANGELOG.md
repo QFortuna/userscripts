@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.15 — 2026-12-09
+- Fixed: the random sentence did not appear (only emoji). Claude's messages are now also found through their read-aloud button.
+
 ### 1.14 — 2026-12-09
 - The random sentence now comes only from Claude's messages (any message of the chat), and is shown in the middle of the screen.
 
