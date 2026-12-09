@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.20 — 2026-12-09
+- The quote on send now has the same width as the chat's text column, and sits over it.
+
 ### 1.19 — 2026-12-09
 - Script description now mentions the optional quote on send.
 

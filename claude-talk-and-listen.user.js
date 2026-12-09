@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); optional random Claude quote on send; settings in Claude's dictation panel
-// @version      1.19
+// @version      1.20
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -227,13 +227,19 @@
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
-  function toast(t, style) {
+  function toast(t, style, box) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
     d.style.cssText = style === 'quote'
       ? 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;max-width:80vw;text-align:center;font:600 20px sans-serif;line-height:1.3;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff'
       : 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
+    if (box) {   // same width and place as the chat's text column
+      d.style.left = box.left + 'px';
+      d.style.width = box.width + 'px';
+      d.style.maxWidth = 'none';
+      d.style.transform = 'translateY(-50%)';
+    }
     document.body.appendChild(d);
     setTimeout(() => d.remove(), style === 'quote' ? 4000 : 1500);
   }
@@ -258,7 +264,7 @@
         .map(x => x.trim()).filter(x => x.split(/\s+/).length >= 4);
       if (!parts.length) continue;
       const words = parts[Math.floor(Math.random() * parts.length)].split(/\s+/);
-      return words.slice(0, 20).join(' ') + (words.length > 20 ? '…' : '');
+      return { text: words.slice(0, 20).join(' ') + (words.length > 20 ? '…' : ''), el: m };
     }
     return null;
   }
@@ -269,7 +275,9 @@
     if (!quoteOn || Date.now() - lastQuote < 1000) return;   // Enter and click of the same send
     lastQuote = Date.now();
     const q = randomQuote();
-    if (q) toast(q, 'quote');
+    if (!q) return;
+    const r = q.el.getBoundingClientRect();
+    toast(q.text, 'quote', r.width > 100 ? { left: r.left, width: r.width } : null);
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
