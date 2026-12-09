@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.17
+// @version      1.18
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -31,6 +31,7 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
   let spaceOn = load('claude-tts-space', '1') === '1';
+  let quoteOn = load('claude-tts-quote', '0') === '1';   // random Claude sentence on send, off by default
   let tapOn = load('claude-tts-tap', '1') === '1';
 
   // =====================================================================
@@ -265,7 +266,7 @@
   // when you send a message: a random sentence from Claude, in the middle of the screen
   let lastQuote = 0;
   function showQuote() {
-    if (Date.now() - lastQuote < 1000) return;   // Enter and click of the same send
+    if (!quoteOn || Date.now() - lastQuote < 1000) return;   // Enter and click of the same send
     lastQuote = Date.now();
     const q = randomQuote();
     if (q) toast(q, 'quote');
@@ -402,6 +403,8 @@
       click: () => { tapOn = !tapOn; save('claude-tts-tap', tapOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
+    { label: 'Quote on send', value: () => quoteOn ? 'On' : 'Off',
+      click: () => { quoteOn = !quoteOn; save('claude-tts-quote', quoteOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
       click: () => { gender = next(VOICE_STEPS, gender)[0]; save('claude-tts-gen', gender); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),

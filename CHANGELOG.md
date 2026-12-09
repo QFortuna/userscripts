@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.18 — 2026-12-09
+- The random sentence on send is now a setting, "Quote on send", off by default.
+
 ### 1.17 — 2026-12-09
 - Space x2 no longer shows anything (the random emoji are gone).
 
