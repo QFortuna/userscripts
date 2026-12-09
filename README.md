@@ -25,7 +25,6 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 - Auto read: on / off
 - Space dictation: on / off
-- Voice: default, Chiara or Dolce (Italian only)
 - Speed: slow, normal or fast
 
 **Notes**

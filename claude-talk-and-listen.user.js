@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.26
+// @version      1.27
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -27,27 +27,22 @@
   const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
   const DICTATE_BUTTON = 'button[data-action="dictate"]';
 
-  const VOICES = { it: { f: 'it-chiara', m: 'it-dolce' } };   // voice choice works for Italian only
   const SPEEDS = { slow: 0.8, normal: 1.0, fast: 1.25 };
 
   const load = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  let gender = load('claude-tts-gen', '');
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '0') === '1';   // off by default
   let spaceOn = load('claude-tts-space', '1') === '1';
 
   // =====================================================================
-  // --- voice WebSocket: set voice and speed ---
+  // --- voice WebSocket: set the reading speed ---
   const OrigWS = W.WebSocket;
   W.WebSocket = function (url, p) {
     let u = String(url);
     if (!/text_to_speech/.test(u)) return p ? new OrigWS(url, p) : new OrigWS(url);
     try {
       const U = new URL(u);
-      const v = U.searchParams.get('voice') || '';
-      const lang = (U.searchParams.get('language') || v.split('-')[0] || '').toLowerCase();
-      if (gender && VOICES[lang]) U.searchParams.set('voice', VOICES[lang][gender]);
       U.searchParams.set('tts_speed', speed.toFixed(2));
       u = U.toString();
     } catch (e) {}
@@ -275,7 +270,6 @@
 
   // =====================================================================
   // --- settings in the Tampermonkey menu ---
-  const VOICE_STEPS = [['', 'Default'], ['f', 'Chiara'], ['m', 'Dolce']];
   const SPEED_STEPS = [[SPEEDS.slow, 'Slow'], [SPEEDS.normal, 'Normal'], [SPEEDS.fast, 'Fast']];
   const next = (steps, v) => steps[(steps.findIndex(x => x[0] === v) + 1) % steps.length];
   const labelOf = (steps, v) => (steps.find(x => x[0] === v) || steps[0])[1];
@@ -286,8 +280,6 @@
       click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
-    { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
-      click: () => { gender = next(VOICE_STEPS, gender)[0]; save('claude-tts-gen', gender); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),
       click: () => { speed = next(SPEED_STEPS, speed)[0]; save('claude-tts-vel', speed); } },
   ];
