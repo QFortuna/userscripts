@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.39
+// @version      1.40
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -393,7 +393,8 @@
   const gmGet = (k, d) => GM_OK ? GM_getValue(k, d) : d;
   const gmSet = (k, v) => { if (GM_OK) GM_setValue(k, v); };
   let grammarOn = gmGet('grammarOn', false);
-  const GEMINI_MODEL = 'gemini-2.5-flash-lite';   // the cheapest and fastest model still available (Dec 2026)
+  // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
+  const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
   const GRADES = [[95, '🤩'], [85, '😎'], [70, '🙂'], [50, '😬'], [0, '😵']];
   let lastCheck = 0, lastText = '';
 
@@ -432,9 +433,11 @@
     const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters and obvious speech-recognition slips. '
       + 'If the text is not mainly in Italian, set lang to "other". Otherwise give score 0-100 for grammar and word choice for a B2 learner (100 = no errors), '
       + 'and in fix the single most important error as "wrong → right" (a few words), or "" if there is none.\n\nText:\n' + text;
+    ask(0);
+    function ask(m) {
     GM_xmlhttpRequest({
       method: 'POST',
-      url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent',
+      url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       data: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
@@ -449,6 +452,8 @@
           if (r.status !== 200) {
             let msg = '';
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
+            // model retired or not offered to this key: try the next one
+            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1);
             toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
           }
@@ -464,6 +469,7 @@
       onerror: () => toast('Grammar check: no connection', 8000),
       ontimeout: () => toast('Grammar check: no answer', 8000),
     });
+    }
   }
 
   // =====================================================================

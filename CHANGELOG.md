@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.40 — 2026-12-09
+- Grammar check uses gemini-3.1-flash-lite (gemini-2.5-flash-lite is no longer available to new users). If Google refuses a model, the next cheap one is tried by itself.
+
 ### 1.39 — 2026-12-09
 - Grammar check errors stay on screen for 12 seconds, long enough to read Google's message.
 
