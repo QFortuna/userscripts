@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.29 — 2026-12-09
+- RSVP: each word is centred on its optimal recognition point (ORP): one letter, slightly left of the middle of the word, is highlighted in red and always stays at the same place on the screen. Punctuation around the word does not count.
+
 ### 1.28 — 2026-12-09
 - New: RSVP, an alternative to the voice. "Auto read" now has three values: Off, Voice, RSVP. With RSVP, each reply to your message is shown one word at a time in the middle of the screen (code blocks are skipped). Click the word to pause or go on; Esc closes it. It also closes when you send a message or start dictation.
 - New setting "RSVP speed": 200, 300, 400 or 500 words per minute. Longer pause at the end of a sentence.

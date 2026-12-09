@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.28
+// @version      1.29
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -203,10 +203,25 @@
     stopRsvp();
     const words = messageText(b).split(/\s+/).filter(Boolean);
     if (!words.length || !document.body) return;
+    // three parts in a grid: the highlighted letter (ORP) is always in the middle of the box, so it never moves
     const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#222;color:#fff;padding:24px 40px;border-radius:16px;font:600 42px sans-serif;text-align:center;min-width:240px;max-width:90vw;cursor:pointer;user-select:none';
+    box.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#222;color:#fff;padding:24px 0;border-radius:16px;font:600 42px sans-serif;width:min(90vw,760px);display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;white-space:pre;overflow:hidden;cursor:pointer;user-select:none';
+    const left = document.createElement('span'), pivot = document.createElement('span'), right = document.createElement('span');
+    left.style.textAlign = 'right';
+    pivot.style.color = '#ff5252';
+    box.append(left, pivot, right);
     document.body.appendChild(box);
     rsvpBox = box;
+    // ORP: a letter a little left of the middle of the word (punctuation around the word does not count)
+    const show = w => {
+      const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
+      const core = [...m[2]];
+      if (!core.length) { left.textContent = w; pivot.textContent = ''; right.textContent = ''; return; }
+      const k = core.length <= 1 ? 0 : core.length <= 5 ? 1 : core.length <= 9 ? 2 : core.length <= 13 ? 3 : 4;
+      left.textContent = m[1] + core.slice(0, k).join('');
+      pivot.textContent = core[k];
+      right.textContent = core.slice(k + 1).join('') + m[3];
+    };
     let i = 0, paused = false;
     const delay = w => {
       let d = 60000 / rsvpWpm;
@@ -219,7 +234,7 @@
       if (rsvpBox !== box) return;
       if (i >= words.length) return stopRsvp();
       const w = words[i++];
-      box.textContent = w;
+      show(w);
       rsvpTimer = setTimeout(step, delay(w));
     };
     box.addEventListener('click', () => {
