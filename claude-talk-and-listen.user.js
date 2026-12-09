@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.36
+// @version      1.37
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -112,8 +112,10 @@
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
     if (b && b.matches(SEND_BUTTON)) {            // also the send click made by the script after dictation
       showEmoji();
-      const ed = document.querySelector('[contenteditable="true"], textarea');
-      checkGrammar(ed ? (ed.innerText || ed.value || ed.textContent || '').trim() : '');
+      // the message box: the editable field with the most text
+      const texts = [...document.querySelectorAll('[contenteditable="true"], textarea')]
+        .map(ed => (ed.innerText || ed.value || ed.textContent || '').trim());
+      checkGrammar(texts.sort((x, y) => y.length - x.length)[0] || '');
     }
   }, true);
 
@@ -417,11 +419,16 @@
   }
 
   function checkGrammar(text) {
-    if (!grammarOn || !text || text.split(/\s+/).length < 4) return;
-    if (text === lastText && Date.now() - lastCheck < 3000) return;   // Enter and click of the same send
-    lastText = text; lastCheck = Date.now();
+    if (!grammarOn) return;
+    if (Date.now() - lastCheck < 3000 && (!text || text === lastText)) return;   // Enter and click of the same send
+    lastCheck = Date.now(); lastText = text;
+    // every step says what happens, so a silent failure is visible
+    if (!text) return toast('Grammar check: message text not found');
+    if (text.split(/\s+/).length < 4) return toast('Grammar check: under 4 words, skipped');
     const key = gmGet('geminiKey', '');
-    if (!key || typeof GM_xmlhttpRequest !== 'function') return;
+    if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
+    if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
+    toast('Grammar check…');
     const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters and obvious speech-recognition slips. '
       + 'If the text is not mainly in Italian, set lang to "other". Otherwise give score 0-100 for grammar and word choice for a B2 learner (100 = no errors), '
       + 'and in fix the single most important error as "wrong → right" (a few words), or "" if there is none.\n\nText:\n' + text;
@@ -439,9 +446,14 @@
       timeout: 20000,
       onload: r => {
         try {
-          if (r.status !== 200) { toast('Grammar check: error ' + r.status); return; }
+          if (r.status !== 200) {
+            let msg = '';
+            try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
+            toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 120) : ''));
+            return;
+          }
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
-          if (out.lang === 'other') return;
+          if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
           const score = Math.max(0, Math.min(100, Math.round(out.score)));
           const streak = score >= 85 ? gmGet('streak', 0) + 1 : 0;
           gmSet('streak', streak);

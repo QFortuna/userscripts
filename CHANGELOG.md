@@ -55,6 +55,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.37 — 2026-12-09
+- Grammar check tells what happens at each step (checking, skipped and why, missing key, error with Google's message), so a silent failure is visible.
+- Grammar check finds the message text more reliably.
+
 ### 1.36 — 2026-12-09
 - Grammar check now uses gemini-2.5-flash-lite, the cheapest and fastest Gemini model.
 
