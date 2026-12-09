@@ -55,6 +55,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.21 — 2026-12-09
+- New: a traffic light (🟢 🟡 🔴) for the size of the chat appears in the middle of the screen when dictation starts, and goes away when the "you can speak" sound plays. It counts the visible text of the chat: 🟡 from 100,000 characters, 🔴 from 200,000 (better start a new chat). Setting "Chat size light", on by default.
+- Removed the random quote on send.
+
 ### 1.20 — 2026-12-09
 - The quote on send now has the same width as the chat's text column, and sits over it.
 

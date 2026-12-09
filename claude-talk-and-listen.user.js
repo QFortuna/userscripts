@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); optional random Claude quote on send; settings in Claude's dictation panel
-// @version      1.20
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); a traffic light for the chat's size while dictation starts; settings in Claude's dictation panel
+// @version      1.21
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -31,7 +31,7 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
   let spaceOn = load('claude-tts-space', '1') === '1';
-  let quoteOn = load('claude-tts-quote', '0') === '1';   // random Claude sentence on send, off by default
+  let lightOn = load('claude-tts-light', '1') === '1';   // chat-size traffic light while dictation starts
   let tapOn = load('claude-tts-tap', '1') === '1';
 
   // =====================================================================
@@ -122,12 +122,11 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
-    if (ed && (ed.innerText || ed.value || '').trim()) { armWait(); showQuote(); }
+    if (ed && (ed.innerText || ed.value || '').trim()) armWait();
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
-    if (b && b.matches(SEND_BUTTON)) showQuote();
   }, true);
 
   // =====================================================================
@@ -177,6 +176,7 @@
   const S = AudioBufferSourceNode.prototype;
   const origStart = S.start;
   S.start = function (when, ...rest) {
+    hideLight();
     const res = origStart.call(this, when, ...rest);
     if (stopped) { try { this.stop(); } catch (e) {} return res; }
     try {
@@ -191,6 +191,15 @@
     } catch (e) {}
     return res;
   };
+
+  // other ways a page can play a sound: they too mean dictation is ready
+  for (const P of [window.OscillatorNode && OscillatorNode.prototype, window.AudioScheduledSourceNode && AudioScheduledSourceNode.prototype]) {
+    if (!P || !P.hasOwnProperty('start')) continue;
+    const o = P.start;
+    P.start = function (...a) { hideLight(); return o.apply(this, a); };
+  }
+  const origPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function (...a) { hideLight(); return origPlay.apply(this, a); };
 
   setInterval(() => {
     if (reading && ctx && audioEnd && ctx.currentTime > audioEnd + 2) reading = false;
@@ -227,57 +236,51 @@
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
-  function toast(t, style, box) {
+  function toast(t) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = style === 'quote'
-      ? 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;max-width:80vw;text-align:center;font:600 20px sans-serif;line-height:1.3;color:#000;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff'
-      : 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
-    if (box) {   // same width and place as the chat's text column
-      d.style.left = box.left + 'px';
-      d.style.width = box.width + 'px';
-      d.style.maxWidth = 'none';
-      d.style.transform = 'translateY(-50%)';
-    }
+    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), style === 'quote' ? 4000 : 1500);
+    setTimeout(() => d.remove(), 1500);
   }
 
-  // a random sentence from a random Claude message of this chat (any message, not only the last ones)
+  // =====================================================================
+  // --- traffic light: how big the chat is, shown while dictation starts ---
+  // counts the visible text of the chat (yours and Claude's). Hidden work
+  // (documents read, commands, files) is not visible, so the real size is bigger.
+  const USER_MSG = '[data-testid="user-message"]';
   const CLAUDE_MSG = '.font-claude-response, .font-claude-message';
-  // fallback: from a message's read-aloud button, climb up to the whole message
+  const YELLOW_FROM = 100000, RED_FROM = 200000;   // characters
+  // from a message's read-aloud button, climb up to the whole message
   function messageBlock(b) {
     const count = el => [...el.querySelectorAll('button')].filter(x => READ_LABEL.test(x.getAttribute('aria-label') || '')).length;
     let el = b;
     for (let p = el.parentElement; p && p !== document.body && count(p) <= 1
-         && !p.querySelector('[data-testid="user-message"], [contenteditable="true"], textarea'); p = p.parentElement) el = p;
+         && !p.querySelector(USER_MSG + ', [contenteditable="true"], textarea'); p = p.parentElement) el = p;
     return el;
   }
-  function randomQuote() {
-    let msgs = [...document.querySelectorAll(CLAUDE_MSG)]
-      .filter(m => !m.parentElement.closest(CLAUDE_MSG));
-    if (!msgs.length) msgs = readButtons().map(messageBlock);
-    for (let tries = 0; tries < 10 && msgs.length; tries++) {
-      const m = msgs[Math.floor(Math.random() * msgs.length)];
-      const parts = (m.innerText || '').split(/(?<=[.!?…])\s+|\n+/)
-        .map(x => x.trim()).filter(x => x.split(/\s+/).length >= 4);
-      if (!parts.length) continue;
-      const words = parts[Math.floor(Math.random() * parts.length)].split(/\s+/);
-      return { text: words.slice(0, 20).join(' ') + (words.length > 20 ? '…' : ''), el: m };
-    }
-    return null;
+  function chatChars() {
+    let claude = [...document.querySelectorAll(CLAUDE_MSG)].filter(m => !m.parentElement.closest(CLAUDE_MSG));
+    if (!claude.length) claude = readButtons().map(messageBlock);
+    const all = [...document.querySelectorAll(USER_MSG), ...claude];
+    return all.reduce((n, m) => n + (m.innerText || '').length, 0);
   }
-
-  // when you send a message: a random sentence from Claude, in the middle of the screen
-  let lastQuote = 0;
-  function showQuote() {
-    if (!quoteOn || Date.now() - lastQuote < 1000) return;   // Enter and click of the same send
-    lastQuote = Date.now();
-    const q = randomQuote();
-    if (!q) return;
-    const r = q.el.getBoundingClientRect();
-    toast(q.text, 'quote', r.width > 100 ? { left: r.left, width: r.width } : null);
+  let light = null, lightTimer = 0;
+  function hideLight() {
+    if (light) { light.remove(); light = null; }
+    clearTimeout(lightTimer);
+  }
+  function showLight() {
+    hideLight();
+    if (!lightOn || !document.body) return;
+    const n = chatChars();
+    light = document.createElement('div');
+    light.textContent = n >= RED_FROM ? '🔴' : n >= YELLOW_FROM ? '🟡' : '🟢';
+    light.title = n + ' characters';
+    light.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;font:42px sans-serif;line-height:1';
+    document.body.appendChild(light);
+    lightTimer = setTimeout(hideLight, 15000);   // safety: never stays more than 15 s
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
@@ -321,13 +324,13 @@
     if (!dictating) stopReading();
     press(b);
     dictating = !dictating;
-    if (dictating) startedAt = Date.now();
+    if (dictating) { startedAt = Date.now(); showLight(); } else hideLight();
   }
 
   document.addEventListener('click', e => {
     if (e.isTrusted && e.target.closest && e.target.closest(DICTATE_BUTTON)) {
       dictating = !dictating;
-      if (dictating) { startedAt = Date.now(); stopReading(); }
+      if (dictating) { startedAt = Date.now(); stopReading(); showLight(); } else hideLight();
     }
   }, true);
 
@@ -349,6 +352,7 @@
       if (now - startedAt < 1000) return; // just started: do not send
       dictating = false;
       lastSpace = 0;
+      hideLight();
       const b = dictateButton();
       if (b) press(b);
       sendWhenReady();
@@ -411,8 +415,8 @@
       click: () => { tapOn = !tapOn; save('claude-tts-tap', tapOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => spaceOn ? 'On' : 'Off',
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
-    { label: 'Quote on send', value: () => quoteOn ? 'On' : 'Off',
-      click: () => { quoteOn = !quoteOn; save('claude-tts-quote', quoteOn ? '1' : '0'); } },
+    { label: 'Chat size light', value: () => lightOn ? 'On' : 'Off',
+      click: () => { lightOn = !lightOn; save('claude-tts-light', lightOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),
       click: () => { gender = next(VOICE_STEPS, gender)[0]; save('claude-tts-gen', gender); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),

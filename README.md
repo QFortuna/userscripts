@@ -17,8 +17,8 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 - **Space twice:** start dictation. **Space:** stop and send.
 - Replies to your messages are read aloud automatically.
 - Tap a message to read it. Tap again to stop.
-- Settings (auto read, tap to read, Space, quote on send, voice, speed) are in Claude's dictation panel, under **Language**.
-- **Quote on send** (off by default): when you send a message, a random sentence from one of Claude's replies in the chat appears in the middle of the screen.
+- Settings (auto read, tap to read, Space, chat size light, voice, speed) are in Claude's dictation panel, under **Language**.
+- **Chat size light:** when dictation starts, 🟢 🟡 🔴 in the middle of the screen shows how big the chat is (visible text: 🟡 from 100,000 characters, 🔴 from 200,000 = better start a new chat). It goes away when the "you can speak" sound plays.
 
 Dictation needs a physical keyboard. Without one, auto read still works: every reply plays aloud by itself, like the auto-play in Google Gemini. Works with claude.ai in English or Italian.
 
