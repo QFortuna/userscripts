@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.11 — 2026-12-09
+- The random emoji now comes from all emoji, not from a short list.
+
 ### 1.10 — 2026-12-09
 - The "Dictation ON/OFF" message now starts with a random emoji.
 

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.10
+// @version      1.11
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -268,7 +268,19 @@
     if (reading && !stopped) stop();
   }
 
-  const EMOJIS = ['🎙️', '🦜', '🐙', '🌈', '🚀', '🍀', '🦄', '🔥', '🌻', '🎧', '🐢', '⭐'];
+  // every emoji the browser knows (skin-tone swatches left out), built once on first use
+  let EMOJIS = null;
+  function randomEmoji() {
+    if (!EMOJIS) {
+      EMOJIS = [];
+      for (let c = 0x1F300; c <= 0x1FAFF; c++) {
+        if (c >= 0x1F3FB && c <= 0x1F3FF) continue;
+        const ch = String.fromCodePoint(c);
+        if (/\p{Emoji_Presentation}/u.test(ch)) EMOJIS.push(ch);
+      }
+    }
+    return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  }
 
   function toggleDictation(info) {
     const b = dictateButton();
@@ -277,8 +289,7 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    const emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-    toast(emoji + ' ' + (dictating ? 'Dictation ON' : 'Dictation OFF') + (info ? ' (' + info + ')' : ''));
+    toast(randomEmoji() + ' ' + (dictating ? 'Dictation ON' : 'Dictation OFF') + (info ? ' (' + info + ')' : ''));
   }
 
   document.addEventListener('click', e => {
