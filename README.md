@@ -15,6 +15,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 **[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js)**
 
 - **Space twice:** start dictation. **Space:** stop and send.
+- Outside the text box, Space does not scroll the page (so the first press of Space x2 does not move it). To scroll, use the mouse wheel, the arrows or Page Down.
 - Replies to your messages are read aloud automatically.
 - Tap a message to read it. Tap again to stop.
 - Settings (auto read, tap to read, Space, voice, speed) are in Claude's dictation panel, under **Language**.
