@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.45
+// @version      1.46
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -419,9 +419,12 @@
   function grammarCard(wrong, right) {
     if (!document.body) return;
     const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:#fff;color:#000;border:3px solid #000;padding:20px 28px;border-radius:16px;text-align:left;font:32px sans-serif;line-height:1.4;max-width:85vw';
+    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:#fff;color:#000;border:3px solid #000;padding:20px 28px;border-radius:16px;text-align:left;font:32px sans-serif;line-height:1.4;white-space:nowrap';
     d.append(marked(wrong, '✗', false), marked(right, '✓', true));
     document.body.appendChild(d);
+    // each sentence stays on one line: if the box is wider than the screen, the text gets smaller (down to 12 px)
+    const avail = (W.innerWidth || 800) * 0.94, width = d.getBoundingClientRect().width;
+    if (width > avail) d.style.fontSize = Math.max(12, Math.floor(32 * avail / width)) + 'px';
     setTimeout(() => d.remove(), 10000);
   }
 
