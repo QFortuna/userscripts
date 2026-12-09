@@ -19,7 +19,16 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 - **Dictation with Space.** Space twice starts dictation. Space again stops it and sends the message.
 - **Auto read** (off by default). Every reply to your message is played by itself. Two ways, you choose one:
   - **Voice:** the reply is read aloud, like the auto-play in Google Gemini.
-  - **RSVP:** the reply appears one word at a time in the middle of the screen. One red letter of each word (the optimal recognition point, a little left of its middle) always stays in the same place, so your eyes do not move. Click the word to pause or go on. Esc closes it. Code blocks are skipped.
+  - **RSVP:** the reply appears one word at a time in the middle of the screen.
+    - One red letter of each word (the optimal recognition point, a little left of its middle) always stays in the same place, so your eyes do not move.
+    - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
+    - Click the word to pause or go on. It closes by itself at the end, when you send a message or when you start dictation.
+
+**Keyboard**
+
+- **Space, Space** (within 1 second): start dictation.
+- **Space** (while dictating): stop and send the message.
+- **Esc:** close the RSVP word.
 
 **Settings**
 
