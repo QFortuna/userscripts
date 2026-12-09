@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.46
+// @version      1.47
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -398,29 +398,28 @@
   let lastCheck = 0, lastText = '';
 
   // text with [[marked parts]] -> plain text with the marked parts underlined (works on black and white screens)
-  function marked(line, mark, bold) {
+  function marked(line) {
     const el = document.createElement('div');
     el.style.cssText = 'margin:6px 0';
-    el.append(mark + ' ');
     line.split(/(\[\[.*?\]\])/).forEach(part => {
       if (!part) return;
       const m = part.match(/^\[\[(.*)\]\]$/);
       if (!m) { el.append(part); return; }
       const u = document.createElement('u');
       u.textContent = m[1];
-      u.style.cssText = 'text-decoration-thickness:3px;text-underline-offset:6px' + (bold ? ';font-weight:700' : '');
+      u.style.cssText = 'text-decoration-thickness:3px;text-underline-offset:6px';
       el.appendChild(u);
     });
     return el;
   }
 
-  // line 1: your sentence with the mistakes underlined; line 2: the right sentence with the corrections underlined.
+  // only your sentence, with the mistakes underlined: the right version is not shown (a challenge: find it yourself).
   // White box, black text and border: clear on e-ink. Middle of the screen, 10 seconds.
-  function grammarCard(wrong, right) {
+  function grammarCard(wrong) {
     if (!document.body) return;
     const d = document.createElement('div');
     d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:#fff;color:#000;border:3px solid #000;padding:20px 28px;border-radius:16px;text-align:left;font:32px sans-serif;line-height:1.4;white-space:nowrap';
-    d.append(marked(wrong, '✗', false), marked(right, '✓', true));
+    d.append(marked(wrong));
     document.body.appendChild(d);
     // each sentence stays on one line: if the box is wider than the screen, the text gets smaller (down to 12 px)
     const avail = (W.innerWidth || 800) * 0.94, width = d.getBoundingClientRect().width;
@@ -442,8 +441,7 @@
     const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters, style and obvious speech-recognition slips. '
       + 'If the text is not mainly in Italian, set lang to "other". Otherwise find the sentence with the most important real error of grammar or word choice that this learner should know. '
       + 'In wrong copy that sentence exactly as written, with [[double square brackets]] around the wrong words. '
-      + 'In right give the same sentence corrected, with [[double square brackets]] around the words you changed or added. '
-      + 'If there is no error worth knowing, set wrong and right to "".\n\nText:\n' + text;
+      + 'If there is no error worth knowing, set wrong to "".\n\nText:\n' + text;
     ask(0, 0);
     function ask(m, tries) {
     GM_xmlhttpRequest({
@@ -454,7 +452,7 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, wrong: { type: 'STRING' }, right: { type: 'STRING' } }, required: ['lang', 'wrong', 'right'] },
+          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, wrong: { type: 'STRING' } }, required: ['lang', 'wrong'] },
         },
       }),
       timeout: 15000,
@@ -475,8 +473,8 @@
           }
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
-          const wrong = (out.wrong || '').trim(), right = (out.right || '').trim();
-          if (wrong && right) grammarCard(wrong, right);   // no correction worth knowing: nothing is shown
+          const wrong = (out.wrong || '').trim();
+          if (wrong) grammarCard(wrong);   // no correction worth knowing: nothing is shown
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),

@@ -24,7 +24,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
-- **Grammar check** (off by default). When you send a message in Italian, Gemini looks for the sentence with the one error worth knowing and shows two lines in the middle of the screen for 10 seconds: ✗ your sentence with the mistakes underlined, ✓ the right sentence with the corrections underlined and bold. Underline instead of colour, so it works on e-ink screens. If there is nothing worth knowing, nothing is shown. Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
+- **Grammar check** (off by default). When you send a message in Italian, Gemini finds the sentence with the one error worth knowing and shows it in the middle of the screen for 10 seconds, with the mistakes underlined. The right version is not shown: it is a challenge, you find it yourself. Underline instead of colour, so it works on e-ink screens. If there is nothing worth knowing, nothing is shown. Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
 
 **Keyboard**
 

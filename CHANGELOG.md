@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.47 — 2026-12-09
+- Grammar check is now a challenge: it shows only your sentence with the mistakes underlined. The right version is not shown, you find it yourself.
+
 ### 1.46 — 2026-12-09
 - Grammar check: each sentence stays on one line. If a sentence is too wide for the screen, the text gets smaller (down to 12 px) instead of wrapping.
 
