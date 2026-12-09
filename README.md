@@ -16,7 +16,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 
 **What it does**
 
-- **Dictation with Space.** Space twice starts dictation. Space again stops it and sends the message.
+- **Dictation with Space.** Space twice starts dictation. Space again stops it and sends the message. Starting dictation also stops Claude's voice (so the microphone does not hear it) and closes the RSVP word. It uses Claude's own dictate button: if claude.ai does not show it, the script says "Dictate button not found".
 - **Auto read** (off by default). Every reply to your message is played by itself. Two ways, you choose one:
   - **Voice:** the reply is read aloud, like the auto-play in Google Gemini.
   - **RSVP:** the reply appears one word at a time in the middle of the screen.
@@ -24,7 +24,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
-- **Grammar check** (off by default). When you send a message in Italian, Gemini finds the sentence with the one error worth knowing and shows it in the middle of the screen for 10 seconds, with the mistakes underlined. The right version is not shown: it is a challenge, you find it yourself. Underline instead of colour, so it works on e-ink screens. If there is nothing worth knowing, nothing is shown. Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
+- **Grammar check** (off by default). When you send a message in Italian, Gemini finds the sentence with the one error worth knowing (if several errors compete, the one you are most likely to repeat) and shows it in the middle of the screen for 10 seconds, with the mistakes underlined. The right version is not shown: it is a challenge, you find it yourself. Underline instead of colour, so it works on e-ink screens. If there is nothing worth knowing, nothing is shown. Messages under 4 words or not in Italian are skipped. It uses the model gemini-3.1-flash-lite; if Google retires it, the script tries gemini-flash-lite-latest. Your messages are sent to Google.
 
 **Keyboard**
 
@@ -46,8 +46,8 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Space dictation: on / off
 - Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
 - Grammar check: on / off (off by default)
-- Gemini key: click it and paste your key. It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
-- Speed: slow, normal or fast
+- Gemini key: click it and paste your key (you get one in Google AI Studio, aistudio.google.com). It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
+- Speed: how fast Claude's voice reads (slow, normal or fast). RSVP has its own speed, above.
 
 **Notes**
 
