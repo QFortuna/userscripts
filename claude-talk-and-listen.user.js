@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.35
+// @version      1.36
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -391,7 +391,7 @@
   const gmGet = (k, d) => GM_OK ? GM_getValue(k, d) : d;
   const gmSet = (k, v) => { if (GM_OK) GM_setValue(k, v); };
   let grammarOn = gmGet('grammarOn', false);
-  const GEMINI_MODEL = 'gemini-flash-latest';
+  const GEMINI_MODEL = 'gemini-2.5-flash-lite';   // the cheapest and fastest model still available (Dec 2026)
   const GRADES = [[95, '🤩'], [85, '😎'], [70, '🙂'], [50, '😬'], [0, '😵']];
   let lastCheck = 0, lastText = '';
 

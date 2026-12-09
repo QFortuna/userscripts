@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.36 — 2026-12-09
+- Grammar check now uses gemini-2.5-flash-lite, the cheapest and fastest Gemini model.
+
 ### 1.35 — 2026-12-09
 - New, off by default: "Grammar check". When you send a message in Italian (4 words or more), Gemini scores its grammar for a B2 learner and the script shows an emoji (🤩 😎 🙂 😬 😵), the score, your streak of messages from 85 up (🔥) with your record, and the most important error. Needs your own Gemini API key, set once in the Tampermonkey menu ("Gemini key"). The key and the streak are kept in Tampermonkey's storage, so updates keep them.
 
