@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.29
+// @version      1.30
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -171,7 +171,7 @@
 
   // =====================================================================
   // --- RSVP: the reply shown one word at a time, in the middle of the screen ---
-  // Click the word = pause / go on. Esc = close.
+  // Tap the word = pause / go on. Tap outside it (or Esc) = close.
   let rsvpBox = null, rsvpTimer = 0;
 
   // the text of the message that owns this read-aloud button (code blocks left out)
@@ -244,6 +244,8 @@
     step();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') stopRsvp(); }, true);
+  // a tap outside the word closes it (no keyboard needed)
+  document.addEventListener('click', e => { if (rsvpBox && !rsvpBox.contains(e.target)) stopRsvp(); }, true);
 
   // =====================================================================
   // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---

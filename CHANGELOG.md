@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.30 — 2026-12-09
+- RSVP without a keyboard (Android): tap the word to pause or go on, tap anywhere outside it to close.
+
 ### 1.29 — 2026-12-09
 - RSVP: each word is centred on its optimal recognition point (ORP): one letter, slightly left of the middle of the word, is highlighted in red and always stays at the same place on the screen. Punctuation around the word does not count.
 

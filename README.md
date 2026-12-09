@@ -22,13 +22,18 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
   - **RSVP:** the reply appears one word at a time in the middle of the screen.
     - One red letter of each word (the optimal recognition point, a little left of its middle) always stays in the same place, so your eyes do not move.
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
-    - Click the word to pause or go on. It closes by itself at the end, when you send a message or when you start dictation.
+    - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
 **Keyboard**
 
 - **Space, Space** (within 1 second): start dictation.
 - **Space** (while dictating): stop and send the message.
 - **Esc:** close the RSVP word.
+
+**Without a keyboard (Android)**
+
+- Tap the RSVP word: pause / go on.
+- Tap anywhere outside the word: close it.
 
 **Settings**
 
