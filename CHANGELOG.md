@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.43 — 2026-12-09
+- Grammar check now shows only the one correction worth knowing (for example "ho andato → sono andato"), in the middle of the screen for 10 seconds (twice as long as before). The emoji, the score and the streak are gone. If there is nothing worth knowing, nothing is shown. Still off by default.
+
 ### 1.42 — 2026-12-09
 - Grammar check: if a model does not answer within 15 seconds, the other model is tried before showing an error.
 

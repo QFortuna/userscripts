@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar score with Gemini; settings in the Tampermonkey menu
-// @version      1.42
+// @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
+// @version      1.43
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -387,7 +387,7 @@
   }, true);
 
   // =====================================================================
-  // --- GRAMMAR SCORE: your Italian message checked by Gemini, shown as an emoji ---
+  // --- GRAMMAR TIP: your Italian message checked by Gemini; only the one correction worth knowing is shown ---
   // The key is kept in Tampermonkey's storage (not in the page, not in the code), so updates keep it.
   const GM_OK = typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
   const gmGet = (k, d) => GM_OK ? GM_getValue(k, d) : d;
@@ -395,28 +395,16 @@
   let grammarOn = gmGet('grammarOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
   const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
-  const GRADES = [[95, '🤩'], [85, '😎'], [70, '🙂'], [50, '😬'], [0, '😵']];
   let lastCheck = 0, lastText = '';
 
-  function grammarCard(score, fix) {
+  // the correction, in the middle of the screen, for 10 seconds
+  function grammarCard(fix) {
     if (!document.body) return;
-    const streak = gmGet('streak', 0), best = gmGet('bestStreak', 0);
     const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:rgba(34,34,34,.92);color:#fff;padding:16px 24px;border-radius:16px;text-align:center;font:16px sans-serif;max-width:80vw';
-    const big = document.createElement('div');
-    big.style.cssText = 'font:56px sans-serif;line-height:1.1';
-    big.textContent = GRADES.find(g => score >= g[0])[1];
-    const line = document.createElement('div');
-    line.textContent = score + '/100 · 🔥 ' + streak + ' · record ' + best;
-    d.append(big, line);
-    if (fix) {
-      const f = document.createElement('div');
-      f.style.cssText = 'margin-top:8px;font-size:18px';
-      f.textContent = fix;
-      d.appendChild(f);
-    }
+    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:rgba(34,34,34,.92);color:#fff;padding:16px 24px;border-radius:16px;text-align:center;font:22px sans-serif;max-width:80vw';
+    d.textContent = fix;
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), fix ? 5000 : 2500);
+    setTimeout(() => d.remove(), 10000);
   }
 
   function checkGrammar(text) {
@@ -430,9 +418,9 @@
     if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
     if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
     toast('Grammar check…');
-    const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters and obvious speech-recognition slips. '
-      + 'If the text is not mainly in Italian, set lang to "other". Otherwise give score 0-100 for grammar and word choice for a B2 learner (100 = no errors), '
-      + 'and in fix the single most important error as "wrong → right" (a few words), or "" if there is none.\n\nText:\n' + text;
+    const prompt = 'You check the Italian of a learner at level B2. The text was often dictated by voice: ignore punctuation, capital letters, style and obvious speech-recognition slips. '
+      + 'If the text is not mainly in Italian, set lang to "other". Otherwise, in fix give the single most important real error of grammar or word choice that this learner should know, '
+      + 'as "wrong → right" (a few words), or "" if there is none worth knowing.\n\nText:\n' + text;
     ask(0, 0);
     function ask(m, tries) {
     GM_xmlhttpRequest({
@@ -443,7 +431,7 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, score: { type: 'INTEGER' }, fix: { type: 'STRING' } }, required: ['lang', 'score', 'fix'] },
+          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, fix: { type: 'STRING' } }, required: ['lang', 'fix'] },
         },
       }),
       timeout: 15000,
@@ -464,11 +452,8 @@
           }
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
-          const score = Math.max(0, Math.min(100, Math.round(out.score)));
-          const streak = score >= 85 ? gmGet('streak', 0) + 1 : 0;
-          gmSet('streak', streak);
-          if (streak > gmGet('bestStreak', 0)) gmSet('bestStreak', streak);
-          grammarCard(score, (out.fix || '').trim());
+          const fix = (out.fix || '').trim();
+          if (fix) grammarCard(fix);   // no correction worth knowing: nothing is shown
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),

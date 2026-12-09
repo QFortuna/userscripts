@@ -24,7 +24,7 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
-- **Grammar check** (off by default). When you send a message in Italian, Gemini scores its grammar for a B2 learner. You see an emoji (🤩 95–100, 😎 85–94, 🙂 70–84, 😬 50–69, 😵 under 50), the score, your streak 🔥 (messages in a row from 85 up) with your record, and the most important error, like "ho andato → sono andato". Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
+- **Grammar check** (off by default). When you send a message in Italian, Gemini looks for the one correction worth knowing and shows only that, in the middle of the screen for 10 seconds, like "ho andato → sono andato". If there is nothing worth knowing, nothing is shown. Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
 
 **Keyboard**
 
