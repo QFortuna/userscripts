@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.14 — 2026-12-09
+- The random sentence now comes only from Claude's messages (any message of the chat), and is shown in the middle of the screen.
+
 ### 1.13 — 2026-12-09
 - Space x2 now shows a random sentence from a random message of the current chat (👤 yours, 🤖 Claude's), for 4 seconds, with no background. In an empty chat: the 3 random emoji as before.
 
