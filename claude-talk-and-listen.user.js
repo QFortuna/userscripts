@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.30
+// @version      1.31
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -35,6 +35,7 @@
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let spaceOn = load('claude-tts-space', '1') === '1';
+  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when dictation starts, off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -260,6 +261,29 @@
     setTimeout(() => d.remove(), 1500);
   }
 
+  // every emoji the browser knows (skin-tone swatches left out), built once on first use
+  let EMOJIS = null;
+  function randomEmoji() {
+    if (!EMOJIS) {
+      EMOJIS = [];
+      for (let c = 0x1F300; c <= 0x1FAFF; c++) {
+        if (c >= 0x1F3FB && c <= 0x1F3FF) continue;
+        const ch = String.fromCodePoint(c);
+        if (/\p{Emoji_Presentation}/u.test(ch)) EMOJIS.push(ch);
+      }
+    }
+    return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  }
+  // 3 random emoji, big, in the middle of the screen, no background
+  function showEmoji() {
+    if (!emojiOn || !document.body) return;
+    const d = document.createElement('div');
+    d.textContent = randomEmoji() + randomEmoji() + randomEmoji();
+    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;font:56px sans-serif;line-height:1.2;white-space:nowrap';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1500);
+  }
+
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
   const sendButton = () => document.querySelector(SEND_BUTTON);
 
@@ -301,6 +325,7 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
+    showEmoji();
   }
 
   document.addEventListener('click', e => {
@@ -364,6 +389,8 @@
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
+    { label: 'Emoji on dictation', value: () => onOff(emojiOn),
+      click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Speed', value: () => labelOf(SPEED_STEPS, speed),
       click: () => { speed = next(SPEED_STEPS, speed)[0]; save('claude-tts-vel', speed); } },
   ];

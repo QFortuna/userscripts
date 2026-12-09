@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.31 — 2026-12-09
+- Back, as an option: 3 random emoji in the middle of the screen when you start dictation with Space x2 (4 times bigger than normal text, no background). Setting "Emoji on dictation", off by default.
+
 ### 1.30 — 2026-12-09
 - RSVP without a keyboard (Android): tap the word to pause or go on, tap anywhere outside it to close.
 
