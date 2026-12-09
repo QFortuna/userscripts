@@ -21,7 +21,6 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
   - **Voice:** the reply is read aloud, like the auto-play in Google Gemini.
   - **RSVP:** the reply appears one word at a time in the middle of the screen.
     - One red letter of each word (the optimal recognition point, a little left of its middle) always stays in the same place, so your eyes do not move.
-    - Option "RSVP without vowels": the vowels in the middle of a word are dropped, the first and the last letter always stay (for example, "Questa" becomes "Qsta").
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
@@ -42,7 +41,6 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 - Auto read: off / voice / RSVP
 - RSVP speed: 200, 300, 400 or 500 words per minute
-- RSVP without vowels: on / off (off by default)
 - Space dictation: on / off
 - Emoji on dictation: on / off (off by default). When dictation starts or stops with Space twice, 3 random emoji appear in the middle of the screen for a moment.
 - Speed: slow, normal or fast

@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.33 — 2026-12-09
+- Removed the option "RSVP without vowels".
+
 ### 1.32 — 2026-12-09
 - New RSVP option "RSVP without vowels" (off by default): the vowels in the middle of a word are dropped; the first and the last letter always stay, even if they are vowels. Latin vowels (without y) and Cyrillic vowels.
 

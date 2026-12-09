@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.32
+// @version      1.33
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -34,7 +34,6 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
-  let noVowels = load('claude-tts-novowels', '0') === '1';   // RSVP: drop the vowels inside a word, off by default
   let spaceOn = load('claude-tts-space', '1') === '1';
   let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when dictation starts, off by default
 
@@ -175,7 +174,6 @@
   // --- RSVP: the reply shown one word at a time, in the middle of the screen ---
   // Tap the word = pause / go on. Tap outside it (or Esc) = close.
   let rsvpBox = null, rsvpTimer = 0;
-  const VOWEL = /[aeiouàáâäèéêëìíîïòóôöùúûüаеєиіїоуюяыэё]/iu;   // Latin (without y) and Cyrillic vowels
 
   // the text of the message that owns this read-aloud button (code blocks left out)
   function messageText(b) {
@@ -218,11 +216,7 @@
     // ORP: a letter a little left of the middle of the word (punctuation around the word does not count)
     const show = w => {
       const m = w.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u);
-      let core = [...m[2]];
-      // option: drop the vowels in the middle of the word (the first and the last letter always stay)
-      if (noVowels && core.length > 2) {
-        core = [core[0], ...core.slice(1, -1).filter(ch => !VOWEL.test(ch)), core[core.length - 1]];
-      }
+      const core = [...m[2]];
       if (!core.length) { left.textContent = w; pivot.textContent = ''; right.textContent = ''; return; }
       const k = core.length <= 1 ? 0 : core.length <= 5 ? 1 : core.length <= 9 ? 2 : core.length <= 13 ? 3 : 4;
       left.textContent = m[1] + core.slice(0, k).join('');
@@ -391,8 +385,6 @@
   const MENU = [
     { label: 'Auto read', value: () => labelOf(AUTO_STEPS, autoMode),
       click: () => { autoMode = next(AUTO_STEPS, autoMode)[0]; save('claude-tts-auto', autoMode); } },
-    { label: 'RSVP without vowels', value: () => onOff(noVowels),
-      click: () => { noVowels = !noVowels; save('claude-tts-novowels', noVowels ? '1' : '0'); } },
     { label: 'RSVP speed', value: () => labelOf(RSVP_STEPS, rsvpWpm) + ' wpm',
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
