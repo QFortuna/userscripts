@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.19 — 2026-12-09
+- Script description now mentions the optional quote on send.
+
 ### 1.18 — 2026-12-09
 - The random sentence on send is now a setting, "Quote on send", off by default.
 

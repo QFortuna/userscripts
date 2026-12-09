@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.18
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); optional random Claude quote on send; settings in Claude's dictation panel
+// @version      1.19
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
