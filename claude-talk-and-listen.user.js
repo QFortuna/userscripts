@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.22
+// @version      1.23
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -58,8 +58,19 @@
   let stopped = false, reading = false, readButton = null;
   const sources = new Set();
 
+  // checks when the voice has finished; runs only while something is being read
+  let endTimer = 0;
+  function watchEnd() {
+    if (endTimer) return;
+    endTimer = setInterval(() => {
+      if (reading && ctx && audioEnd && ctx.currentTime > audioEnd + 2) reading = false;
+      if (!reading) { clearInterval(endTimer); endTimer = 0; }
+    }, 300);
+  }
+
   function newReading(b) {
     stopped = false; reading = true; readButton = b; audioEnd = 0;
+    watchEnd();
   }
 
   function silence() {
@@ -190,10 +201,6 @@
     return res;
   };
 
-  setInterval(() => {
-    if (reading && ctx && audioEnd && ctx.currentTime > audioEnd + 2) reading = false;
-  }, 300);
-
   // =====================================================================
   // --- presses the read-aloud button by itself, only for the reply to your message ---
   // The page is checked only while a reply is awaited: from the moment you send
@@ -234,7 +241,6 @@
     setTimeout(() => d.remove(), 1500);
   }
 
-
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
   const sendButton = () => document.querySelector(SEND_BUTTON);
 
@@ -268,7 +274,6 @@
   function stopReading() {
     if (reading && !stopped) stop();
   }
-
 
   function toggleDictation() {
     const b = dictateButton();
@@ -304,7 +309,7 @@
       if (now - startedAt < 1000) return; // just started: do not send
       dictating = false;
       lastSpace = 0;
-        const b = dictateButton();
+      const b = dictateButton();
       if (b) press(b);
       sendWhenReady();
       return;
@@ -434,6 +439,9 @@
       }
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
-  // the panel opens after your click: check shortly after it, and once more in case it is slow
-  document.addEventListener('click', () => { askPanel(250); setTimeout(() => askPanel(0), 900); }, true);
+  // the panel opens after a click on a button: check shortly after it, and once more in case it is slow
+  document.addEventListener('click', e => {
+    if (!(e.target.closest && e.target.closest('button,[role="button"],[role="menuitem"]'))) return;
+    askPanel(250); setTimeout(() => askPanel(0), 900);
+  }, true);
 })();

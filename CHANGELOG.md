@@ -55,6 +55,11 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.23 — 2026-12-09
+- Lighter: the check for the end of the voice runs only while something is read (before: every 0.3 s, always).
+- Lighter: the search for Claude's dictation panel runs only after a click on a button, not after every click on the page.
+- Code tidied after today's changes.
+
 ### 1.22 — 2026-12-09
 - Removed the chat size traffic light. Space x2 starts dictation and shows nothing.
 
