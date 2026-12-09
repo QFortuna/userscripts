@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.43
+// @version      1.44
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -401,7 +401,7 @@
   function grammarCard(fix) {
     if (!document.body) return;
     const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:rgba(34,34,34,.92);color:#fff;padding:16px 24px;border-radius:16px;text-align:center;font:22px sans-serif;max-width:80vw';
+    d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:rgba(34,34,34,.92);color:#fff;padding:24px 32px;border-radius:20px;text-align:center;font:600 36px sans-serif;line-height:1.3;max-width:85vw';
     d.textContent = fix;
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 10000);
