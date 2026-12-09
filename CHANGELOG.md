@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.16 — 2026-12-09
+- The random sentence from Claude now appears when you send a message (Enter, the send button, or Space while dictating), not when dictation starts. Space x2 shows the 3 random emoji again.
+
 ### 1.15 — 2026-12-09
 - Fixed: the random sentence did not appear (only emoji). Claude's messages are now also found through their read-aloud button.
 

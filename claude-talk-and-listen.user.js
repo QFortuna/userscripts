@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in Claude's dictation panel
-// @version      1.15
+// @version      1.16
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -121,11 +121,12 @@
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
-    if (ed && (ed.innerText || ed.value || '').trim()) armWait();
+    if (ed && (ed.innerText || ed.value || '').trim()) { armWait(); showQuote(); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
+    if (b && b.matches(SEND_BUTTON)) showQuote();
   }, true);
 
   // =====================================================================
@@ -263,6 +264,15 @@
     return null;
   }
 
+  // when you send a message: a random sentence from Claude, in the middle of the screen
+  let lastQuote = 0;
+  function showQuote() {
+    if (Date.now() - lastQuote < 1000) return;   // Enter and click of the same send
+    lastQuote = Date.now();
+    const q = randomQuote();
+    if (q) toast(q, 'quote');
+  }
+
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
   const sendButton = () => document.querySelector(SEND_BUTTON);
 
@@ -318,9 +328,7 @@
     press(b);
     dictating = !dictating;
     if (dictating) startedAt = Date.now();
-    const q = randomQuote();
-    if (q) toast(q, 'quote');
-    else toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
+    toast(randomEmoji() + randomEmoji() + randomEmoji(), true);
   }
 
   document.addEventListener('click', e => {
@@ -350,7 +358,6 @@
       lastSpace = 0;
       const b = dictateButton();
       if (b) press(b);
-      toast('Sending…');
       sendWhenReady();
       return;
     }
