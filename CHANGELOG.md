@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.45 — 2026-12-09
+- Grammar check now shows two lines: ✗ your sentence with the mistakes underlined, and ✓ the right sentence with the corrections underlined and in bold. Underline instead of colour, so it reads well on black and white screens (e-ink). White box with a black border.
+
 ### 1.44 — 2026-12-09
 - The grammar correction is shown in bigger text (36 px, was 22).
 
