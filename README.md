@@ -24,6 +24,8 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
+- **Grammar check** (off by default). When you send a message in Italian, Gemini scores its grammar for a B2 learner. You see an emoji (🤩 95–100, 😎 85–94, 🙂 70–84, 😬 50–69, 😵 under 50), the score, your streak 🔥 (messages in a row from 85 up) with your record, and the most important error, like "ho andato → sono andato". Messages under 4 words or not in Italian are skipped. Your messages are sent to Google.
+
 **Keyboard**
 
 - **Space, Space** (within 1 second): start dictation.
@@ -43,6 +45,8 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - RSVP speed: 200, 300, 400 or 500 words per minute
 - Space dictation: on / off
 - Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
+- Grammar check: on / off (off by default)
+- Gemini key: click it and paste your key. It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
 - Speed: slow, normal or fast
 
 **Notes**

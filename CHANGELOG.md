@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.35 — 2026-12-09
+- New, off by default: "Grammar check". When you send a message in Italian (4 words or more), Gemini scores its grammar for a B2 learner and the script shows an emoji (🤩 😎 🙂 😬 😵), the score, your streak of messages from 85 up (🔥) with your record, and the most important error. Needs your own Gemini API key, set once in the Tampermonkey menu ("Gemini key"). The key and the streak are kept in Tampermonkey's storage, so updates keep them.
+
 ### 1.34 — 2026-12-09
 - The 3 random emoji now appear when a message is sent (Enter, the send button, or Space while dictating), not when dictation starts. The setting is now called "Emoji on send" (still off by default; your choice is kept).
 
