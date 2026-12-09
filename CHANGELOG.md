@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.26 — 2026-12-09
+- Auto read is now off by default. Turn it on in the Tampermonkey menu. If you already changed this setting, your choice is kept.
+
 ### 1.25 — 2026-12-09
 - Removed "tap a message to read it" and its setting. The read-aloud button of Claude still works as usual.
 

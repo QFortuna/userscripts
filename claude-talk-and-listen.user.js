@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read-aloud of replies and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.25
+// @version      1.26
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -34,7 +34,7 @@
   const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let gender = load('claude-tts-gen', '');
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
-  let autoOn = load('claude-tts-auto', '1') === '1';
+  let autoOn = load('claude-tts-auto', '0') === '1';   // off by default
   let spaceOn = load('claude-tts-space', '1') === '1';
 
   // =====================================================================
