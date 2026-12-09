@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Hands-free voice for claude.ai: auto read-aloud of replies (click a message to read/stop it) and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
-// @version      1.24
+// @description  Hands-free voice for claude.ai: auto read-aloud of replies and keyboard dictation (Space x2 = dictate, Space = send); settings in the Tampermonkey menu
+// @version      1.25
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -36,7 +36,6 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoOn = load('claude-tts-auto', '1') === '1';
   let spaceOn = load('claude-tts-space', '1') === '1';
-  let tapOn = load('claude-tts-tap', '1') === '1';
 
   // =====================================================================
   // --- voice WebSocket: set voice and speed ---
@@ -97,39 +96,6 @@
     b.dispatchEvent(new MouseEvent('click', o));
   }
 
-  // restart reading the message from the beginning
-  function restart() {
-    const b = readButton;
-    if (!b || !b.isConnected) return;
-    silence();
-    const bar = b.parentElement;
-    const label = x => x.getAttribute('aria-label') || '';
-    const pos = [...bar.querySelectorAll('button')].indexOf(b);
-    function attempt(n) {
-      const btns = [...bar.querySelectorAll('button')];
-      const ready = btns.find(x => READ_LABEL.test(label(x)));
-      if (ready) return press(ready);
-      if (n === 0 && btns[pos]) press(btns[pos]);
-      if (n < 12) setTimeout(() => attempt(n + 1), 300);
-    }
-    setTimeout(() => attempt(0), 150);
-  }
-
-  // =====================================================================
-  // --- bottom area: clicks there do not count ---
-  function inputRect() {
-    let best = null;
-    document.querySelectorAll('[contenteditable="true"], textarea').forEach(el => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.width > 0 && (!best || r.bottom > best.bottom)) best = r;
-    });
-    return best;
-  }
-  function inInputArea(e) {
-    const m = inputRect();
-    return !!m && e.clientY >= m.top - 40;
-  }
-
   // =====================================================================
   // --- auto read-aloud starts only after a message you sent in this tab ---
   let waitingReply = false;
@@ -145,43 +111,18 @@
   }, true);
 
   // =====================================================================
-  // --- a click on a message = its read-aloud button ---
-  // reading → stop | otherwise → read from the beginning
-  const INTERACTIVE = 'a,button,input,textarea,select,summary,label,[role="button"],[role="menuitem"],[contenteditable="true"]';
-  const isReadButton = b => b === readButton || READ_LABEL.test(b.getAttribute('aria-label') || '');
-  function messageButton(el) {
-    if (el.closest('[data-testid="user-message"]')) return null;
-    for (; el && el !== document.body; el = el.parentElement) {
-      const found = [...el.querySelectorAll('button')].filter(isReadButton);
-      if (found.length === 1) return found[0];
-      if (found.length > 1) return null;   // we went above the message
-    }
-    return null;
-  }
+  // --- clicks on Claude's read-aloud button ---
   // full stop: silence the audio and also stop Claude's reading
   function stop() {
     const b = readButton;
     silence();
     if (b && b.isConnected && !READ_LABEL.test(b.getAttribute('aria-label') || '')) press(b);
   }
-  function messageClick(b) {
-    if (b === readButton && reading && !stopped) return stop();
-    readButton = b;
-    restart();
-  }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
-    if (b) {
-      if (e.isTrusted && b === readButton && reading && !stopped) { silence(); return; }
-      if (READ_LABEL.test(b.getAttribute('aria-label') || '')) newReading(b);
-      return;
-    }
-    if (!tapOn || !e.isTrusted || e.button !== 0 || inInputArea(e)) return;
-    if (e.target.closest(INTERACTIVE)) return;
-    const sel = window.getSelection();
-    if (sel && !sel.isCollapsed) return;   // you are selecting text
-    const mine = messageButton(e.target);
-    if (mine) messageClick(mine);
+    if (!b) return;
+    if (e.isTrusted && b === readButton && reading && !stopped) { silence(); return; }
+    if (READ_LABEL.test(b.getAttribute('aria-label') || '')) newReading(b);
   }, true);
 
   // =====================================================================
@@ -343,8 +284,6 @@
   const MENU = [
     { label: 'Auto read', value: () => onOff(autoOn),
       click: () => { autoOn = !autoOn; save('claude-tts-auto', autoOn ? '1' : '0'); } },
-    { label: 'Tap to read', value: () => onOff(tapOn),
-      click: () => { tapOn = !tapOn; save('claude-tts-tap', tapOn ? '1' : '0'); } },
     { label: 'Space dictation', value: () => onOff(spaceOn),
       click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Voice', value: () => labelOf(VOICE_STEPS, gender),

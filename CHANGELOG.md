@@ -55,6 +55,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Talk and Listen
 
+### 1.25 — 2026-12-09
+- Removed "tap a message to read it" and its setting. The read-aloud button of Claude still works as usual.
+
 ### 1.24 — 2026-12-09
 - Settings moved from Claude's dictation panel to the Tampermonkey menu (click the Tampermonkey icon on claude.ai). Lighter: the script no longer watches every change of the page to find the panel.
 
