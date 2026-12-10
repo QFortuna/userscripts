@@ -2,7 +2,7 @@
 
 Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai.
 
-- 👂 [Ascolta](#ascolta): dictation with Space. The stable one
+- 👂 [Ascolta](#ascolta): dictation with Space
 - 🔗 [Claude Insert Chat Link](#claude-insert-chat-link): the chat's link with Alt+U
 - 🧪 [Claude Lab](#claude-lab): **experiments**, may change or break
 
@@ -55,7 +55,7 @@ It can run together with Claude Lab (1.52 or newer): Ascolta then handles the Sp
 <a id="claude-lab"></a>
 ## 🧪 Claude Lab
 
-> ⚠️ **Experiments.** New ideas are tried here: things can change or break. For stable dictation use [Ascolta](#ascolta).
+> ⚠️ **Experiments.** New ideas are tried here: things can change or break. For dictation only, use [Ascolta](#ascolta).
 
 Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 
