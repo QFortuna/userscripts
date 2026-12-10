@@ -14,6 +14,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Ascolta
 
+### 1.1 — 2026-12-10
+- Clearer description. No change in how it works.
+
 ### 1.0 — 2026-12-10
 - First version: dictation with Space (twice = start, once = send), taken from Claude Talk and Listen.
 

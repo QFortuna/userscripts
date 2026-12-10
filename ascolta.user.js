@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  Keyboard dictation for claude.ai: Space x2 = dictate, Space = send
-// @version      1.0
+// @description  Talk to claude.ai instead of typing: press the space bar twice to start dictation, speak, press it once to send
+// @version      1.1
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues

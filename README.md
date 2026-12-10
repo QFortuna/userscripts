@@ -11,7 +11,27 @@ Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai.
 <a id="ascolta"></a>
 ## 👂 Ascolta
 
-Space twice starts dictation. Space again stops it and sends the message.
+**Talk to Claude instead of typing, without touching the mouse.** You use only the **space bar**, the long key at the bottom of your keyboard.
+
+1. Open [claude.ai](https://claude.ai).
+2. **Press the space bar twice, quickly** (within 1 second). Claude starts listening to your microphone.
+3. **Say your message.**
+4. **Press the space bar once.** Dictation stops and the message is sent to Claude.
+
+The script presses Claude's own microphone (dictation) button and send button for you. The text is recognised by Claude, not by the script.
+
+**You need**
+
+- a computer, or any device with a physical keyboard;
+- the [Tampermonkey](https://www.tampermonkey.net/) browser extension (in Chrome you may also have to turn on "Allow User Scripts" in the extension's details);
+- permission for claude.ai to use your microphone (the browser asks the first time);
+- claude.ai in English or Italian.
+
+**Good to know**
+
+- A single press of the space bar still types a normal space.
+- In the first second of dictation the space bar does nothing, so you cannot send by mistake.
+- If you see "Dictate button not found", claude.ai is not showing its microphone button on that page.
 
 **[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js)**
 
