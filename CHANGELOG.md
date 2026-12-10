@@ -2,6 +2,16 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Claude Insert Chat Link
+
+### 1.1 — 2026-12-10
+- New Tampermonkey menu button: Alt+U puts the link in the message box, in the message box and the clipboard, or only in the clipboard.
+
+## Claude Lab
+
+### 1.53 — 2026-12-10
+- Claude Talk and Listen is now called Claude Lab: the place for experiments.
+
 ## Ascolta
 
 ### 1.0 — 2026-12-10

@@ -2,9 +2,9 @@
 
 Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai.
 
-- 👂 [Ascolta](#ascolta): dictation with Space, nothing else
-- 🎙️ [Claude Talk and Listen](#claude-talk-and-listen): hands-free voice chat with Claude
-- 🔗 [Claude Insert Chat Link](#claude-insert-chat-link): put the chat's link into your message
+- 👂 [Ascolta](#ascolta): dictation with Space. The stable one
+- 🔗 [Claude Insert Chat Link](#claude-insert-chat-link): the chat's link with Alt+U
+- 🧪 [Claude Lab](#claude-lab): **experiments**, may change or break
 
 ---
 
@@ -15,12 +15,27 @@ Space twice starts dictation. Space again stops it and sends the message.
 
 **[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js)**
 
-It can run together with Claude Talk and Listen (1.52 or newer): Ascolta then handles the Space key.
+It can run together with Claude Lab (1.52 or newer): Ascolta then handles the Space key.
 
 ---
 
-<a id="claude-talk-and-listen"></a>
-## 🎙️ Claude Talk and Listen
+<a id="claude-insert-chat-link"></a>
+## 🔗 Claude Insert Chat Link
+
+**Alt+U** takes the current chat's link. In the Tampermonkey menu, one button chooses where it goes:
+
+1. message box (default)
+2. message box and clipboard
+3. clipboard only
+
+**[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-insert-chat-link.user.js)**
+
+---
+
+<a id="claude-lab"></a>
+## 🧪 Claude Lab
+
+> ⚠️ **Experiments.** New ideas are tried here: things can change or break. For stable dictation use [Ascolta](#ascolta).
 
 Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 
@@ -66,15 +81,6 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Dictation needs a physical keyboard. Auto read works without one.
 - Outside the text box, Space does not scroll the page. To scroll, use the mouse wheel, the arrows or Page Down.
 - Works with claude.ai in English or Italian.
-
----
-
-<a id="claude-insert-chat-link"></a>
-## 🔗 Claude Insert Chat Link
-
-**Alt+U** puts the current chat's link into the message box.
-
-**[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-insert-chat-link.user.js)**
 
 ---
 
