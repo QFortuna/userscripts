@@ -2,6 +2,16 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Ascolta
+
+### 1.0 — 2026-12-10
+- First version: dictation with Space (twice = start, once = send), taken from Claude Talk and Listen.
+
+## Claude Talk and Listen
+
+### 1.52 — 2026-12-10
+- If Ascolta is installed, it handles the Space key.
+
 ## Claude Insert Chat Link
 
 ### 1.0 — 2026-12-08

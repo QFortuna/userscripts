@@ -2,8 +2,20 @@
 
 Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai.
 
+- 👂 [Ascolta](#ascolta): dictation with Space, nothing else
 - 🎙️ [Claude Talk and Listen](#claude-talk-and-listen): hands-free voice chat with Claude
 - 🔗 [Claude Insert Chat Link](#claude-insert-chat-link): put the chat's link into your message
+
+---
+
+<a id="ascolta"></a>
+## 👂 Ascolta
+
+Space twice starts dictation. Space again stops it and sends the message.
+
+**[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js)**
+
+It can run together with Claude Talk and Listen (1.52 or newer): Ascolta then handles the Space key.
 
 ---
 

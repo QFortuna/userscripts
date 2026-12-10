@@ -1,0 +1,118 @@
+// ==UserScript==
+// @name         Ascolta
+// @namespace    https://github.com/QFortuna/userscripts
+// @author       Myroslav
+// @license      MIT
+// @description  Keyboard dictation for claude.ai: Space x2 = dictate, Space = send
+// @version      1.0
+// @match        https://claude.ai/*
+// @homepageURL  https://github.com/QFortuna/userscripts
+// @supportURL   https://github.com/QFortuna/userscripts/issues
+// @downloadURL  https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js
+// @updateURL    https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js
+// @grant        none
+// ==/UserScript==
+
+(function () {
+  // tells Claude Talk and Listen to leave the Space key to this script
+  document.documentElement.dataset.ascolta = '1';
+
+  // Claude's own buttons, in English and Italian
+  const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
+  const DICTATE_BUTTON = 'button[data-action="dictate"]';
+
+  let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
+
+  function toast(t) {
+    const d = document.createElement('div');
+    d.textContent = t;
+    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1500);
+  }
+
+  function press(b) {
+    const r = b.getBoundingClientRect();
+    const o = { bubbles: true, cancelable: true, view: window, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0 };
+    b.dispatchEvent(new PointerEvent('pointerdown', o));
+    b.dispatchEvent(new MouseEvent('mousedown', o));
+    b.dispatchEvent(new PointerEvent('pointerup', o));
+    b.dispatchEvent(new MouseEvent('mouseup', o));
+    b.dispatchEvent(new MouseEvent('click', o));
+  }
+
+  const dictateButton = () => document.querySelector(DICTATE_BUTTON);
+
+  function inTextField() {
+    const a = document.activeElement;
+    return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
+  }
+
+  // removes the space typed by the first of the two presses
+  function removeSpace() {
+    const a = document.activeElement;
+    if (a.isContentEditable) {
+      const s = window.getSelection();
+      const n = s.anchorNode;
+      if (n && n.nodeType === 3 && /\s/.test(n.textContent[s.anchorOffset - 1] || '')) document.execCommand('delete');
+    } else if (a.value && a.value[a.selectionStart - 1] === ' ') {
+      document.execCommand('delete');
+    }
+  }
+
+  function sendWhenReady() {
+    let n = 0;
+    const t = setInterval(() => {
+      const b = document.querySelector(SEND_BUTTON);
+      if (b && !b.disabled) { clearInterval(t); press(b); }
+      else if (++n > 60) clearInterval(t);
+    }, 100);
+  }
+
+  // dictation started or stopped with a click
+  document.addEventListener('click', e => {
+    if (e.isTrusted && e.target.closest && e.target.closest(DICTATE_BUTTON)) {
+      dictating = !dictating;
+      if (dictating) startedAt = Date.now();
+    }
+  }, true);
+
+  window.addEventListener('keydown', e => {
+    const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
+    if (!onlySpace) { lastSpace = 0; return; }
+
+    const now = Date.now();
+
+    // double signal of the same key press: ignore
+    if (now - lastEvent < 60) { e.preventDefault(); e.stopPropagation(); return; }
+    lastEvent = now;
+
+    if (dictating) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (now - startedAt < 1000) return; // just started: do not send
+      dictating = false;
+      lastSpace = 0;
+      const b = dictateButton();
+      if (b) press(b);
+      sendWhenReady();
+      return;
+    }
+
+    if (!inTextField()) e.preventDefault();
+
+    if (now - lastSpace < 1000) {
+      e.preventDefault();
+      e.stopPropagation();
+      lastSpace = 0;
+      if (inTextField()) removeSpace();
+      const b = dictateButton();
+      if (!b) return toast('Dictate button not found');
+      press(b);
+      dictating = true;
+      startedAt = now;
+    } else {
+      lastSpace = now;
+    }
+  }, true);
+})();

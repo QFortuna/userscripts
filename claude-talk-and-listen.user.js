@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip with Gemini; settings in the Tampermonkey menu
-// @version      1.51
+// @version      1.52
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -348,8 +348,13 @@
     }
   }, true);
 
+  // dictation started by the Ascolta script: stop the voice here too
+  document.addEventListener('click', e => {
+    if (!e.isTrusted && document.documentElement.dataset.ascolta && e.target.closest && e.target.closest(DICTATE_BUTTON)) stopReading();
+  }, true);
+
   W.addEventListener('keydown', e => {
-    if (!spaceOn) return;
+    if (!spaceOn || document.documentElement.dataset.ascolta) return;   // the Ascolta script handles Space
 
     const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
     if (!onlySpace) { lastSpace = 0; return; }
