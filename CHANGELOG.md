@@ -14,6 +14,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Ascolta
 
+### 1.2 — 2026-12-10
+- Sends also when the claude.ai menus are not in English or Italian: if there is no send button with a known name, the script presses Enter once the dictated text has stopped changing.
+
 ### 1.1 — 2026-12-10
 - Clearer description. No change in how it works.
 

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Talk to claude.ai instead of typing: press the space bar twice to start dictation, speak, press it once to send
-// @version      1.1
+// @version      1.2
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -17,7 +17,7 @@
   // tells Claude Talk and Listen to leave the Space key to this script
   document.documentElement.dataset.ascolta = '1';
 
-  // Claude's own buttons, in English and Italian
+  // Claude's own buttons
   const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
   const DICTATE_BUTTON = 'button[data-action="dictate"]';
 
@@ -60,12 +60,26 @@
     }
   }
 
+  // the send button is found by its English or Italian name. In other languages there is no such name:
+  // then, once the dictated text has stopped changing, Enter is pressed in the message box
   function sendWhenReady() {
-    let n = 0;
+    let n = 0, last = '', same = 0;
     const t = setInterval(() => {
+      if (++n > 100) return clearInterval(t);            // give up after 10 seconds
       const b = document.querySelector(SEND_BUTTON);
-      if (b && !b.disabled) { clearInterval(t); press(b); }
-      else if (++n > 60) clearInterval(t);
+      if (b) {
+        if (!b.disabled) { clearInterval(t); press(b); }
+        return;
+      }
+      const box = document.querySelector('div[contenteditable="true"]');
+      const text = box ? box.textContent.trim() : '';
+      same = text && text === last ? same + 1 : 0;
+      last = text;
+      if (same >= 20) {                                  // unchanged for 2 seconds
+        clearInterval(t);
+        box.focus();
+        box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+      }
     }, 100);
   }
 

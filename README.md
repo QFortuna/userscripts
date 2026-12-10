@@ -24,7 +24,7 @@ The script presses Claude's own microphone (dictation) button and send button fo
 
 - a computer, or any device with a physical keyboard;
 - the [Tampermonkey](https://www.tampermonkey.net/) browser extension (in Chrome you may also have to turn on "Allow User Scripts" in the extension's details);
-- any browser, with the language of the claude.ai menus set to English or Italian (the script finds the send button by its name).
+- any browser with Tampermonkey; claude.ai menus can be in any language.
 
 **Good to know**
 
