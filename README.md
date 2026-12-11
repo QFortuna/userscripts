@@ -72,6 +72,8 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 
 - **Grammar check** (off by default). When you send a message in Italian, Gemini finds the one serious error for B2 (if several errors compete, the one you are most likely to repeat) and shows a few words around it in the middle of the screen for 10 seconds. The wrong words are underlined, and the right words are right under them, a little bigger. Underline instead of colour, so it works on e-ink screens. If there is no serious error, nothing is shown. Messages under 4 words or not in Italian are skipped. It uses the model gemini-3.1-flash-lite; if Google retires it, the script tries gemini-flash-lite-latest. Your messages are sent to Google.
 
+- **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–B2) in a Google Doc, one line each, with a heading per day. Use that Doc as a source in NotebookLM for a daily quiz. A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
+
 **Keyboard**
 
 - **Space, Space** (within 1 second): start dictation.
@@ -92,6 +94,7 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Space dictation: on / off
 - Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
 - Grammar check: on / off (off by default)
+- Collect errors: on / off (off by default). Doc URL and Doc secret: from the Apps Script (see above)
 - Gemini key: click it and paste your key (you get one in Google AI Studio, aistudio.google.com). It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
 - Speed: how fast Claude's voice reads (slow, normal or fast). RSVP has its own speed, above.
 

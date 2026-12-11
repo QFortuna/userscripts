@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.54 — 2026-12-11
+- New: Collect errors. All the errors Gemini finds in your Italian messages are saved, with the sentence around them, the correction, the rule and the level, in a Google Doc (written by the Apps Script in apps-script/errors-doc.gs).
+
 ### 1.53 — 2026-12-10
 - Claude Talk and Listen is now called Claude Lab: the place for experiments.
 
