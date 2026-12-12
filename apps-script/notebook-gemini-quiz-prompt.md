@@ -4,7 +4,7 @@ For the Doc written by `errors-doc.gs`. Paste it in Notebook Gemini (chat or qui
 
 **What to choose in the quiz window of Notebook Gemini**
 
-- Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** non includere (solo testo)
+- Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** Solo testo
 - Row 2: 🧩 **Tipi di domanda:** ✅ Scelta multipla · ⬜ Selezione multipla · ✅ Completa gli spazi vuoti · ✅ Risposta breve
 - Then: 🌐 **Seleziona la lingua:** italiano · 📄 **Fonti:** only the Doc · ✏️ **Quale dovrebbe essere l'argomento?** paste the whole text below.
 - Leave **Selezione multipla** off: one question = one rule = one right answer. The level comes from the prompt (lowest level that still has errors), so keep the difficulty at Medio.

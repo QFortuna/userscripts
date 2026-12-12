@@ -87,7 +87,7 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 7. Write to Claude in Italian. After each message a toast says how many errors went to the Doc.
 8. In [Notebook Gemini](https://notebooklm.google.com), create a notebook and add the Doc as a source (Google Drive → "Notebook Gemini · Errori di italiano").
 9. Create a **Quiz** and set its window like this:  
-   - Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** non includere (solo testo)
+   - Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** Solo testo
    - Row 2: 🧩 **Tipi di domanda:** ✅ Scelta multipla · ⬜ Selezione multipla · ✅ Completa gli spazi vuoti · ✅ Risposta breve
    - Then: 🌐 **Seleziona la lingua:** italiano · 📄 **Fonti:** only the Doc · ✏️ **Quale dovrebbe essere l'argomento?** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
    - Leave **Selezione multipla** off: the prompt makes one question for one rule with one error, so there is one right answer. The level comes from the prompt (it starts from the lowest level that still has errors), so keep the difficulty at Medio.
