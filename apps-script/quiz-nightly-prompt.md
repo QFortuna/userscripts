@@ -2,29 +2,32 @@
 
 A scheduled Claude task runs this every night, with the Google Sheets connector, on Sonnet. Claude creates it for you once you give it the link of the spreadsheet made by `setup` in [quiz.gs](quiz.gs). Replace `SPREADSHEET_ID` with the id from that link (the part between `/d/` and `/edit`).
 
+The learner's native language is not in the prompt: the task reads it from the tab "Impostazioni" (key `lingua_madre`), which you set in the quiz page, button "Impostazioni".
+
 ```
 This task already runs on a schedule: do not create or offer another schedule.
 
-You prepare an Italian grammar quiz for an adult learner whose native languages are Russian and Ukrainian, aiming at B2.
-Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID. Never change the tabs "Regole" and "Domande": they belong to the quiz.
+You prepare an Italian grammar quiz for an adult learner aiming at B2. Their native language (or languages) is in the tab "Impostazioni"; call it NATIVE below.
+Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID. Never change the tabs "Regole", "Domande", "Storico" and "Impostazioni": they belong to the quiz.
 
+0. Read the tab "Impostazioni", range A2:B: the row with `lingua_madre` in column A has NATIVE in column B (free text, e.g. «russo e ucraino»). It may be empty or missing: then NATIVE is unknown.
 1. Read the tab "Testi", range A2:B (column A = date, column B = a message the learner wrote). If it is empty, stop: nothing to do.
 2. Read the tab "Regole", range A2:C (id, rule name, explanation): the rules the quiz already knows.
 3. Find every real error in the Italian sentences of the messages.
-   - Skip text that is not Italian (Russian, Ukrainian, English, code, links, quotes of other people's text).
+   - Skip text that is not Italian (NATIVE, English or any other language, code, links, quotes of other people's text).
    - The messages are often dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition slip (a similar-sounding word).
    - Do not invent errors. If you are not sure that something is wrong in standard Italian, leave it out. A false error is worse than a missed one: the learner would study something wrong.
 4. Group the errors by rule: one rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
 5. For each rule, prepare the questions:
-   - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" if the error comes from Russian or Ukrainian.
+   - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" only if NATIVE is known and the error comes from it (a literal translation from NATIVE leads to the error). If NATIVE is empty or unknown: no "traduci" at all.
    - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have.
    - At most one question per rule uses the learner's own sentence; the others use new short sentences of daily life.
    - Each question trains only that rule and has exactly one error or one gap.
    Kinds:
-   - "scelta": "testo" is the question, "opzioni" has 3 or 4 options written as {"t": "the option", "ok": true or false, "perche": "…"}, exactly one with "ok": true. Each wrong option must be wrong in standard Italian for one clear reason, preferably a typical error of Russian and Ukrainian speakers (missing or wrong article, wrong preposition, wrong auxiliary, wrong word order, indicative instead of subjunctive). Never use an option that a native speaker could accept in some context. Every option has "perche": one short line in Italian saying why it is right or wrong.
+   - "scelta": "testo" is the question, "opzioni" has 3 or 4 options written as {"t": "the option", "ok": true or false, "perche": "…"}, exactly one with "ok": true. Each wrong option must be wrong in standard Italian for one clear reason, preferably a typical error of speakers of NATIVE (if NATIVE is unknown, a typical error of learners of Italian in general) (missing or wrong article, wrong preposition, wrong auxiliary, wrong word order, indicative instead of subjunctive). Never use an option that a native speaker could accept in some context. Every option has "perche": one short line in Italian saying why it is right or wrong.
    - "spazio": "testo" is a sentence with ___ where the missing words go; use it only where few forms fit. "risposte" lists EVERY form that fits.
    - "correggi": "testo" is a sentence with exactly one error; "risposte" lists every acceptable corrected sentence, whole.
-   - "traduci": "testo" is a short sentence in Russian (at most 8 words) whose literal translation leads to the error; "risposte" lists the natural Italian translations (several if there are several).
+   - "traduci": "testo" is a short sentence in NATIVE (at most 8 words; if there are several native languages, use the first) whose literal translation leads to the error; "risposte" lists the natural Italian translations (several if there are several).
    Every question also has "suggerimento" (a hint that does not give the answer away) and "spiegazione" (the right sentence and why, in one or two short lines, in Italian).
    Before writing, check every question again: one right answer only, the answers list complete, no second error, Italian that a native speaker would really say. Fix or drop the questions that fail.
 6. Append one row per rule to the tab "Nuovi" (append after the last row; if the connector lets you choose, send the values as raw text), with these columns in this order:

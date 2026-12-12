@@ -18,15 +18,24 @@
  * 2. Pick the function `setup` in the toolbar and press Run. Allow the permissions (Sheets, Drive).
  *    The Execution log prints the SECRET and the link of the spreadsheet (created in your Drive folder "Claude", if it exists).
  * 3. Deploy → New deployment → type "Web app". Run as: Me. Who has access: Anyone. Deploy, copy the URL (ends with /exec).
- * 4. The quiz link is the /exec URL + ?k=SECRET (the function `link` prints it, when Apps Script gives it the /exec URL).
- *    Never the URL that ends with /dev: that is a test link. Save the quiz link as a bookmark, also on the phone.
+ *    Never the URL that ends with /dev: that is a test link.
+ * 4. Open the quiz page: https://qfortuna.github.io/userscripts/quiz/ . The first time it asks for the /exec URL and the SECRET
+ *    (and your native language, free text, optional: it is used by the night task). They stay in the browser of that device
+ *    (localStorage), never in the link. On the phone: browser menu → "Add to Home screen": it opens full screen.
+ *    Alternative without GitHub Pages: the page served by this script itself, at the /exec URL + ?k=SECRET
+ *    (the function `link` prints it). That link contains the secret: do not share it.
  * 5. claude.ai, Tampermonkey menu of Claude Lab: "Quiz URL" = the /exec URL, "Quiz secret" = the SECRET,
  *    "Send text to quiz" = on.
- * 6. Give Claude the link of the spreadsheet: it creates the night task.
+ * 6. Create the night task in Claude (scheduled tasks, Google Sheets connector) with the prompt of quiz-nightly-prompt.md.
  *
  * If you change this code later: paste it, then Deploy → Manage deployments → edit → New version. The URL stays the same.
  *
- * The quiz link contains the secret: whoever has it can see your rules and answer for you. Do not share it.
+ * JSON API (what the static page uses): POST to the /exec URL, Content-Type text/plain (so there is no CORS preflight),
+ * body {"token": SECRET, "azione": "sessione" | "rispondi" | "regole" | "stato" | "scartaDomanda" | "impostazioni", ...}.
+ * Answer: {"ok": true, "data": ...} or {"ok": false, "error": "..."}. Without "azione" the body is {token, when, text}
+ * from Claude Lab: the text goes to the tab "Testi".
+ *
+ * Whoever has the secret can see your rules and answer for you. Do not share it.
  */
 
 const SHEET_NAME = 'Quiz di italiano · Claude Lab';
@@ -50,7 +59,9 @@ const TABS = {
            'errori_in_chat', 'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'],
   Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
   Storico: ['data', 'regola_id', 'voto', 'giorni_trascorsi', 'stabilita_prima', 'stabilita_dopo', 'difficolta_dopo', 'fonte'],
+  Impostazioni: ['chiave', 'valore'],   // key/value; "lingua_madre" is read by the night task
 };
+const LANG_KEY = 'lingua_madre';
 const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
             errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14, stab: 15, diff: 16, ripasso: 17 };
 const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, suggerimento: 6, spiegazione: 7, usata: 8, ultima: 9 };
@@ -84,11 +95,14 @@ function link() {
 
 // ---------------------------------------------------------------- web app
 
-// Claude Lab sends {token, when, text}
+// Two kinds of body (JSON in a text/plain POST):
+// - {token, azione, ...}: the JSON API of the static page (see the header)
+// - {token, when, text}: Claude Lab sends the text of a message
 function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents);
     if (!token_() || d.token !== token_()) return json_({ ok: false, error: 'bad secret' });
+    if (d.azione) return json_({ ok: true, data: api_(d) });
     const text = String(d.text || '').trim().slice(0, 20000);
     if (!text) return json_({ ok: true, added: 0 });
     const when = d.when ? new Date(d.when) : new Date();
@@ -97,7 +111,22 @@ function doPost(e) {
     sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[Utilities.formatDate(when, TZ, 'yyyy-MM-dd HH:mm'), text]]);
     return json_({ ok: true, added: 1 });
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
+    return json_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+// the actions of the JSON API; they call the same functions as the google.script.run ones below
+function api_(d) {
+  switch (d.azione) {
+    case 'sessione': importa(); return sessione_();
+    case 'rispondi': return withLock_(() => rispondi_(d.r || {}));
+    case 'regole': return regole_();
+    case 'stato': return stato_(String(d.id || ''), String(d.stato || ''));
+    case 'scartaDomanda': return scarta_(String(d.id || ''));
+    case 'impostazioni':
+      if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
+      return { lingua: setting_(LANG_KEY) };
+    default: throw new Error('unknown action: ' + d.azione);
   }
 }
 
@@ -129,9 +158,19 @@ function apiRegole(k) {
   return regole_();
 }
 
-// stato: 'la so già', 'scartata', or 'in corso' (asked today; a padroneggiata rule keeps its state)
 function apiStato(k, id, stato) {
   check_(k);
+  return stato_(id, stato);
+}
+
+// a broken question (two right answers, wrong solution…): removed for good
+function apiScartaDomanda(k, id) {
+  check_(k);
+  return scarta_(id);
+}
+
+// stato: 'la so già', 'scartata', or 'in corso' (asked today; a padroneggiata rule keeps its state)
+function stato_(id, stato) {
   if (['la so già', 'scartata', 'in corso'].indexOf(stato) < 0) throw new Error('bad state');
   return withLock_(() => {
     const sh = book_().getSheetByName('Regole');
@@ -152,9 +191,7 @@ function apiStato(k, id, stato) {
   });
 }
 
-// a broken question (two right answers, wrong solution…): removed for good
-function apiScartaDomanda(k, id) {
-  check_(k);
+function scarta_(id) {
   return withLock_(() => {
     const sh = book_().getSheetByName('Domande');
     const rows = rows_(sh);
@@ -424,6 +461,7 @@ function book_() {
       sh.getRange(1, 1, sh.getMaxRows(), TABS[name].length).setNumberFormat('@');   // plain text: dates stay "2026-12-12"
       sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');
       sh.setFrozenRows(1);
+      if (name === 'Impostazioni') sh.getRange(2, 1, 1, 2).setNumberFormat('@').setValues([[LANG_KEY, '']]);
     }
   });
   const extra = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
@@ -436,6 +474,19 @@ function rows_(sh) {
   if (n < 1) return [];
   return sh.getRange(2, 1, n, sh.getLastColumn()).getValues()
     .map(r => r.map(v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : v));
+}
+
+// settings: tab "Impostazioni", one key and one value per row
+function setting_(key) {
+  const row = rows_(book_().getSheetByName('Impostazioni')).find(r => r[0] === key);
+  return row ? String(row[1] || '') : '';
+}
+function setSetting_(key, value) {
+  const sh = book_().getSheetByName('Impostazioni');
+  const v = String(value).replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
+  const i = rows_(sh).findIndex(r => r[0] === key);
+  if (i >= 0) put_(sh, i, [key, v]);
+  else sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[key, v]]);
 }
 
 function put_(sh, i, row) { sh.getRange(i + 2, 1, 1, row.length).setNumberFormat('@').setValues([row.map(String)]); }
