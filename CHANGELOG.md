@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.62 — 2026-12-12
+- Medium thinking is not used on gemini-4-hydrogen (only on the fallback models).
+
 ### 1.61 — 2026-12-12
 - Collect errors: Gemini thinks at "medium" level (fewer missed errors), timeout 45 s; if a model rejects the setting, it is retried without it.
 

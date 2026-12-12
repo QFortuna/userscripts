@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.61
+// @version      1.62
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -474,8 +474,8 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          // medium thinking: catches more errors than the default without the long wait of "high" (only when collecting; dropped if the model rejects it)
-          ...(collect && !noThink ? { thinkingConfig: { thinkingLevel: 'medium' } } : {}),
+          // medium thinking: catches more errors than the default without the long wait of "high" (only when collecting and not on hydrogen, which is strong enough; dropped if the model rejects it)
+          ...(collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? { thinkingConfig: { thinkingLevel: 'medium' } } : {}),
           responseSchema: collect ? COLLECT_SCHEMA : { type: 'OBJECT', properties: { lang: { type: 'STRING' }, fragment: { type: 'STRING' } }, required: ['lang', 'fragment'] },
         },
       }),
