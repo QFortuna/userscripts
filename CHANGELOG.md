@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.58 — 2026-12-12
+- Gemini models: gemini-4-hydrogen, gemini-3.8-flash and gemini-3.6-flash first (20 requests a day each), then gemini-3.5-flash-lite and gemini-3.1-flash-lite (500 a day).
+
 ### 1.57 — 2026-12-12
 - Gemini models: gemini-4-hydrogen first (smartest on the free tier, 20 requests a day), then gemini-3.5-flash-lite and gemini-3.1-flash-lite (500 a day). When a model's daily limit is used up, it is skipped until 09:00 Rome time.
 

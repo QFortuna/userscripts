@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.57
+// @version      1.58
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -328,8 +328,8 @@
   // error collection: every error Gemini finds is sent to a Google Doc (see apps-script/errors-doc.gs)
   let collectOn = gmGet('collectOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
-  // the smartest free model first (small daily limit), then the ones with 500 requests a day
-  const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  // the smartest free models first (20 requests a day each), then the Flash-Lite ones (500 a day)
+  const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
   // a model whose daily limit is used up is skipped until the limit resets (09:00 Rome time), so no waiting for it
   function nextReset() {
     const now = new Date();
