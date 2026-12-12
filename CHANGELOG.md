@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.60 — 2026-12-12
+- Collect errors: level guide in the prompt (A1/A2/B1/B2 no longer all A1) and no duplicate entries for one mistake.
+
 ### 1.59 — 2026-12-12
 - Says "no errors found" when the message has none (silence looked like a failure).
 - Collect errors: Gemini is asked to write the same error the same way each time (whole verb group), so repeated errors are merged more often.
