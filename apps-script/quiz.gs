@@ -48,8 +48,8 @@ const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.
 const RETENTION = 0.9;            // asked again when the chance of remembering falls to 90%
 const MAX_DAYS = 365;             // never more than a year between two reviews
 const MASTER_DAYS = 30;           // stability of 30 days or more = padroneggiata
-const MAX_NEW = 8;                // new rules a day at most, so a busy day of chat does not flood the quiz
-const MAX_TOTAL = 20;             // questions a day at most
+const MAX_NEW = 10;               // new rules a day at most (with MAX_TOTAL = 10: no extra limit)
+const MAX_TOTAL = 10;             // questions a day at most: the rest stays due for the next days (FSRS counts the real delay)
 
 // tabs and their columns (row 1 = headers)
 const TABS = {
@@ -307,9 +307,15 @@ function sessione_() {
   const active = r => r[R.stato] === 'in corso' || r[R.stato] === 'nuova' || r[R.stato] === 'padroneggiata';
   const due = rules.filter(r => active(r)
     && date_(r[R.prossima]) && date_(r[R.prossima]) <= today && (byRule[r[R.id]] || []).length);
-  const reviews = due.filter(r => r[R.stato] !== 'nuova').sort((a, b) => date_(a[R.prossima]) < date_(b[R.prossima]) ? -1 : 1);
-  const fresh = due.filter(r => r[R.stato] === 'nuova').sort((a, b) => num_(b[R.errori]) - num_(a[R.errori])).slice(0, MAX_NEW);
-  const chosen = reviews.concat(fresh).slice(0, MAX_TOTAL);
+  // the basics first: by level (A1, A2 … C2, unknown last); in the same level the reviews before the new rules,
+  // the oldest review first, the new rule repeated most in chat first
+  const rank = r => { const i = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(String(r[R.livello]).trim().toUpperCase()); return i < 0 ? 6 : i; };
+  const isNew = r => r[R.stato] === 'nuova';
+  const ordered = due.slice().sort((a, b) => (rank(a) - rank(b))
+    || ((isNew(a) ? 1 : 0) - (isNew(b) ? 1 : 0))
+    || (isNew(a) ? num_(b[R.errori]) - num_(a[R.errori]) : (date_(a[R.prossima]) < date_(b[R.prossima]) ? -1 : 1)));
+  let newCount = 0;
+  const chosen = ordered.filter(r => !isNew(r) || newCount++ < MAX_NEW).slice(0, MAX_TOTAL);
 
   const items = chosen.map(r => {
     const box = Math.min(num_(r[R.casella]), KINDS_BY_BOX.length - 1);
