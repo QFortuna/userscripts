@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  EXPERIMENTS, may break. Hands-free voice for claude.ai: auto read of replies (spoken, or word by word with RSVP) and keyboard dictation (Space x2 = dictate, Space = send); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.54
+// @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
+// @version      1.55
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -40,7 +40,6 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
-  let spaceOn = load('claude-tts-space', '1') === '1';
   let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when a message is sent, off by default
 
   // =====================================================================
@@ -263,8 +262,8 @@
   document.addEventListener('click', e => { if (rsvpBox && !rsvpBox.contains(e.target)) stopRsvp(); }, true);
 
   // =====================================================================
-  // --- DICTATION: Space x2 = start; Space while dictating = stop and send ---
-  let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
+  // --- DICTATION (started by you or by Ascolta): Claude's voice stops, so the microphone does not hear it ---
+  let dictating = false, startedAt = 0;
 
   function toast(t, ms) {
     if (!document.body) return;
@@ -301,46 +300,10 @@
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
-  const sendButton = () => document.querySelector(SEND_BUTTON);
-
-  function inTextField() {
-    const a = document.activeElement;
-    return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
-  }
-
-  // removes the space typed by the first of the two presses
-  function removeSpace() {
-    const a = document.activeElement;
-    if (a.isContentEditable) {
-      const s = window.getSelection();
-      const n = s.anchorNode;
-      if (n && n.nodeType === 3 && n.textContent[s.anchorOffset - 1] === ' ') document.execCommand('delete');
-    } else if (a.value && a.value[a.selectionStart - 1] === ' ') {
-      document.execCommand('delete');
-    }
-  }
-
-  function sendWhenReady() {
-    let n = 0;
-    const t = setInterval(() => {
-      const b = sendButton();
-      if (b && !b.disabled) { clearInterval(t); armWait(); press(b); }
-      else if (++n > 60) clearInterval(t);
-    }, 100);
-  }
 
   // the microphone must not hear Claude's voice
   function stopReading() {
     if (reading && !stopped) stop();
-  }
-
-  function toggleDictation() {
-    const b = dictateButton();
-    if (!b) { toast('Dictate button not found'); return; }
-    if (!dictating) { stopReading(); stopRsvp(); }
-    press(b);
-    dictating = !dictating;
-    if (dictating) startedAt = Date.now();
   }
 
   document.addEventListener('click', e => {
@@ -353,44 +316,6 @@
   // dictation started by the Ascolta script: stop the voice here too
   document.addEventListener('click', e => {
     if (!e.isTrusted && document.documentElement.dataset.ascolta && e.target.closest && e.target.closest(DICTATE_BUTTON)) stopReading();
-  }, true);
-
-  W.addEventListener('keydown', e => {
-    if (!spaceOn || document.documentElement.dataset.ascolta) return;   // the Ascolta script handles Space
-
-    const onlySpace = e.code === 'Space' && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.repeat;
-    if (!onlySpace) { lastSpace = 0; return; }
-
-    const now = Date.now();
-
-    // double signal of the same key press: ignore
-    if (now - lastEvent < 60) { e.preventDefault(); e.stopPropagation(); return; }
-    lastEvent = now;
-
-    if (dictating) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (now - startedAt < 1000) return; // just started: do not send
-      dictating = false;
-      lastSpace = 0;
-      const b = dictateButton();
-      if (b) press(b);
-      sendWhenReady();
-      return;
-    }
-
-    if (!inTextField()) e.preventDefault();
-
-    const interval = now - lastSpace;
-    if (interval < 1000) {
-      e.preventDefault();
-      e.stopPropagation();
-      lastSpace = 0;
-      if (inTextField()) removeSpace();
-      toggleDictation();
-    } else {
-      lastSpace = now;
-    }
   }, true);
 
   // =====================================================================
@@ -579,8 +504,6 @@
       click: () => { autoMode = next(AUTO_STEPS, autoMode)[0]; save('claude-tts-auto', autoMode); } },
     { label: 'RSVP speed', value: () => labelOf(RSVP_STEPS, rsvpWpm) + ' wpm',
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
-    { label: 'Space dictation', value: () => onOff(spaceOn),
-      click: () => { spaceOn = !spaceOn; save('claude-tts-space', spaceOn ? '1' : '0'); } },
     { label: 'Emoji on send', value: () => onOff(emojiOn),
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Grammar check', value: () => onOff(grammarOn),

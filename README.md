@@ -34,7 +34,7 @@ The script presses Claude's own microphone (dictation) button and send button fo
 
 **[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/ascolta.user.js)**
 
-It can run together with Claude Lab (1.52 or newer): Ascolta then handles the Space key.
+It works together with Claude Lab: when you dictate, Claude's voice stops by itself.
 
 ---
 
@@ -56,13 +56,13 @@ It can run together with Claude Lab (1.52 or newer): Ascolta then handles the Sp
 
 > ⚠️ **Experiments.** New ideas are tried here: things can change or break. For dictation only, use [Ascolta](#ascolta).
 
-Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
+Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta](#ascolta).
 
 **[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js)**
 
 **What it does**
 
-- **Dictation with Space.** Space twice starts dictation. Space again stops it and sends the message. Starting dictation also stops Claude's voice (so the microphone does not hear it) and closes the RSVP word. It uses Claude's own dictate button: if claude.ai does not show it, the script says "Dictate button not found".
+- **Dictation: not here.** Ascolta does it. If Ascolta (or you) starts dictation, Claude Lab stops Claude's voice, so the microphone does not hear it.
 - **Auto read** (off by default). Every reply to your message is played by itself. Two ways, you choose one:
   - **Voice:** the reply is read aloud, like the auto-play in Google Gemini.
   - **RSVP:** the reply appears one word at a time in the middle of the screen.
@@ -76,8 +76,6 @@ Talk to Claude hands-free: dictate with Space, hear the reply read aloud.
 
 **Keyboard**
 
-- **Space, Space** (within 1 second): start dictation.
-- **Space** (while dictating): stop and send the message.
 - **Esc:** close the RSVP word.
 
 **Without a keyboard (Android)**
@@ -91,7 +89,6 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 - Auto read: off / voice / RSVP
 - RSVP speed: 200, 300, 400 or 500 words per minute
-- Space dictation: on / off
 - Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
 - Grammar check: on / off (off by default)
 - Collect errors: on / off (off by default). Doc URL and Doc secret: from the Apps Script (see above)
@@ -100,8 +97,6 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 **Notes**
 
-- Dictation needs a physical keyboard. Auto read works without one.
-- Outside the text box, Space does not scroll the page. To scroll, use the mouse wheel, the arrows or Page Down.
 - Works with claude.ai in English or Italian.
 
 ---

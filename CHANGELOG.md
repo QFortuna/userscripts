@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.55 — 2026-12-12
+- Removed Space dictation and its menu button: Ascolta does it. Claude's voice still stops when dictation starts.
+
 ### 1.54 — 2026-12-11
 - New: Collect errors. All the errors Gemini finds in your Italian messages are saved, with the sentence around them, the correction, the rule and the level, in a Google Doc (written by the Apps Script in apps-script/errors-doc.gs).
 
