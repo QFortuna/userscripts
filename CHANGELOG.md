@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.61 — 2026-12-12
+- Collect errors: Gemini thinks at "medium" level (fewer missed errors), timeout 45 s; if a model rejects the setting, it is retried without it.
+
 ### 1.60 — 2026-12-12
 - Collect errors: level guide in the prompt (A1/A2/B1/B2 no longer all A1) and no duplicate entries for one mistake.
 

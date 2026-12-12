@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.60
+// @version      1.61
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -462,8 +462,8 @@
       + 'Example: for "Non so se ho composto gli errori o no" write "se ho [[composto gli errori=>fatto errori]] o no".\n\n'
       + 'Remember: one short fragment only, or "" if there is no serious error.\n\n'
       + (collect ? COLLECT_PROMPT : '') + 'Text:\n' + text;
-    ask(0, 0);
-    function ask(m, tries) {
+    ask(0, 0, false);
+    function ask(m, tries, noThink) {
     while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
     if (m >= GEMINI_MODELS.length) return toast('Grammar check: daily limit reached on all models', 8000);
     GM_xmlhttpRequest({
@@ -474,23 +474,27 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
+          // medium thinking: catches more errors than the default without the long wait of "high" (only when collecting; dropped if the model rejects it)
+          ...(collect && !noThink ? { thinkingConfig: { thinkingLevel: 'medium' } } : {}),
           responseSchema: collect ? COLLECT_SCHEMA : { type: 'OBJECT', properties: { lang: { type: 'STRING' }, fragment: { type: 'STRING' } }, required: ['lang', 'fragment'] },
         },
       }),
-      timeout: 15000,
+      timeout: collect ? 45000 : 15000,
       onload: r => {
         try {
           if (r.status !== 200) {
             let msg = '';
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
+            // this model does not accept the thinking setting: same model again without it
+            if (r.status === 400 && /think/i.test(msg) && collect && !noThink) return ask(m, tries, true);
             // model retired or not offered to this key: try the next one
-            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
             // the daily limit of this model is used up: skip it until tomorrow and go to the next one
-            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) { blockModel(GEMINI_MODELS[m]); return ask(m + 1, 0); }
+            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) { blockModel(GEMINI_MODELS[m]); return ask(m + 1, 0, false); }
             // too busy ("high demand"): wait and try again, then try the other model
             if (r.status === 429 || r.status >= 500) {
-              if (tries < 2) return setTimeout(() => ask(m, tries + 1), 2000 * (tries + 1));
-              if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+              if (tries < 2) return setTimeout(() => ask(m, tries + 1, noThink), 2000 * (tries + 1));
+              if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
             }
             toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
@@ -505,7 +509,7 @@
       },
       onerror: () => toast('Grammar check: no connection', 8000),
       ontimeout: () => {                 // no answer in time: try the other model once, then give up
-        if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+        if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
         toast('Grammar check: Google did not answer (busy or slow connection)', 8000);
       },
     });
