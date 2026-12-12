@@ -10,7 +10,7 @@ All notable changes to the scripts in this repository. Newest first.
 ## Claude Lab
 
 ### 1.68 — 2026-12-12
-- New: **Send text to quiz**. Your messages go as they are to your own quiz (apps-script/quiz.gs, Google Apps Script + spreadsheet); a Claude task finds the errors at night and writes the questions (apps-script/quiz-nightly-prompt.md). The quiz uses spaced repetition (1, 3, 7, 14 days; padroneggiata after 5 right answers in a row), checks every answer at once, and lists the rules you master. Menu: Send text to quiz, Quiz URL, Quiz secret. Grammar check and Collect errors are unchanged.
+- New: **Send text to quiz**. Your messages go as they are to your own quiz (apps-script/quiz.gs, Google Apps Script + spreadsheet); a Claude task finds the errors at night and writes the questions (apps-script/quiz-nightly-prompt.md). The quiz schedules the rules with FSRS-5 (default parameters, 90% retention; Again / Hard with the hint / Good / Easy with "Facile"; padroneggiata from 30 days of stability; every answer logged in the tab "Storico"), checks every answer at once, and lists the rules you master. Menu: Send text to quiz, Quiz URL, Quiz secret. Grammar check and Collect errors are unchanged.
 
 ### 1.67 — 2026-12-12
 - claude.ai/code (Claude Code): checked against its page. It has the read-aloud button, so auto read (voice, RSVP) works there; RSVP now takes the text of the assistant message only (no hidden headings), and the dictation button "Detta" is recognised, so Claude's voice stops when you dictate.

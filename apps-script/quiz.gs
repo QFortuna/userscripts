@@ -6,9 +6,12 @@
  * 2. Night: a scheduled Claude task (Sonnet, with the Google Sheets connector) reads "Testi", finds the errors and writes,
  *    for each rule, a few ready questions in the tab "Nuovi"; then it empties "Testi". Its prompt: quiz-nightly-prompt.md.
  * 3. Morning: open the quiz link. "Nuovi" is moved into "Regole" and "Domande", and you get only the rules due today.
- *    Right answer: the rule comes back after 1, 3, 7, 14 days; after 5 right answers in a row it is "padroneggiata".
- *    Wrong answer: back to the start, tomorrow. If the night task finds the same error in your chat again, the rule
- *    comes back into the quiz, even if it was "padroneggiata".
+ *    When a rule comes back is decided by FSRS (Free Spaced Repetition Scheduler, the one of Anki): it keeps for every rule
+ *    how long you remember it (stability, in days) and how hard it is for you (difficulty), and asks it again when the
+ *    chance that you still remember it falls to 90%. Wrong = "Again", right with the hint = "Hard", right = "Good",
+ *    the button "Facile" = "Easy". A rule you remember for 30 days or more is "padroneggiata"; it still comes back,
+ *    rarely (every few months), so it is not forgotten. If the night task finds the same error in your chat again,
+ *    it counts as a "Again" and the rule is in the quiz the same morning.
  *
  * Install (once, about 5 minutes)
  * 1. script.google.com → New project. Delete the sample code, paste this whole file.
@@ -28,7 +31,13 @@
 const SHEET_NAME = 'Quiz di italiano · Claude Lab';
 const FOLDER_NAME = 'Claude';
 const TZ = 'Europe/Rome';
-const STEPS = [0, 1, 3, 7, 14];   // days until the next review, by box; a right answer in the last box = padroneggiata
+// FSRS-5 with its default parameters (the averages of millions of Anki reviews). The tab "Storico" keeps every answer,
+// so the parameters can be fitted to you later (with the FSRS optimizer), once there are a few hundred answers.
+const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
+           1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+const RETENTION = 0.9;            // asked again when the chance of remembering falls to 90%
+const MAX_DAYS = 365;             // never more than a year between two reviews
+const MASTER_DAYS = 30;           // stability of 30 days or more = padroneggiata
 const MAX_NEW = 8;                // new rules a day at most, so a busy day of chat does not flood the quiz
 const MAX_TOTAL = 20;             // questions a day at most
 
@@ -37,14 +46,16 @@ const TABS = {
   Testi: ['data', 'testo'],
   Nuovi: ['data', 'regola_id', 'regola', 'spiegazione', 'livello', 'tipo', 'sbagliato', 'giusto', 'frase', 'volte', 'domande'],
   Regole: ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate',
-           'errori_in_chat', 'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio'],
+           'errori_in_chat', 'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'],
   Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
+  Storico: ['data', 'regola_id', 'voto', 'giorni_trascorsi', 'stabilita_prima', 'stabilita_dopo', 'difficolta_dopo', 'fonte'],
 };
 const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
-            errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14 };
+            errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14, stab: 15, diff: 16, ripasso: 17 };
 const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, suggerimento: 6, spiegazione: 7, usata: 8, ultima: 9 };
 const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10 };
 // rule states: nuova, in corso, padroneggiata, la so già, scartata (not a real error)
+// casella = right answers in a row: it only chooses the kind of question (from recognising to writing)
 
 // ---------------------------------------------------------------- setup
 
@@ -101,7 +112,7 @@ function apiSessione(k) {
   return sessione_();
 }
 
-// r = {regola, domanda, giusta, aggiungi}: the final result of the first try of a rule today
+// r = {regola, domanda, voto (1 Again, 2 Hard, 3 Good, 4 Easy), aggiungi}: the final result of the first try of a rule today
 function apiRispondi(k, r) {
   check_(k);
   return withLock_(() => rispondi_(r));
@@ -112,7 +123,7 @@ function apiRegole(k) {
   return regole_();
 }
 
-// stato: 'la so già', 'scartata', or 'in corso' (back into the quiz)
+// stato: 'la so già', 'scartata', or 'in corso' (asked today; a padroneggiata rule keeps its state)
 function apiStato(k, id, stato) {
   check_(k);
   if (['la so già', 'scartata', 'in corso'].indexOf(stato) < 0) throw new Error('bad state');
@@ -122,9 +133,14 @@ function apiStato(k, id, stato) {
     const i = rows.findIndex(x => x[R.id] === id);
     if (i < 0) return false;
     const row = rows[i];
-    row[R.stato] = stato;
-    if (stato === 'in corso') { row[R.casella] = 0; row[R.prossima] = today_(); }
-    else row[R.prossima] = '';
+    if (stato !== 'in corso') row[R.stato] = stato;
+    if (stato === 'in corso') {             // FSRS memory kept: the rule is only asked today
+      if (row[R.stato] !== 'padroneggiata') { row[R.stato] = 'in corso'; row[R.casella] = 0; }
+      row[R.prossima] = today_();
+      put_(sh, i, row);
+      return true;
+    }
+    row[R.prossima] = '';
     put_(sh, i, row);
     return true;
   });
@@ -170,11 +186,11 @@ function importa() {
         if (rule[R.stato] === 'scartata') {
           // you said it was not an error: keep it out
         } else {
-          if (rule[R.stato] === 'padroneggiata' || rule[R.stato] === 'la so già') {
-            rule[R.tornata] = num_(rule[R.tornata]) + 1;
-            rule[R.stato] = 'in corso';
-          }
-          rule[R.casella] = 0;           // the error is back in real writing: start again, today
+          if (rule[R.stato] === 'padroneggiata' || rule[R.stato] === 'la so già') rule[R.tornata] = num_(rule[R.tornata]) + 1;
+          // the error is back in real writing: an "Again" for FSRS, and the rule is in today's quiz
+          if (rule[R.stab]) { review_(rule, 1, day, 'chat'); }
+          if (rule[R.stato] !== 'nuova') rule[R.stato] = 'in corso';
+          rule[R.casella] = 0;
           rule[R.prossima] = today;
         }
       } else {
@@ -243,9 +259,10 @@ function sessione_() {
   const byRule = {};
   questions.forEach(q => { (byRule[q[Q.regola]] = byRule[q[Q.regola]] || []).push(q); });
 
-  const due = rules.filter(r => (r[R.stato] === 'in corso' || r[R.stato] === 'nuova')
+  const active = r => r[R.stato] === 'in corso' || r[R.stato] === 'nuova' || r[R.stato] === 'padroneggiata';
+  const due = rules.filter(r => active(r)
     && date_(r[R.prossima]) && date_(r[R.prossima]) <= today && (byRule[r[R.id]] || []).length);
-  const reviews = due.filter(r => r[R.stato] === 'in corso').sort((a, b) => date_(a[R.prossima]) < date_(b[R.prossima]) ? -1 : 1);
+  const reviews = due.filter(r => r[R.stato] !== 'nuova').sort((a, b) => date_(a[R.prossima]) < date_(b[R.prossima]) ? -1 : 1);
   const fresh = due.filter(r => r[R.stato] === 'nuova').sort((a, b) => num_(b[R.errori]) - num_(a[R.errori])).slice(0, MAX_NEW);
   const chosen = reviews.concat(fresh).slice(0, MAX_TOTAL);
 
@@ -267,7 +284,7 @@ function sessione_() {
   shuffle_(items);
 
   // when the next review is, for the "nothing today" screen
-  const later = rules.filter(r => (r[R.stato] === 'in corso' || r[R.stato] === 'nuova') && date_(r[R.prossima]) > today)
+  const later = rules.filter(r => active(r) && date_(r[R.prossima]) > today)
     .map(r => date_(r[R.prossima])).sort();
   return { items: items, prossima: later[0] || '', quante: later.filter(d => d === later[0]).length,
            inAttesa: due.length - chosen.length };
@@ -284,22 +301,18 @@ function rispondi_(r) {
   const j = questions.findIndex(x => x[Q.id] === r.domanda);
   if (r.soloAggiungi) { if (j >= 0) { addAnswer_(questions[j], r.aggiungi); put_(qs, j, questions[j]); } return ruleOut_(rule); }
   if (date_(rule[R.prossima]) > today || !date_(rule[R.prossima])) return ruleOut_(rule);   // already answered today
-  let box = num_(rule[R.casella]);
-  if (r.giusta) {
-    box++;
-    rule[R.giuste] = num_(rule[R.giuste]) + 1;
-    if (box >= STEPS.length) {
-      rule[R.stato] = 'padroneggiata'; rule[R.padroneggiata] = today; rule[R.prossima] = ''; box = STEPS.length;
-    } else {
-      rule[R.stato] = 'in corso'; rule[R.prossima] = addDays_(today, STEPS[box]);
-    }
+  // the grade: 1 Again (wrong), 2 Hard (right with the hint), 3 Good (right), 4 Easy (right, "Facile")
+  const grade = [1, 2, 3, 4].indexOf(r.voto) >= 0 ? r.voto : (r.giusta ? 3 : 1);
+  if (grade > 1) { rule[R.giuste] = num_(rule[R.giuste]) + 1; rule[R.casella] = num_(rule[R.casella]) + 1; }
+  else { rule[R.sbagliate] = num_(rule[R.sbagliate]) + 1; rule[R.casella] = 0; }
+  const days = review_(rule, grade, today, 'quiz');
+  rule[R.prossima] = addDays_(today, days);
+  if (parseFloat(rule[R.stab]) >= MASTER_DAYS) {
+    if (rule[R.stato] !== 'padroneggiata') { rule[R.stato] = 'padroneggiata'; rule[R.padroneggiata] = today; }
   } else {
-    box = 0;
-    rule[R.sbagliate] = num_(rule[R.sbagliate]) + 1;
+    if (rule[R.stato] === 'padroneggiata') rule[R.tornata] = num_(rule[R.tornata]) + 1;
     rule[R.stato] = 'in corso';
-    rule[R.prossima] = addDays_(today, 1);
   }
-  rule[R.casella] = box;
   put_(rs, i, rule);
 
   if (j >= 0) {
@@ -327,6 +340,44 @@ function addAnswer_(q, add) {
   }
 }
 
+// ---------------------------------------------------------------- FSRS-5
+
+const DECAY = -0.5, FACTOR = 19 / 81;   // forgetting curve: R(t) = (1 + FACTOR·t/S)^DECAY, so R(S) = 90%
+const clamp_ = (x, a, b) => Math.min(b, Math.max(a, x));
+const d0_ = g => clamp_(W[4] - Math.exp(W[5] * (g - 1)) + 1, 1, 10);
+function interval_(s) { return clamp_(Math.round(s / FACTOR * (Math.pow(RETENTION, 1 / DECAY) - 1)), 1, MAX_DAYS); }
+
+// one review of a rule on `day` with grade g (1–4): updates stability and difficulty, logs it, returns the days to the next review
+function review_(rule, g, day, source) {
+  const s0 = parseFloat(rule[R.stab]), d0 = parseFloat(rule[R.diff]);
+  let s, d, t = 0;
+  if (!(s0 > 0) || !(d0 > 0)) {          // first review
+    s = W[g - 1];
+    d = d0_(g);
+  } else {
+    t = Math.max(0, daysBetween_(date_(rule[R.ripasso]) || day, day));
+    const r = Math.pow(1 + FACTOR * t / s0, DECAY);
+    if (g === 1) {
+      s = Math.min(s0, W[11] * Math.pow(d0, -W[12]) * (Math.pow(s0 + 1, W[13]) - 1) * Math.exp(W[14] * (1 - r)));
+    } else if (t === 0) {                 // second review the same day
+      s = s0 * Math.exp(W[17] * (g - 3 + W[18]));
+    } else {
+      s = s0 * (1 + Math.exp(W[8]) * (11 - d0) * Math.pow(s0, -W[9]) * (Math.exp(W[10] * (1 - r)) - 1)
+            * (g === 2 ? W[15] : 1) * (g === 4 ? W[16] : 1));
+    }
+    const dd = d0 - W[6] * (g - 3) * (10 - d0) / 9;
+    d = clamp_(W[7] * d0_(4) + (1 - W[7]) * dd, 1, 10);
+  }
+  s = Math.max(0.1, s);
+  rule[R.stab] = s.toFixed(2);
+  rule[R.diff] = d.toFixed(2);
+  rule[R.ripasso] = day;
+  book_().getSheetByName('Storico').appendRow([day, rule[R.id], g, t, s0 > 0 ? s0 : '', s.toFixed(2), d.toFixed(2), source]);
+  return interval_(s);
+}
+
+function daysBetween_(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000); }
+
 function regole_() {
   const rules = rows_(book_().getSheetByName('Regole')).filter(r => r[R.stato] !== 'scartata');
   return rules.map(ruleOut_);
@@ -336,7 +387,8 @@ function ruleOut_(r) {
   return { id: r[R.id], nome: String(r[R.regola]), spiegazione: String(r[R.spiegazione]), livello: String(r[R.livello]),
            stato: String(r[R.stato]), casella: num_(r[R.casella]), prossima: date_(r[R.prossima]),
            giuste: num_(r[R.giuste]), sbagliate: num_(r[R.sbagliate]), errori: num_(r[R.errori]),
-           padroneggiata: date_(r[R.padroneggiata]), tornata: num_(r[R.tornata]), esempio: String(r[R.esempio] || '') };
+           padroneggiata: date_(r[R.padroneggiata]), tornata: num_(r[R.tornata]), esempio: String(r[R.esempio] || ''),
+           stabilita: parseFloat(r[R.stab]) || 0 };
 }
 
 function questionOut_(q) {
@@ -509,7 +561,7 @@ function show() {
   document.getElementById('count').textContent = (S.i + 1) + ' / ' + total();
   main.appendChild(el('div', {}, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
     el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]));
-  var answered = false, given = null, picked = null;
+  var answered = false, given = null, picked = null, hinted = false;
   var body = el('div');
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
@@ -517,7 +569,7 @@ function show() {
 
   function verdict(ok, givenText) {
     answered = true; given = givenText;
-    if (!repeat) { it.giusta = ok; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
+    if (!repeat) { it.voto = ok ? (hinted ? 2 : 3) : 1; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
     if (!ok && !repeat) S.again.push(it);
     var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
     fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\\u2713 Giusto' : '\\u2717 Non è giusto' }));
@@ -529,6 +581,8 @@ function show() {
     actions.innerHTML = '';
     var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
     actions.appendChild(next);
+    if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
+      on: function () { it.voto = 4; advance(false); } }));
     if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
     actions.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
@@ -543,12 +597,13 @@ function show() {
 
   function advance(override) {
     if (override) {
-      if (!repeat) { it.giusta = true; S.first++; S.wrong.pop(); S.again.pop(); }
+      if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); S.again.pop(); }
       it.aggiungi = given;
     }
     if (!repeat && !it.skip) {
-      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, giusta: !!it.giusta, aggiungi: it.aggiungi || '' }], function (r) {
-        if (r && r.stato === 'padroneggiata') S.mastered.push(r.nome);
+      var wasMastered = it.regola.stato === 'padroneggiata';
+      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: it.voto || 1, aggiungi: it.aggiungi || '' }], function (r) {
+        if (r && r.stato === 'padroneggiata' && !wasMastered) S.mastered.push(r.nome);
       });
     } else if (repeat && override) {
       call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, soloAggiungi: true, aggiungi: given }]);   // only adds the answer
@@ -603,7 +658,7 @@ function show() {
   }
   if (q.suggerimento) {
     var h = el('button', { class: 'link', text: 'Suggerimento' });
-    h.onclick = function () { h.replaceWith(el('div', { class: 'hint', text: q.suggerimento })); };
+    h.onclick = function () { hinted = true; h.replaceWith(el('div', { class: 'hint', text: q.suggerimento })); };
     actions.appendChild(h);
   }
   actions.appendChild(el('button', { class: 'link', text: 'Non lo so', on: function () { if (!answered) verdict(false, null); } }));
@@ -635,7 +690,7 @@ function showRules() {
       main.appendChild(el('h2', { text: g[0] + ' (' + items.length + ')' }));
       items.forEach(function (r) {
         var info = [];
-        if (r.stato === 'in corso') info.push('prossima ' + fmt(r.prossima) + ' · ' + r.casella + '/5');
+        if (r.stato === 'in corso' || r.stato === 'padroneggiata') info.push('prossima ' + fmt(r.prossima) + ' · memoria ' + (r.stabilita < 1.5 ? (r.stabilita < 1 ? 'meno di un giorno' : '1 giorno') : Math.round(r.stabilita) + ' giorni'));
         if (r.stato === 'padroneggiata') info.push('dal ' + fmt(r.padroneggiata));
         info.push('errori in chat: ' + r.errori);
         if (r.tornata) info.push('tornata ' + r.tornata + (r.tornata === 1 ? ' volta' : ' volte'));
@@ -645,11 +700,12 @@ function showRules() {
           r.esempio ? el('div', { class: 'dim', text: r.esempio }) : null,
           el('div', { class: 'dim', text: info.join(' · ') })]);
         var row = el('div');
-        if (r.stato === 'nuova' || r.stato === 'in corso') {
+        if (r.stato === 'nuova' || r.stato === 'in corso' || r.stato === 'padroneggiata') {
           row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
           row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
-        } else {
-          row.appendChild(el('button', { class: 'link', text: 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
+        }
+        if (r.stato !== 'nuova' && r.stato !== 'in corso') {
+          row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
         }
         box.appendChild(row);
         main.appendChild(box);
