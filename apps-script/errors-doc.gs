@@ -45,11 +45,13 @@ function doPost(e) {
       catch (e) { h.editAsText().setBold(true); }   // setHeading sometimes fails in Apps Script: bold is enough
       props.setProperty('LAST_DAY', day);
     }
+    const KIND = { grammar: 'grammatica', lexicon: 'lessico', style: 'stile' };
     errors.forEach(x => {
-      const tags = [x.level, x.kind, x.l1 ? 'L1 slavo' : ''].filter(Boolean).join(' · ');
-      body.appendParagraph(
+      const tags = [x.level, KIND[x.kind] || x.kind, x.l1 ? 'L1 slavo' : ''].filter(Boolean).join(' · ');
+      const para = body.appendParagraph(
         '[' + tags + '] Frase: «' + clean_(x.sentence) + '» — Sbagliato: «' + clean_(x.wrong) +
         '» → Giusto: «' + clean_(x.right) + '». Regola: ' + clean_(x.rule));
+      para.editAsText().setBold(false);   // a new paragraph copies the bold of the day line above it
     });
     return out_({ ok: true, added: errors.length });
   } catch (err) {
