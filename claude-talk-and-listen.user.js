@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.63
+// @version      1.64
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -463,9 +463,11 @@
       + 'Remember: one short fragment only, or "" if there is no serious error.\n\n'
       + (collect ? COLLECT_PROMPT : '') + 'Text:\n' + text;
     const t0 = Date.now();
+    const skips = [];   // models that were skipped and why, shown in the toast
+    const skip = (m, why) => skips.push(GEMINI_MODELS[m].replace('gemini-', '') + ' ' + why);
     ask(0, 0, false);
     function ask(m, tries, noThink) {
-    while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
+    while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) { skip(m, 'daily limit'); m++; }
     if (m >= GEMINI_MODELS.length) return toast('Grammar check: daily limit reached on all models', 8000);
     GM_xmlhttpRequest({
       method: 'POST',
@@ -489,19 +491,19 @@
             // this model does not accept the thinking setting: same model again without it
             if (r.status === 400 && /think/i.test(msg) && collect && !noThink) return ask(m, tries, true);
             // model retired or not offered to this key: try the next one
-            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
+            if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) { skip(m, r.status); return ask(m + 1, 0, false); }
             // the daily limit of this model is used up: skip it until tomorrow and go to the next one
-            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) { blockModel(GEMINI_MODELS[m]); return ask(m + 1, 0, false); }
+            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) { blockModel(GEMINI_MODELS[m]); skip(m, 'daily limit'); return ask(m + 1, 0, false); }
             // too busy ("high demand"): wait and try again, then try the other model
             if (r.status === 429 || r.status >= 500) {
               if (tries < 2) return setTimeout(() => ask(m, tries + 1, noThink), 2000 * (tries + 1));
-              if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
+              if (m + 1 < GEMINI_MODELS.length) { skip(m, 'busy ' + r.status); return ask(m + 1, 0, false); }
             }
             toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
           }
           // which model answered, how it was asked and how long it took: shown in the toasts
-          const via = GEMINI_MODELS[m] + (collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? ' (thinking medium)' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's';
+          const via = GEMINI_MODELS[m] + (collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? ' (thinking medium)' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's' + (skips.length ? ' · skipped: ' + skips.join(', ') : '');
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
           const wrong = (out.fragment || '').trim();
@@ -512,7 +514,7 @@
       },
       onerror: () => toast('Grammar check: no connection', 8000),
       ontimeout: () => {                 // no answer in time: try the other model once, then give up
-        if (m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0, false);
+        if (m + 1 < GEMINI_MODELS.length) { skip(m, 'timeout'); return ask(m + 1, 0, false); }
         toast('Grammar check: Google did not answer (busy or slow connection)', 8000);
       },
     });

@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.64 — 2026-12-12
+- The toast also lists the models that were skipped and why (daily limit, busy, timeout, 404).
+
 ### 1.63 — 2026-12-12
 - The toast after a check shows which Gemini model answered, whether thinking was used, and the seconds it took.
 
