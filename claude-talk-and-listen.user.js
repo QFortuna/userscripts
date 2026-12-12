@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.66
+// @version      1.67
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -31,7 +31,7 @@
   const READ_LABEL = /read aloud|leggi ad alta voce/i;
   const SEND_LABEL = /send|submit|invia|retry|riprova|regenerate|rigenera/i;
   const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"], button[aria-label="Submit"], button[aria-label="Send"]';
-  const DICTATE_BUTTON = 'button[data-action="dictate"]';
+  const DICTATE_BUTTON = 'button[data-action="dictate"], button[aria-label="Detta"], button[aria-label="Dictate"]';   // the last two: Claude Code
 
   const SPEEDS = { slow: 0.8, normal: 1.0, fast: 1.25 };
 
@@ -192,14 +192,16 @@
   function messageText(b) {
     const count = el => [...el.querySelectorAll('button')].filter(x => READ_LABEL.test(x.getAttribute('aria-label') || '')).length;
     let el = b;
-    for (let p = el.parentElement; p && p !== document.body && count(p) <= 1
+    const am = b.closest('[data-testid="assistant-message"]');   // Claude Code: the message itself
+    if (am) el = am;
+    else for (let p = el.parentElement; p && p !== document.body && count(p) <= 1
          && !p.querySelector('[data-testid="user-message"], [contenteditable="true"], textarea'); p = p.parentElement) el = p;
     const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,div,td,th,blockquote,tr';
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let out = '', lastBlock = null;
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const p = n.parentElement;
-      if (!p || p.closest('pre,button,svg,style,script')) continue;
+      if (!p || p.closest('pre,button,svg,style,script,.sr-only')) continue;
       const blk = p.closest(BLOCK);
       if (out && blk !== lastBlock) out += ' ';
       out += n.textContent;

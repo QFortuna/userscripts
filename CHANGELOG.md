@@ -9,8 +9,11 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.67 — 2026-12-12
+- claude.ai/code (Claude Code): checked against its page. It has the read-aloud button, so auto read (voice, RSVP) works there; RSVP now takes the text of the assistant message only (no hidden headings), and the dictation button "Detta" is recognised, so Claude's voice stops when you dictate.
+
 ### 1.66 — 2026-12-12
-- Works on claude.ai/code (Claude Code): Italian grammar tip and error collection run on the message box and the Send/Submit button there. Auto read (voice, RSVP) needs Claude's read-aloud button, which Claude Code does not have, so it does nothing there.
+- Send button also recognised as Send / Submit (Claude Code's is "Invia").
 - Notebook Gemini (was NotebookLM): renamed everywhere; README and the quiz prompt say what to choose in the quiz window. After updating, run `setup` in the Apps Script again to rename the Doc.
 
 ### Apps Script — 2026-12-12

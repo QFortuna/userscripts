@@ -74,7 +74,7 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 
 - **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–C2). The Doc keeps the errors of the last 30 days, grouped by level, the most frequent first; the same error again is not repeated, its counter goes up (×2, ×3). Use that Doc as a source in Notebook Gemini for a daily quiz: the prompt is in [apps-script/notebook-gemini-quiz-prompt.md](apps-script/notebook-gemini-quiz-prompt.md). A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
 
-**On claude.ai/code (Claude Code):** Grammar check and Collect errors work there too (same message box, Send button or Enter). Auto read does not: Claude Code has no read-aloud button.
+**On claude.ai/code (Claude Code):** Grammar check, Collect errors and Auto read (voice, RSVP) work there too: same message box, Send button or Enter, and Claude Code has its own read-aloud button.
 
 **Set up the Italian error quiz (about 15 minutes, once)**
 
