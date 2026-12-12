@@ -88,6 +88,7 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 8. In [Notebook Gemini](https://notebooklm.google.com), create a notebook and add the Doc as a source (Google Drive → "Notebook Gemini · Errori di italiano").
 9. Create a **Quiz** and choose in its window:
    - **Number of questions:** standard (the prompt asks for 10).
+   - **Question types:** tick **multiple choice** (scelta multipla), **fill in the blanks** (completa gli spazi vuoti) and **short answer** (risposta breve). Leave **multiple selection** off: the prompt makes one question for one rule with one error, so there is only one right answer.
    - **Difficulty:** medium (the level comes from the prompt: it starts from the lowest level that still has errors).
    - **Topic / instructions:** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
 10. Next days: open the quiz again, it is rebuilt from the updated Doc.

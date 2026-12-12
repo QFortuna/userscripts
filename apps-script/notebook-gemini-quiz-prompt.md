@@ -6,6 +6,7 @@ For the Doc written by `errors-doc.gs`. Paste it in Notebook Gemini (chat or qui
 
 - **Source:** only the Doc «Notebook Gemini · Errori di italiano».
 - **Number of questions:** the standard one (the prompt asks for 10; if the window only offers fewer / standard / more, take standard).
+- **Question types:** multiple choice, fill in the blanks, short answer. Leave multiple selection off (one question = one rule = one right answer).
 - **Difficulty:** medium. The level already comes from the prompt (it starts from the lowest level that still has errors), so do not make it harder here.
 - **Topic / instructions field:** paste the whole text below.
 - Every day: open the quiz again, so it is rebuilt from the Doc as it is now.
