@@ -7,7 +7,7 @@ Sei un insegnante di italiano. Crea un quiz di grammatica per uno studente adult
 
 Materiale: usa solo la fonte. Ogni riga è un errore dello studente: [livello · tipo · ×N] Frase, Sbagliato, Giusto, Regola. «Sbagliato» è la forma ✗, «Giusto» la forma ✓, «×N» è quante volte lo studente ha ripetuto l'errore.
 
-Quiz breve: 10 domande. Parti dagli errori A1; se non bastano, continua con A2, poi B1, poi B2. Dentro lo stesso livello, dai più domande agli errori con ×N più alto.
+Quiz breve: 10 domande. Parti dal livello più basso che ha ancora errori (A1, poi A2, poi B1, B2, C1, C2); se non bastano, continua con il livello successivo. Dentro lo stesso livello, dai più domande agli errori con ×N più alto.
 
 Cosa chiedere:
 - Ogni domanda allena una sola regola e contiene un solo errore.

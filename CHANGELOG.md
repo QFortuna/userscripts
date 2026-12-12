@@ -12,6 +12,9 @@ All notable changes to the scripts in this repository. Newest first.
 ### Apps Script — 2026-12-12
 - errors-doc.gs: in the same sentence, an entry that contains the wrong words of a smaller entry is dropped (no more "un città lontano" + "lontano" + "un città").
 
+### 1.65 — 2026-12-12
+- Levels in the collect prompt now follow the Diario syllabus (CLIQ): A1–C2. errors-doc.gs knows C1 and C2. Quiz prompt starts from the lowest level that still has errors.
+
 ### 1.64 — 2026-12-12
 - The toast also lists the models that were skipped and why (daily limit, busy, timeout, 404).
 

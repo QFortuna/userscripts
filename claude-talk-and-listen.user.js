@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.64
+// @version      1.65
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -395,11 +395,13 @@
     + '- wrong: the wrong words, as written. Always take the whole verb group (for example "ho andato", not just "ho") or the whole noun phrase with its article, so that the same error is written the same way every time.\n'
     + '- right: the right words that replace them, covering the same words as wrong.\n'
     + '- rule: the rule in one short plain sentence in Italian, with no technical words if possible.\n'
-    + '- level: the CEFR level at which this rule is taught. Do not put everything in A1. Use this guide: '
-    + 'A1 = present tense, gender and number of nouns, agreement noun-adjective, essere/avere, simple word order, c\'è, negation. '
-    + 'A2 = passato prossimo and its auxiliary (essere/avere) and participle agreement, piacere, object pronouns (lo, la, gli, ci, ne), possessives with the article, preposizioni articolate and common prepositions, imperfetto vs passato prossimo, reflexive verbs, comparatives. '
-    + 'B1 = congiuntivo, condizionale, futuro, indirect speech, passive and passive si, combined pronouns, relative pronouns, connectors, sequence of tenses. '
-    + 'B2 = rare or subtle points: congiuntivo imperfetto/trapassato, periodo ipotetico of the 3rd type, register, fine nuances of prepositions.\n'
+    + '- level: the CEFR level at which this rule is taught: A1, A2, B1, B2, C1 or C2. Do not put everything in A1. Use this syllabus: '
+    + 'A1 = gender and number of nouns and articles, agreement noun-adjective, present indicative, essere/avere, the auxiliary of the passato prossimo, simple prepositions, c\'è/ci sono, mi piace/mi piacciono, negation, word order. '
+    + 'A2 = preposizioni articolate, imperfetto vs passato prossimo, direct and indirect object pronouns, reflexive verbs, simple future, present conditional, comparatives. '
+    + 'B1 = combined pronouns, ne/ci, relative pronouns (che, cui, il quale), congiuntivo presente and passato, trapassato prossimo, agreement of participle and pronouns, text connectors. '
+    + 'B2 = congiuntivo imperfetto and trapassato, periodo ipotetico, passato remoto, passive form, indirect speech, gerund and implicit clauses, connectors. '
+    + 'C1 = dislocations, cleft sentences, past participle and past gerund, complex negations, word derivation. '
+    + 'C2 = nuances of meaning suited to the context.\n'
     + '- kind: "grammar", "lexicon" (a wrong or unnatural word) or "style".\n'
     + '- l1: true or false, as said above.\n'
     + 'Never list the same mistake twice with a different extent (for example "affitto" and "biglietto del treno" from one wrong article: choose one entry per mistake). If there are no errors, errors = []. Do not invent errors: when unsure, leave it out.\n\n';

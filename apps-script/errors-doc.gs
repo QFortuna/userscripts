@@ -5,7 +5,7 @@
  * - Every new error is saved in a small data file in Drive. The same error again (same wrong → right) is not added twice:
  *   its counter goes up (×2, ×3…) and its date is refreshed.
  * - Errors older than 30 days disappear. A daily timer does this too, even if you write nothing.
- * - The Doc is rewritten from that data every time, with the errors grouped by level (A1, A2, B1, B2), the most frequent first.
+ * - The Doc is rewritten from that data every time, with the errors grouped by level (A1 … C2), the most frequent first.
  *   Do not edit the Doc by hand: your changes are lost at the next rewrite.
  *
  * Install (once, about 5 minutes)
@@ -26,7 +26,7 @@ const DOC_NAME = 'NotebookLM · Errori di italiano';
 const FOLDER_NAME = 'Claude';
 const DATA_NAME = 'errori-dati (non toccare).json';
 const DAYS = 30;
-const LEVELS = ['A1', 'A2', 'B1', 'B2', 'ALTRO'];
+const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'ALTRO'];
 const KIND = { grammar: 'grammatica', lexicon: 'lessico', style: 'stile' };
 const INTRO = 'Errori di italiano degli ultimi ' + DAYS + ' giorni, raccolti da Claude Lab. ' +
   'Ogni riga è un errore: [livello · tipo · «×N» = quante volte si è ripetuto] Frase, Sbagliato, Giusto, Regola. ' +
