@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.67
+// @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
+// @version      1.68
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -329,6 +329,8 @@
   let grammarOn = gmGet('grammarOn', false);
   // error collection: every error Gemini finds is sent to a Google Doc (see apps-script/errors-doc.gs)
   let collectOn = gmGet('collectOn', false);
+  // quiz: the text of every message goes as it is to your quiz (apps-script/quiz.gs); a Claude task finds the errors at night
+  let quizOn = gmGet('quizOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
   // the smartest free models first (20 requests a day each), then the Flash-Lite ones (500 a day)
   const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
@@ -441,13 +443,38 @@
     });
   }
 
+  // --- QUIZ: the whole message, as it is, to the spreadsheet of apps-script/quiz.gs (no Gemini, no analysis here) ---
+  function sendToQuiz(text) {
+    const url = gmGet('quizUrl', ''), token = gmGet('quizToken', '');
+    if (!url || !token) return toast('Quiz: set the Quiz URL and the secret in the Tampermonkey menu', 8000);
+    if (typeof GM_xmlhttpRequest !== 'function') return toast('Quiz: Tampermonkey request not allowed');
+    GM_xmlhttpRequest({
+      method: 'POST',
+      url,
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text: Apps Script web apps do not answer CORS preflight
+      data: JSON.stringify({ token, when: new Date().toISOString(), text: text.slice(0, 20000) }),
+      anonymous: true,                                           // no Google cookies: the web app is open to "Anyone", the secret protects it
+      timeout: 20000,
+      onload: r => {
+        let ok = false, why = '';
+        try { const j = JSON.parse(r.responseText); ok = j.ok === true; why = j.error || ''; }
+        catch (e) { why = 'not JSON: ' + String(r.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
+        toast(ok ? 'Text sent to the quiz' : 'Quiz: not accepted (' + r.status + ') ' + why, ok ? 2500 : 12000);
+      },
+      onerror: () => toast('Quiz: no connection', 8000),
+      ontimeout: () => toast('Quiz: the web app did not answer', 8000),
+    });
+  }
+
   function checkGrammar(text) {
-    if (!grammarOn && !collectOn) return;
+    if (!grammarOn && !collectOn && !quizOn) return;
     if (Date.now() - lastCheck < 3000 && (!text || text === lastText)) return;   // Enter and click of the same send
     lastCheck = Date.now(); lastText = text;
     // every step says what happens, so a silent failure is visible
     if (!text) return toast('Grammar check: message text not found');
     if (text.split(/\s+/).length < 4) return toast('Grammar check: under 4 words, skipped');
+    if (quizOn) sendToQuiz(text);
+    if (!grammarOn && !collectOn) return;
     const key = gmGet('geminiKey', '');
     if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
     if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
@@ -554,6 +581,18 @@
       click: () => {
         const k = W.prompt('The secret printed by setup() in the Apps Script (kept only in Tampermonkey). Empty = remove it.', '');
         if (k !== null) gmSet('collectToken', k.trim());
+      } },
+    { label: 'Send text to quiz', value: () => onOff(quizOn),
+      click: () => { quizOn = !quizOn; gmSet('quizOn', quizOn); } },
+    { label: 'Quiz URL', value: () => gmGet('quizUrl', '') ? '✓ set' : 'not set',
+      click: () => {
+        const k = W.prompt('Web app URL of quiz.gs (ends with /exec, without ?k=…). Empty = remove it.', '');
+        if (k !== null) gmSet('quizUrl', k.trim().replace(/\?.*$/, ''));
+      } },
+    { label: 'Quiz secret', value: () => gmGet('quizToken', '') ? '✓ set' : 'not set',
+      click: () => {
+        const k = W.prompt('The secret printed by setup() in quiz.gs (kept only in Tampermonkey). Empty = remove it.', '');
+        if (k !== null) gmSet('quizToken', k.trim());
       } },
     { label: 'Gemini key', value: () => gmGet('geminiKey', '') ? '✓ set' : 'not set',
       click: () => {

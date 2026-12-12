@@ -1,0 +1,669 @@
+/**
+ * Quiz di italiano — your own quiz with spaced repetition, made from the errors in what you write on claude.ai.
+ *
+ * How it works
+ * 1. Day: Claude Lab sends the text of every message you send here (tab "Testi" of the spreadsheet). No Gemini, no analysis.
+ * 2. Night: a scheduled Claude task (Sonnet, with the Google Sheets connector) reads "Testi", finds the errors and writes,
+ *    for each rule, a few ready questions in the tab "Nuovi"; then it empties "Testi". Its prompt: quiz-nightly-prompt.md.
+ * 3. Morning: open the quiz link. "Nuovi" is moved into "Regole" and "Domande", and you get only the rules due today.
+ *    Right answer: the rule comes back after 1, 3, 7, 14 days; after 5 right answers in a row it is "padroneggiata".
+ *    Wrong answer: back to the start, tomorrow. If the night task finds the same error in your chat again, the rule
+ *    comes back into the quiz, even if it was "padroneggiata".
+ *
+ * Install (once, about 5 minutes)
+ * 1. script.google.com → New project. Delete the sample code, paste this whole file.
+ * 2. Pick the function `setup` in the toolbar and press Run. Allow the permissions (Sheets, Drive).
+ *    The Execution log prints the SECRET and the link of the spreadsheet (created in your Drive folder "Claude", if it exists).
+ * 3. Deploy → New deployment → type "Web app". Run as: Me. Who has access: Anyone. Deploy, copy the URL (ends with /exec).
+ * 4. Run the function `link`: it prints the quiz link (the URL with ?k=SECRET). Save it as a bookmark, also on the phone.
+ * 5. claude.ai, Tampermonkey menu of Claude Lab: "Quiz URL" = the /exec URL, "Quiz secret" = the SECRET,
+ *    "Send text to quiz" = on.
+ * 6. Give Claude the link of the spreadsheet: it creates the night task.
+ *
+ * If you change this code later: paste it, then Deploy → Manage deployments → edit → New version. The URL stays the same.
+ *
+ * The quiz link contains the secret: whoever has it can see your rules and answer for you. Do not share it.
+ */
+
+const SHEET_NAME = 'Quiz di italiano · Claude Lab';
+const FOLDER_NAME = 'Claude';
+const TZ = 'Europe/Rome';
+const STEPS = [0, 1, 3, 7, 14];   // days until the next review, by box; a right answer in the last box = padroneggiata
+const MAX_NEW = 8;                // new rules a day at most, so a busy day of chat does not flood the quiz
+const MAX_TOTAL = 20;             // questions a day at most
+
+// tabs and their columns (row 1 = headers)
+const TABS = {
+  Testi: ['data', 'testo'],
+  Nuovi: ['data', 'regola_id', 'regola', 'spiegazione', 'livello', 'tipo', 'sbagliato', 'giusto', 'frase', 'volte', 'domande'],
+  Regole: ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate',
+           'errori_in_chat', 'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio'],
+  Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
+};
+const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
+            errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14 };
+const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, suggerimento: 6, spiegazione: 7, usata: 8, ultima: 9 };
+const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10 };
+// rule states: nuova, in corso, padroneggiata, la so già, scartata (not a real error)
+
+// ---------------------------------------------------------------- setup
+
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  let token = props.getProperty('TOKEN');
+  if (!token) { token = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); props.setProperty('TOKEN', token); }
+  const ss = book_();
+  Logger.log('SECRET (Tampermonkey menu, "Quiz secret"): ' + token);
+  Logger.log('Spreadsheet (give this link to Claude for the night task): ' + ss.getUrl());
+  Logger.log('Now: Deploy → New deployment → Web app, then run `link`.');
+}
+
+// prints the quiz link: the web app URL with the secret
+function link() {
+  const url = ScriptApp.getService().getUrl();
+  if (!url) { Logger.log('Deploy the web app first (Deploy → New deployment → Web app).'); return; }
+  Logger.log('Quiz: ' + url + '?k=' + token_());
+}
+
+// ---------------------------------------------------------------- web app
+
+// Claude Lab sends {token, when, text}
+function doPost(e) {
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (!token_() || d.token !== token_()) return json_({ ok: false, error: 'bad secret' });
+    const text = String(d.text || '').trim().slice(0, 20000);
+    if (!text) return json_({ ok: true, added: 0 });
+    const when = d.when ? new Date(d.when) : new Date();
+    const sh = book_().getSheetByName('Testi');
+    // plain text, not appendRow: a message that starts with = + - would become a formula
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[Utilities.formatDate(when, TZ, 'yyyy-MM-dd HH:mm'), text]]);
+    return json_({ ok: true, added: 1 });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) });
+  }
+}
+
+function doGet(e) {
+  if (!token_() || !e || !e.parameter || e.parameter.k !== token_()) {
+    return HtmlService.createHtmlOutput('<p style="font:18px sans-serif">Link senza chiave: usa il link stampato da <code>link</code>.</p>');
+  }
+  importa();
+  return HtmlService.createHtmlOutput(PAGE.replace('__KEY__', JSON.stringify(token_())))
+    .setTitle('Quiz di italiano')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+// --- called from the page (google.script.run); every call carries the secret ---
+
+function apiSessione(k) {
+  check_(k);
+  return sessione_();
+}
+
+// r = {regola, domanda, giusta, aggiungi}: the final result of the first try of a rule today
+function apiRispondi(k, r) {
+  check_(k);
+  return withLock_(() => rispondi_(r));
+}
+
+function apiRegole(k) {
+  check_(k);
+  return regole_();
+}
+
+// stato: 'la so già', 'scartata', or 'in corso' (back into the quiz)
+function apiStato(k, id, stato) {
+  check_(k);
+  if (['la so già', 'scartata', 'in corso'].indexOf(stato) < 0) throw new Error('bad state');
+  return withLock_(() => {
+    const sh = book_().getSheetByName('Regole');
+    const rows = rows_(sh);
+    const i = rows.findIndex(x => x[R.id] === id);
+    if (i < 0) return false;
+    const row = rows[i];
+    row[R.stato] = stato;
+    if (stato === 'in corso') { row[R.casella] = 0; row[R.prossima] = today_(); }
+    else row[R.prossima] = '';
+    put_(sh, i, row);
+    return true;
+  });
+}
+
+// a broken question (two right answers, wrong solution…): removed for good
+function apiScartaDomanda(k, id) {
+  check_(k);
+  return withLock_(() => {
+    const sh = book_().getSheetByName('Domande');
+    const rows = rows_(sh);
+    const i = rows.findIndex(x => x[Q.id] === id);
+    if (i >= 0) sh.deleteRow(i + 2);
+    return i >= 0;
+  });
+}
+
+// ---------------------------------------------------------------- import: "Nuovi" → "Regole" + "Domande"
+
+function importa() {
+  withLock_(() => {
+    const ss = book_();
+    const inbox = ss.getSheetByName('Nuovi');
+    const items = rows_(inbox);
+    if (!items.length) return;
+    const rs = ss.getSheetByName('Regole'), qs = ss.getSheetByName('Domande');
+    const rules = rows_(rs), questions = rows_(qs);
+    const today = today_();
+    let nextR = maxId_(rules, R.id, 'R'), nextQ = maxId_(questions, Q.id, 'D');
+    const newQ = [];
+
+    items.forEach(it => {
+      if (!String(it[N.regola]).trim() && !String(it[N.regolaId]).trim()) return;
+      const times = Math.max(1, parseInt(it[N.volte], 10) || 1);
+      const day = date_(it[N.data]).slice(0, 10) || today;
+      const example = it[N.sbagliato] ? '«' + it[N.sbagliato] + '» → «' + it[N.giusto] + '»' + (it[N.frase] ? ' (' + it[N.frase] + ')' : '') : '';
+      let rule = rules.find(x => x[R.id] && x[R.id] === String(it[N.regolaId]).trim())
+              || rules.find(x => norm_(x[R.regola]) === norm_(it[N.regola]));
+      if (rule) {
+        rule[R.errori] = num_(rule[R.errori]) + times;
+        rule[R.ultimo] = day;
+        if (example) rule[R.esempio] = example;
+        if (rule[R.stato] === 'scartata') {
+          // you said it was not an error: keep it out
+        } else {
+          if (rule[R.stato] === 'padroneggiata' || rule[R.stato] === 'la so già') {
+            rule[R.tornata] = num_(rule[R.tornata]) + 1;
+            rule[R.stato] = 'in corso';
+          }
+          rule[R.casella] = 0;           // the error is back in real writing: start again, today
+          rule[R.prossima] = today;
+        }
+      } else {
+        rule = new Array(TABS.Regole.length).fill('');
+        rule[R.id] = 'R' + pad_(++nextR);
+        rule[R.regola] = String(it[N.regola]).trim();
+        rule[R.spiegazione] = String(it[N.spiegazione]).trim();
+        rule[R.livello] = String(it[N.livello]).trim().toUpperCase();
+        rule[R.tipo] = String(it[N.tipo]).trim();
+        rule[R.stato] = 'nuova';
+        rule[R.casella] = 0;
+        rule[R.prossima] = today;
+        rule[R.giuste] = 0; rule[R.sbagliate] = 0; rule[R.tornata] = 0;
+        rule[R.errori] = times;
+        rule[R.ultimo] = day;
+        rule[R.esempio] = example;
+        rules.push(rule);
+      }
+      let list = [];
+      try { list = JSON.parse(it[N.domande] || '[]'); } catch (e) { list = []; }
+      (Array.isArray(list) ? list : []).forEach(d => {
+        const q = cleanQuestion_(d);
+        if (!q) return;
+        newQ.push(['D' + pad_(++nextQ), rule[R.id], q.tipo, q.testo, JSON.stringify(q.opzioni || []),
+                   JSON.stringify(q.risposte || []), q.suggerimento || '', q.spiegazione || '', 0, '']);
+      });
+    });
+
+    writeAll_(rs, rules);
+    if (newQ.length) qs.getRange(qs.getLastRow() + 1, 1, newQ.length, TABS.Domande.length).setNumberFormat('@').setValues(newQ);
+    inbox.deleteRows(2, items.length);   // only the rows read: a row added meanwhile stays for the next time
+  });
+}
+
+// keeps only well formed questions
+function cleanQuestion_(d) {
+  if (!d || typeof d !== 'object') return null;
+  const tipo = String(d.tipo || '').trim().toLowerCase();
+  const testo = String(d.testo || '').trim();
+  if (!testo) return null;
+  if (tipo === 'scelta') {
+    const opz = (d.opzioni || []).filter(o => o && String(o.t || '').trim())
+      .map(o => ({ t: String(o.t).trim(), ok: o.ok === true, perche: String(o.perche || '').trim() }));
+    if (opz.length < 2 || opz.filter(o => o.ok).length !== 1) return null;   // exactly one right option
+    return { tipo, testo, opzioni: opz, suggerimento: d.suggerimento, spiegazione: d.spiegazione };
+  }
+  if (['spazio', 'correggi', 'traduci'].indexOf(tipo) >= 0) {
+    const ans = (d.risposte || []).map(s => String(s || '').trim()).filter(Boolean);
+    if (!ans.length) return null;
+    if (tipo === 'spazio' && !/_{2,}/.test(testo)) return null;
+    return { tipo, testo, risposte: ans, suggerimento: d.suggerimento, spiegazione: d.spiegazione };
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- today's session
+
+// which kinds of question fit a box: from recognising (scelta) to writing (correggi, traduci)
+const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
+
+function sessione_() {
+  const ss = book_();
+  const rules = rows_(ss.getSheetByName('Regole'));
+  const questions = rows_(ss.getSheetByName('Domande'));
+  const today = today_();
+  const byRule = {};
+  questions.forEach(q => { (byRule[q[Q.regola]] = byRule[q[Q.regola]] || []).push(q); });
+
+  const due = rules.filter(r => (r[R.stato] === 'in corso' || r[R.stato] === 'nuova')
+    && date_(r[R.prossima]) && date_(r[R.prossima]) <= today && (byRule[r[R.id]] || []).length);
+  const reviews = due.filter(r => r[R.stato] === 'in corso').sort((a, b) => date_(a[R.prossima]) < date_(b[R.prossima]) ? -1 : 1);
+  const fresh = due.filter(r => r[R.stato] === 'nuova').sort((a, b) => num_(b[R.errori]) - num_(a[R.errori])).slice(0, MAX_NEW);
+  const chosen = reviews.concat(fresh).slice(0, MAX_TOTAL);
+
+  const items = chosen.map(r => {
+    const box = Math.min(num_(r[R.casella]), KINDS_BY_BOX.length - 1);
+    const all = byRule[r[R.id]];
+    const pick = (list, not) => {
+      const c = list.filter(q => q !== not);
+      if (!c.length) return null;
+      c.sort((a, b) => (num_(a[Q.usata]) - num_(b[Q.usata])) || (date_(a[Q.ultima]) < date_(b[Q.ultima]) ? -1 : 1) || (Math.random() - 0.5));
+      return c[0];
+    };
+    let main = null;
+    KINDS_BY_BOX[box].some(kind => (main = pick(all.filter(q => q[Q.tipo] === kind))));
+    main = main || pick(all);
+    const alt = pick(all, main);   // for the second try today, if the first was wrong
+    return { regola: ruleOut_(r), domanda: questionOut_(main), riserva: alt ? questionOut_(alt) : null };
+  });
+  shuffle_(items);
+
+  // when the next review is, for the "nothing today" screen
+  const later = rules.filter(r => (r[R.stato] === 'in corso' || r[R.stato] === 'nuova') && date_(r[R.prossima]) > today)
+    .map(r => date_(r[R.prossima])).sort();
+  return { items: items, prossima: later[0] || '', quante: later.filter(d => d === later[0]).length,
+           inAttesa: due.length - chosen.length };
+}
+
+function rispondi_(r) {
+  const ss = book_();
+  const rs = ss.getSheetByName('Regole'), qs = ss.getSheetByName('Domande');
+  const rules = rows_(rs), questions = rows_(qs);
+  const today = today_();
+  const i = rules.findIndex(x => x[R.id] === r.regola);
+  if (i < 0) return null;
+  const rule = rules[i];
+  const j = questions.findIndex(x => x[Q.id] === r.domanda);
+  if (r.soloAggiungi) { if (j >= 0) { addAnswer_(questions[j], r.aggiungi); put_(qs, j, questions[j]); } return ruleOut_(rule); }
+  if (date_(rule[R.prossima]) > today || !date_(rule[R.prossima])) return ruleOut_(rule);   // already answered today
+  let box = num_(rule[R.casella]);
+  if (r.giusta) {
+    box++;
+    rule[R.giuste] = num_(rule[R.giuste]) + 1;
+    if (box >= STEPS.length) {
+      rule[R.stato] = 'padroneggiata'; rule[R.padroneggiata] = today; rule[R.prossima] = ''; box = STEPS.length;
+    } else {
+      rule[R.stato] = 'in corso'; rule[R.prossima] = addDays_(today, STEPS[box]);
+    }
+  } else {
+    box = 0;
+    rule[R.sbagliate] = num_(rule[R.sbagliate]) + 1;
+    rule[R.stato] = 'in corso';
+    rule[R.prossima] = addDays_(today, 1);
+  }
+  rule[R.casella] = box;
+  put_(rs, i, rule);
+
+  if (j >= 0) {
+    const q = questions[j];
+    q[Q.usata] = num_(q[Q.usata]) + 1;
+    q[Q.ultima] = today;
+    addAnswer_(q, r.aggiungi);
+    put_(qs, j, q);
+  }
+  return ruleOut_(rule);
+}
+
+// "ho ragione io": your answer becomes a right answer of this question from now on
+function addAnswer_(q, add) {
+  add = String(add || '').trim();
+  if (!add) return;
+  if (q[Q.tipo] === 'scelta') {
+    const opz = parse_(q[Q.opzioni], []);
+    opz.forEach(o => { if (o.t === add) o.ok = true; });
+    q[Q.opzioni] = JSON.stringify(opz);
+  } else {
+    const ans = parse_(q[Q.risposte], []);
+    if (ans.indexOf(add) < 0) ans.push(add);
+    q[Q.risposte] = JSON.stringify(ans);
+  }
+}
+
+function regole_() {
+  const rules = rows_(book_().getSheetByName('Regole')).filter(r => r[R.stato] !== 'scartata');
+  return rules.map(ruleOut_);
+}
+
+function ruleOut_(r) {
+  return { id: r[R.id], nome: String(r[R.regola]), spiegazione: String(r[R.spiegazione]), livello: String(r[R.livello]),
+           stato: String(r[R.stato]), casella: num_(r[R.casella]), prossima: date_(r[R.prossima]),
+           giuste: num_(r[R.giuste]), sbagliate: num_(r[R.sbagliate]), errori: num_(r[R.errori]),
+           padroneggiata: date_(r[R.padroneggiata]), tornata: num_(r[R.tornata]), esempio: String(r[R.esempio] || '') };
+}
+
+function questionOut_(q) {
+  return { id: q[Q.id], tipo: q[Q.tipo], testo: String(q[Q.testo]), opzioni: parse_(q[Q.opzioni], []),
+           risposte: parse_(q[Q.risposte], []), suggerimento: String(q[Q.suggerimento] || ''), spiegazione: String(q[Q.spiegazione] || '') };
+}
+
+// ---------------------------------------------------------------- helpers
+
+function book_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  let ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create(SHEET_NAME);
+    props.setProperty('SHEET_ID', ss.getId());
+    const folders = DriveApp.getFoldersByName(FOLDER_NAME);
+    if (folders.hasNext()) DriveApp.getFileById(ss.getId()).moveTo(folders.next());
+  }
+  Object.keys(TABS).forEach(name => {
+    let sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      sh.getRange(1, 1, sh.getMaxRows(), TABS[name].length).setNumberFormat('@');   // plain text: dates stay "2026-12-12"
+      sh.getRange(1, 1, 1, TABS[name].length).setValues([TABS[name]]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+  });
+  const extra = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
+  if (extra && ss.getSheets().length > 1) ss.deleteSheet(extra);
+  return ss;
+}
+
+function rows_(sh) {
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, sh.getLastColumn()).getValues()
+    .map(r => r.map(v => v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : v));
+}
+
+function put_(sh, i, row) { sh.getRange(i + 2, 1, 1, row.length).setNumberFormat('@').setValues([row.map(String)]); }
+
+function writeAll_(sh, rows) {
+  if (!rows.length) return;
+  const w = TABS.Regole.length;
+  sh.getRange(2, 1, rows.length, w).setNumberFormat('@').setValues(rows.map(r => {
+    const out = r.slice(0, w).map(String);
+    while (out.length < w) out.push('');
+    return out;
+  }));
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+
+function token_() { return PropertiesService.getScriptProperties().getProperty('TOKEN'); }
+function check_(k) { if (!token_() || k !== token_()) throw new Error('bad secret'); }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function today_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'); }
+function addDays_(day, n) {
+  const d = new Date(day + 'T12:00:00Z');
+  d.setUTCDate(d.getUTCDate() + n);
+  return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd');
+}
+function date_(v) { return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd') : String(v || '').trim(); }
+function num_(v) { return parseInt(v, 10) || 0; }
+function pad_(n) { return ('000' + n).slice(-4); }
+function maxId_(rows, col, prefix) {
+  return rows.reduce((m, r) => { const n = parseInt(String(r[col]).replace(prefix, ''), 10); return n > m ? n : m; }, 0);
+}
+function norm_(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+function parse_(s, d) { try { const v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+function shuffle_(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } }
+
+// ---------------------------------------------------------------- the page
+
+const PAGE = `<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<style>
+  :root { --bg:#1f2229; --card:#2a2e37; --line:#3a3f4a; --text:#eceff4; --dim:#9aa3b2; --accent:#5b6cff; --ok:#2fa76a; --bad:#d9534f; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --card:#fff; --line:#d8dbe2; --text:#1d2027; --dim:#5f6775; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:16px; }
+  nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
+  nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
+  nav button.on { color:var(--text); border-color:var(--accent); }
+  nav .count { margin-left:auto; color:var(--dim); font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
+  .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
+  .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; font-size:18px; cursor:pointer; }
+  .opt small { display:block; color:var(--dim); font-size:15px; margin-top:4px; }
+  .opt.ok { border-color:var(--ok); } .opt.bad { border-color:var(--bad); }
+  input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+  input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+  .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
+  .link { background:none; border:0; color:var(--dim); text-decoration:underline; font-size:14px; cursor:pointer; padding:4px; }
+  .fb { margin-top:16px; padding:14px; border-radius:12px; border:1px solid var(--line); }
+  .fb.ok { border-color:var(--ok); } .fb.bad { border-color:var(--bad); }
+  .fb b.ok { color:var(--ok); } .fb b.bad { color:var(--bad); }
+  .dim { color:var(--dim); font-size:15px; }
+  .hint { margin-top:10px; color:var(--dim); font-style:italic; }
+  h2 { font-size:17px; margin:24px 0 8px; color:var(--dim); font-weight:600; }
+  .rule { border-top:1px solid var(--line); padding:12px 0; }
+  .rule:first-of-type { border-top:0; }
+</style></head>
+<body><div class="wrap">
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tRegole">Regole</button><span class="count" id="count"></span></nav>
+  <div id="main" class="card">Carico…</div>
+</div>
+<script>
+var K = __KEY__;
+var S = { items: [], i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [] };
+var main = document.getElementById('main');
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  for (var a in (attrs || {})) { if (a === 'text') e.textContent = attrs[a]; else if (a === 'on') e.onclick = attrs[a]; else e.setAttribute(a, attrs[a]); }
+  (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+  return e;
+}
+function clear() { main.innerHTML = ''; }
+function call(fn, args, ok) {
+  var r = google.script.run.withSuccessHandler(ok || function () {}).withFailureHandler(function (e) { alert('Errore: ' + (e && e.message || e)); });
+  r[fn].apply(r, [K].concat(args));
+}
+function norm(s) {
+  return String(s || '').toLowerCase().replace(/[\\u2019\\u2018\\u0060\\u00b4]/g, "'").replace(/[\\u00ab\\u00bb"\\u201c\\u201d]/g, '')
+    .replace(/\\s+([,.;:!?])/g, '$1').replace(/\\s+/g, ' ').trim().replace(/[.!?,;:]+$/, '').trim();
+}
+function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fmt(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1]; }
+
+// ---- quiz
+function startQuiz() {
+  tab('quiz'); clear(); main.textContent = 'Carico…';
+  call('apiSessione', [], function (s) {
+    S = { items: s.items, i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [], info: s };
+    if (!s.items.length) return nothing(s);
+    show();
+  });
+}
+
+function nothing(s) {
+  clear(); document.getElementById('count').textContent = '';
+  main.appendChild(el('div', { class: 'q', text: 'Niente da ripassare oggi.' }));
+  if (s.prossima) main.appendChild(el('p', { class: 'dim', text: 'Prossimo ripasso: ' + fmt(s.prossima) + ' (' + s.quante + (s.quante === 1 ? ' regola' : ' regole') + ').' }));
+  else main.appendChild(el('p', { class: 'dim', text: 'Le regole nuove arrivano di notte, dagli errori di quello che scrivi.' }));
+}
+
+function current() { return S.i < S.items.length ? S.items[S.i] : S.again[S.i - S.items.length]; }
+function total() { return S.items.length + S.again.length; }
+
+function show() {
+  var it = current();
+  if (!it) return finish();
+  if (it.skip) { S.i++; return show(); }   // rule thrown away earlier today
+  var repeat = S.i >= S.items.length;
+  var q = repeat && it.riserva ? it.riserva : it.domanda;
+  it.shown = q;
+  clear();
+  document.getElementById('count').textContent = (S.i + 1) + ' / ' + total();
+  main.appendChild(el('div', {}, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
+    el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]));
+  var answered = false, given = null, picked = null;
+  var body = el('div');
+  var fbBox = el('div');
+  var actions = el('div', { class: 'row' });
+  main.append(body, fbBox, actions);
+
+  function verdict(ok, givenText) {
+    answered = true; given = givenText;
+    if (!repeat) { it.giusta = ok; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
+    if (!ok && !repeat) S.again.push(it);
+    var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
+    fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\\u2713 Giusto' : '\\u2717 Non è giusto' }));
+    if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
+    if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
+    if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
+    fb.appendChild(el('div', { class: 'dim', style: 'margin-top:8px', text: 'Regola: ' + it.regola.nome + (it.regola.spiegazione ? ' — ' + it.regola.spiegazione : '') }));
+    fbBox.appendChild(fb);
+    actions.innerHTML = '';
+    var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
+    actions.appendChild(next);
+    if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
+    actions.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
+      if (!confirm('Togliere per sempre questa domanda?')) return;
+      call('apiScartaDomanda', [q.id]); advance(false);
+    } }));
+    actions.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () {
+      if (!confirm('Togliere per sempre questa regola dal quiz?')) return;
+      call('apiStato', [it.regola.id, 'scartata']); it.skip = true; advance(false);
+    } }));
+    next.focus();
+  }
+
+  function advance(override) {
+    if (override) {
+      if (!repeat) { it.giusta = true; S.first++; S.wrong.pop(); S.again.pop(); }
+      it.aggiungi = given;
+    }
+    if (!repeat && !it.skip) {
+      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, giusta: !!it.giusta, aggiungi: it.aggiungi || '' }], function (r) {
+        if (r && r.stato === 'padroneggiata') S.mastered.push(r.nome);
+      });
+    } else if (repeat && override) {
+      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, soloAggiungi: true, aggiungi: given }]);   // only adds the answer
+    }
+    S.i++; show();
+  }
+
+  if (q.tipo === 'scelta') {
+    body.appendChild(el('div', { class: 'q', text: q.testo }));
+    shuffled(q.opzioni).forEach(function (o) {
+      var b = el('button', { class: 'opt' }, [o.t]);
+      b.onclick = function () {
+        if (answered) return;
+        picked = o;
+        Array.prototype.forEach.call(body.querySelectorAll('.opt'), function (x) {
+          var opt = x._o; if (opt.ok) x.classList.add('ok'); else if (opt === o) x.classList.add('bad');
+          if (opt.perche) x.appendChild(el('small', { text: opt.perche }));
+        });
+        verdict(o.ok, o.ok ? null : o.t);
+      };
+      b._o = o;
+      body.appendChild(b);
+    });
+  } else {
+    var input;
+    if (q.tipo === 'spazio') {
+      var parts = q.testo.split(/_{2,}/);
+      var line = el('div', { class: 'q' });
+      line.appendChild(document.createTextNode(parts[0]));
+      input = el('input', { type: 'text', class: 'blank', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      line.appendChild(input);
+      line.appendChild(document.createTextNode(parts.slice(1).join('___')));
+      body.appendChild(line);
+    } else {
+      body.appendChild(el('div', { class: 'dim', text: q.tipo === 'traduci' ? 'Traduci in italiano:' : 'Correggi l\\'errore:' }));
+      body.appendChild(el('div', { class: 'q', text: q.testo }));
+      input = el('textarea', { autocomplete: 'off', spellcheck: 'false' });
+      if (q.tipo === 'correggi') input.value = q.testo;
+      body.appendChild(input);
+    }
+    var go = function () {
+      if (answered) return;
+      var v = input.value.trim();
+      if (!v) return;
+      input.disabled = true;
+      var ok = q.risposte.some(function (a) { return norm(a) === norm(v); });
+      verdict(ok, ok ? null : v);
+    };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
+    actions.appendChild(el('button', { class: 'btn', text: 'Controlla', on: go }));
+    setTimeout(function () { input.focus(); if (q.tipo === 'correggi') input.setSelectionRange(input.value.length, input.value.length); }, 0);
+  }
+  if (q.suggerimento) {
+    var h = el('button', { class: 'link', text: 'Suggerimento' });
+    h.onclick = function () { h.replaceWith(el('div', { class: 'hint', text: q.suggerimento })); };
+    actions.appendChild(h);
+  }
+  actions.appendChild(el('button', { class: 'link', text: 'Non lo so', on: function () { if (!answered) verdict(false, null); } }));
+}
+
+function finish() {
+  clear(); document.getElementById('count').textContent = '';
+  var n = S.items.length;
+  main.appendChild(el('div', { class: 'q', text: 'Fatto: ' + S.first + ' su ' + n + ' al primo colpo.' }));
+  if (S.wrong.length) main.appendChild(el('p', {}, ['Da rivedere domani: ', el('b', { text: S.wrong.join(' · ') })]));
+  setTimeout(function () {   // the last answers may still be on their way
+    if (S.mastered.length) main.appendChild(el('p', {}, ['Padroneggiate oggi: ', el('b', { text: S.mastered.join(' · ') })]));
+  }, 1500);
+  if (S.info && S.info.inAttesa) main.appendChild(el('p', { class: 'dim', text: 'Altre ' + S.info.inAttesa + ' regole aspettano: arrivano nei prossimi giorni.' }));
+  main.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn ghost', text: 'Le mie regole', on: showRules })]));
+}
+
+// ---- rules
+function showRules() {
+  tab('regole'); clear(); main.textContent = 'Carico…';
+  call('apiRegole', [], function (list) {
+    clear();
+    var groups = [['In corso', 'in corso'], ['Nuove', 'nuova'], ['Padroneggiate', 'padroneggiata'], ['Le so già', 'la so già']];
+    if (!list.length) main.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola: arrivano di notte, dagli errori di quello che scrivi.' }));
+    groups.forEach(function (g) {
+      var items = list.filter(function (r) { return r.stato === g[1]; });
+      if (!items.length) return;
+      items.sort(function (a, b) { return g[1] === 'padroneggiata' ? (a.padroneggiata < b.padroneggiata ? 1 : -1) : (a.prossima < b.prossima ? -1 : 1); });
+      main.appendChild(el('h2', { text: g[0] + ' (' + items.length + ')' }));
+      items.forEach(function (r) {
+        var info = [];
+        if (r.stato === 'in corso') info.push('prossima ' + fmt(r.prossima) + ' · ' + r.casella + '/5');
+        if (r.stato === 'padroneggiata') info.push('dal ' + fmt(r.padroneggiata));
+        info.push('errori in chat: ' + r.errori);
+        if (r.tornata) info.push('tornata ' + r.tornata + (r.tornata === 1 ? ' volta' : ' volte'));
+        var box = el('div', { class: 'rule' }, [
+          el('div', {}, [el('span', { class: 'chip', text: r.livello || '?' }), el('b', { text: r.nome })]),
+          r.spiegazione ? el('div', { text: r.spiegazione }) : null,
+          r.esempio ? el('div', { class: 'dim', text: r.esempio }) : null,
+          el('div', { class: 'dim', text: info.join(' · ') })]);
+        var row = el('div');
+        if (r.stato === 'nuova' || r.stato === 'in corso') {
+          row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
+          row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
+        } else {
+          row.appendChild(el('button', { class: 'link', text: 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
+        }
+        box.appendChild(row);
+        main.appendChild(box);
+      });
+    });
+  });
+}
+
+function tab(which) {
+  document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
+  document.getElementById('tRegole').className = which === 'regole' ? 'on' : '';
+  if (which === 'regole') document.getElementById('count').textContent = '';
+}
+document.getElementById('tQuiz').onclick = startQuiz;
+document.getElementById('tRegole').onclick = showRules;
+startQuiz();
+</script></body></html>`;

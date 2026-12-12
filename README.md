@@ -74,7 +74,9 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 
 - **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–C2). The Doc keeps the errors of the last 30 days, grouped by level, the most frequent first; the same error again is not repeated, its counter goes up (×2, ×3). Use that Doc as a source in Notebook Gemini for a daily quiz: the prompt is in [apps-script/notebook-gemini-quiz-prompt.md](apps-script/notebook-gemini-quiz-prompt.md). A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
 
-**On claude.ai/code (Claude Code):** Grammar check, Collect errors and Auto read (voice, RSVP) work there too: same message box, Send button or Enter, and Claude Code has its own read-aloud button.
+- **Send text to quiz** (off by default). Your own Italian quiz with spaced repetition, instead of Notebook Gemini. Every message you send (4 words or more) goes as it is to a Google spreadsheet of yours, no Gemini needed. At night a scheduled Claude task (Sonnet) reads it, finds the errors, groups them by rule and writes ready questions: multiple choice with a reason under every option, fill the gap, correct the sentence, translate from Russian. In the morning you open the quiz link: only the rules due today, checked at once. A right answer brings the rule back after 1, 3, 7, 14 days; after 5 in a row it is "padroneggiata". A wrong one: back to tomorrow. If you make the same error in chat again, the rule comes back, even if padroneggiata. The tab "Regole" lists what you master, what is in progress and what is new. Buttons: "Ho ragione io" (your answer was right too: it is accepted from then on), "Domanda sbagliata", "Non era un errore", "La so già". Setup: steps at the top of [apps-script/quiz.gs](apps-script/quiz.gs); the night task's prompt is [apps-script/quiz-nightly-prompt.md](apps-script/quiz-nightly-prompt.md). Whole messages are saved in your Drive until the night task reads them.
+
+**On claude.ai/code (Claude Code):** Grammar check, Collect errors, Send text to quiz and Auto read (voice, RSVP) work there too: same message box, Send button or Enter, and Claude Code has its own read-aloud button.
 
 **Set up the Italian error quiz (about 15 minutes, once)**
 
@@ -111,6 +113,7 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
 - Grammar check: on / off (off by default)
 - Collect errors: on / off (off by default). Doc URL and Doc secret: from the Apps Script (see above)
+- Send text to quiz: on / off (off by default). Quiz URL and Quiz secret: from quiz.gs (see above)
 - Gemini key: click it and paste your key (you get one in Google AI Studio, aistudio.google.com). It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
 - Speed: how fast Claude's voice reads (slow, normal or fast). RSVP has its own speed, above.
 

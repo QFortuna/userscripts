@@ -1,0 +1,37 @@
+# Night task for the quiz (quiz.gs)
+
+A scheduled Claude task runs this every night, with the Google Sheets connector, on Sonnet. Claude creates it for you once you give it the link of the spreadsheet made by `setup` in [quiz.gs](quiz.gs). Replace `SPREADSHEET_ID` with the id from that link (the part between `/d/` and `/edit`).
+
+```
+This task already runs on a schedule: do not create or offer another schedule.
+
+You prepare an Italian grammar quiz for an adult learner whose native languages are Russian and Ukrainian, aiming at B2.
+Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID. Never change the tabs "Regole" and "Domande": they belong to the quiz.
+
+1. Read the tab "Testi", range A2:B (column A = date, column B = a message the learner wrote). If it is empty, stop: nothing to do.
+2. Read the tab "Regole", range A2:C (id, rule name, explanation): the rules the quiz already knows.
+3. Find every real error in the Italian sentences of the messages.
+   - Skip text that is not Italian (Russian, Ukrainian, English, code, links, quotes of other people's text).
+   - The messages are often dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition slip (a similar-sounding word).
+   - Do not invent errors. If you are not sure that something is wrong in standard Italian, leave it out. A false error is worse than a missed one: the learner would study something wrong.
+4. Group the errors by rule: one rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
+5. For each rule, prepare the questions:
+   - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" if the error comes from Russian or Ukrainian.
+   - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have.
+   - At most one question per rule uses the learner's own sentence; the others use new short sentences of daily life.
+   - Each question trains only that rule and has exactly one error or one gap.
+   Kinds:
+   - "scelta": "testo" is the question, "opzioni" has 3 or 4 options, exactly one with "ok": true. Each wrong option must be wrong in standard Italian for one clear reason, preferably a typical error of Russian and Ukrainian speakers (missing or wrong article, wrong preposition, wrong auxiliary, wrong word order, indicative instead of subjunctive). Never use an option that a native speaker could accept in some context. Every option has "perche": one short line in Italian saying why it is right or wrong.
+   - "spazio": "testo" is a sentence with ___ where the missing words go; use it only where few forms fit. "risposte" lists EVERY form that fits.
+   - "correggi": "testo" is a sentence with exactly one error; "risposte" lists every acceptable corrected sentence, whole.
+   - "traduci": "testo" is a short sentence in Russian (at most 8 words) whose literal translation leads to the error; "risposte" lists the natural Italian translations (several if there are several).
+   Every question also has "suggerimento" (a hint that does not give the answer away) and "spiegazione" (the right sentence and why, in one or two short lines, in Italian).
+   Before writing, check every question again: one right answer only, the answers list complete, no second error, Italian that a native speaker would really say. Fix or drop the questions that fail.
+6. Append one row per rule to the tab "Nuovi" (append after the last row; if the connector lets you choose, send the values as raw text), with these columns in this order:
+   A data (today, yyyy-mm-dd) · B regola_id (the id from "Regole", or empty for a new rule) · C regola (name) · D spiegazione (the rule in one short plain sentence) · E livello (A1, A2, B1, B2, C1 or C2) · F tipo (grammatica, lessico or stile) · G sbagliato (the wrong words, as written) · H giusto (the right words) · I frase (the learner's sentence with the error) · J volte (how many times the learner made this error in these messages) · K domande (the questions as a JSON array, on one line)
+   Example of K: [{"tipo":"spazio","testo":"Ho cercato le offerte ___ sito.","risposte":["sul"],"suggerimento":"su + il","spiegazione":"Ho cercato le offerte sul sito: con sito si usa su."}]
+   Levels: A1 = gender, number and articles, agreement, present, essere/avere, auxiliary of the passato prossimo, simple prepositions, c'è/ci sono, mi piace, negation, word order. A2 = preposizioni articolate, imperfetto vs passato prossimo, object pronouns, reflexive verbs, future, present conditional, comparatives. B1 = combined pronouns, ne/ci, relative pronouns, congiuntivo presente and passato, trapassato prossimo, participle agreement, connectors. B2 = congiuntivo imperfetto and trapassato, periodo ipotetico, passato remoto, passive, indirect speech, gerund and implicit clauses. C1 = dislocations, cleft sentences, complex negations, word derivation. C2 = nuances of meaning.
+   At most 15 rules a night: if there are more, keep the errors repeated most and the lowest levels.
+7. Only after "Nuovi" is written: clear the rows of "Testi" you read (A2:B down to the last row you read). If writing "Nuovi" failed, do not clear "Testi": the next night will try again.
+8. End with a short summary: how many messages, how many rules (new / already known), anything you skipped and why.
+```
