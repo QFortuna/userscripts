@@ -40,7 +40,9 @@ function doPost(e) {
     const day = Utilities.formatDate(d.when ? new Date(d.when) : new Date(), 'Europe/Rome', 'yyyy-MM-dd');
     const props = PropertiesService.getScriptProperties();
     if (props.getProperty('LAST_DAY') !== day) {          // one heading per day
-      body.appendParagraph(day).setHeading(DocumentApp.ParagraphHeading.HEADING_2);
+      const h = body.appendParagraph(day);
+      try { h.setHeading(DocumentApp.ParagraphHeading.HEADING_2); }
+      catch (e) { h.editAsText().setBold(true); }   // setHeading sometimes fails in Apps Script: bold is enough
       props.setProperty('LAST_DAY', day);
     }
     errors.forEach(x => {
