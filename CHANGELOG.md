@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.63 — 2026-12-12
+- The toast after a check shows which Gemini model answered, whether thinking was used, and the seconds it took.
+
 ### 1.62 — 2026-12-12
 - Medium thinking is not used on gemini-4-hydrogen (only on the fallback models).
 

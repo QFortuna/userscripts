@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.62
+// @version      1.63
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -416,7 +416,7 @@
     required: ['lang', 'fragment', 'errors'],
   };
 
-  function sendErrors(errors, url, token) {
+  function sendErrors(errors, url, token, via) {
     const list = errors.filter(e => e && e.wrong && e.right && e.wrong.trim() !== e.right.trim()).slice(0, 30);
     if (!list.length) return;
     GM_xmlhttpRequest({
@@ -430,7 +430,7 @@
         let ok = false, why = '';
         try { const j = JSON.parse(r.responseText); ok = j.ok === true; why = j.error || ''; }
         catch (e) { why = 'not JSON: ' + String(r.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
-        toast(ok ? 'Errors saved to the Doc: ' + list.length : 'Collect errors: the Doc did not accept them (' + r.status + ') ' + why, ok ? 2500 : 12000);
+        toast(ok ? 'Errors saved to the Doc: ' + list.length + (via ? ' · ' + via : '') : 'Collect errors: the Doc did not accept them (' + r.status + ') ' + why, ok ? 5000 : 12000);
       },
       onerror: () => toast('Collect errors: no connection', 8000),
       ontimeout: () => toast('Collect errors: the Doc did not answer', 8000),
@@ -462,6 +462,7 @@
       + 'Example: for "Non so se ho composto gli errori o no" write "se ho [[composto gli errori=>fatto errori]] o no".\n\n'
       + 'Remember: one short fragment only, or "" if there is no serious error.\n\n'
       + (collect ? COLLECT_PROMPT : '') + 'Text:\n' + text;
+    const t0 = Date.now();
     ask(0, 0, false);
     function ask(m, tries, noThink) {
     while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
@@ -499,12 +500,14 @@
             toast('Grammar check: error ' + r.status + (msg ? ' — ' + msg.slice(0, 200) : ''), 12000);
             return;
           }
+          // which model answered, how it was asked and how long it took: shown in the toasts
+          const via = GEMINI_MODELS[m] + (collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? ' (thinking medium)' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's';
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
           const wrong = (out.fragment || '').trim();
           if (grammarOn && wrong) grammarCard(wrong);   // no serious error: nothing is shown
-          if (collect && out.errors && out.errors.length) sendErrors(out.errors, collectUrl, collectToken);
-          else if (!wrong) toast('Grammar check: no errors found', 2500);   // silence would look like a failure
+          if (collect && out.errors && out.errors.length) sendErrors(out.errors, collectUrl, collectToken, via);
+          else if (!wrong) toast('Grammar check: no errors found · ' + via, 5000);   // silence would look like a failure
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),
