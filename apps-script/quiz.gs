@@ -238,8 +238,10 @@ function cleanQuestion_(d) {
   const testo = String(d.testo || '').trim();
   if (!testo) return null;
   if (tipo === 'scelta') {
-    const opz = (d.opzioni || []).filter(o => o && String(o.t || '').trim())
-      .map(o => ({ t: String(o.t).trim(), ok: o.ok === true, perche: String(o.perche || '').trim() }));
+    // the option text may come as t, testo or text: all are accepted
+    const opz = (d.opzioni || []).map(o => o && ({ t: String(o.t || o.testo || o.text || '').trim(),
+                                                   ok: o.ok === true || o.ok === 'true', perche: String(o.perche || o['perché'] || '').trim() }))
+      .filter(o => o && o.t);
     if (opz.length < 2 || opz.filter(o => o.ok).length !== 1) return null;   // exactly one right option
     return { tipo, testo, opzioni: opz, suggerimento: d.suggerimento, spiegazione: d.spiegazione };
   }
