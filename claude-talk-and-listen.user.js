@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.55
+// @version      1.56
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -411,9 +411,10 @@
       anonymous: true,                                           // no Google cookies: the web app is open to "Anyone", the secret protects it
       timeout: 20000,
       onload: r => {
-        let ok = false;
-        try { ok = JSON.parse(r.responseText).ok === true; } catch (e) {}
-        toast(ok ? 'Errors saved to the Doc: ' + list.length : 'Collect errors: the Doc did not accept them (' + r.status + ')', ok ? 2500 : 8000);
+        let ok = false, why = '';
+        try { const j = JSON.parse(r.responseText); ok = j.ok === true; why = j.error || ''; }
+        catch (e) { why = 'not JSON: ' + String(r.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
+        toast(ok ? 'Errors saved to the Doc: ' + list.length : 'Collect errors: the Doc did not accept them (' + r.status + ') ' + why, ok ? 2500 : 12000);
       },
       onerror: () => toast('Collect errors: no connection', 8000),
       ontimeout: () => toast('Collect errors: the Doc did not answer', 8000),

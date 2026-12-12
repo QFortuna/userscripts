@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.56 — 2026-12-12
+- Collect errors: when the Doc does not accept the errors, the message now says why (for example "bad secret").
+
 ### 1.55 — 2026-12-12
 - Removed Space dictation and its menu button: Ascolta does it. Claude's voice still stops when dictation starts.
 
