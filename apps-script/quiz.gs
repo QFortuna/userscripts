@@ -480,22 +480,23 @@ function shuffle_(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const PAGE = `<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <style>
-  :root { --bg:#1f2229; --card:#2a2e37; --line:#3a3f4a; --text:#eceff4; --dim:#9aa3b2; --accent:#5b6cff; --ok:#2fa76a; --bad:#d9534f; }
-  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --card:#fff; --line:#d8dbe2; --text:#1d2027; --dim:#5f6775; } }
+  /* white and black, strong contrast: made for e-ink readers too (colours only as a plus, never the only signal) */
+  :root { --bg:#fff; --card:#fff; --line:#000; --text:#000; --dim:#333; --accent:#000; --ok:#006b2e; --bad:#b00020; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
   .wrap { max-width:720px; margin:0 auto; padding:16px; }
   nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
-  nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
-  nav button.on { color:var(--text); border-color:var(--accent); }
+  nav button { background:none; border:2px solid var(--line); color:var(--text); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
+  nav button.on { color:#fff; background:#000; border-color:#000; }
   nav .count { margin-left:auto; color:var(--dim); font-size:15px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .card { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
   .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
-  .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; font-size:18px; cursor:pointer; }
+  .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:2px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; font-size:18px; cursor:pointer; }
   .opt small { display:block; color:var(--dim); font-size:15px; margin-top:4px; }
-  .opt.ok { border-color:var(--ok); } .opt.bad { border-color:var(--bad); }
-  input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+  .opt.ok { border:3px solid var(--ok); } .opt.bad { border:3px dashed var(--bad); }
+  .opt.ok::before { content:'\\2713  '; font-weight:700; } .opt.bad::before { content:'\\2717  '; font-weight:700; }
+  input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:2px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
@@ -503,7 +504,7 @@ const PAGE = `<!DOCTYPE html>
   .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
   .link { background:none; border:0; color:var(--dim); text-decoration:underline; font-size:14px; cursor:pointer; padding:4px; }
   .fb { margin-top:16px; padding:14px; border-radius:12px; border:1px solid var(--line); }
-  .fb.ok { border-color:var(--ok); } .fb.bad { border-color:var(--bad); }
+  .fb.ok { border:3px solid var(--ok); } .fb.bad { border:3px dashed var(--bad); }
   .fb b.ok { color:var(--ok); } .fb b.bad { color:var(--bad); }
   .dim { color:var(--dim); font-size:15px; }
   .hint { margin-top:10px; color:var(--dim); font-style:italic; }
