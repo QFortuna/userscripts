@@ -108,6 +108,21 @@ function merge_(list, errors, day) {
                   level: level_(x.level), kind: x.kind, l1: !!x.l1, count: 1, last: day });
     }
   });
+  dedupe_(list);
+}
+
+// one mistake can come back as several entries with a different extent ("un città lontano", "un città", "lontano"):
+// in the same sentence, an entry that contains the wrong words of another entry is dropped, the small ones stay
+function dedupe_(list) {
+  const pad = s => ' ' + norm_(s).replace(/\s+/g, ' ') + ' ';
+  for (let i = list.length - 1; i >= 0; i--) {
+    const big = list[i];
+    const inside = list.some((small, j) => j !== i
+      && norm_(small.sentence) === norm_(big.sentence)
+      && norm_(small.wrong) !== norm_(big.wrong)
+      && pad(big.wrong).indexOf(pad(small.wrong)) >= 0);
+    if (inside) list.splice(i, 1);
+  }
 }
 
 function trim_(list) {
