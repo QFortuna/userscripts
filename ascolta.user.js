@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Talk to claude.ai instead of typing: press the space bar twice to start dictation, speak, press it once to send
-// @version      1.3
+// @version      1.4
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -125,6 +125,14 @@
       press(b);
       dictating = true;
       startedAt = now;
+      // Claude Code's button says by aria-pressed whether dictation is on: if the events did not turn it on, a plain click is tried, then the user is told
+      if (b.hasAttribute('aria-pressed')) setTimeout(() => {
+        if (b.getAttribute('aria-pressed') === 'true') return;
+        b.click();
+        setTimeout(() => {
+          if (b.getAttribute('aria-pressed') !== 'true') { dictating = false; toast('Dictation did not start (button: ' + (b.disabled ? 'disabled' : 'not pressed') + ')'); }
+        }, 400);
+      }, 400);
     } else {
       lastSpace = now;
     }

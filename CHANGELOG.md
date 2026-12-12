@@ -61,6 +61,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Ascolta
 
+### 1.4 — 2026-12-12
+- On claude.ai/code, if the dictation button does not switch on after the double space, a plain click is tried; if it still does not, a toast says so.
+
 ### 1.3 — 2026-12-12
 - Works on claude.ai/code: finds its dictation button ("Detta"), its send button ("Invia") and its message box. Before, it said "Dictate button not found" there.
 
