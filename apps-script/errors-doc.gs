@@ -60,6 +60,13 @@ function refresh() {
   }
 }
 
+// removes ALL the collected errors (for example after a test) and rewrites the empty Doc: pick this function and press Run
+function resetData() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { save_([]); render_([]); } finally { try { lock.releaseLock(); } catch (e) {} }
+}
+
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
