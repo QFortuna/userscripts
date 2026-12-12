@@ -72,7 +72,9 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 
 - **Grammar check** (off by default). When you send a message in Italian, Gemini finds the one serious error for B2 (if several errors compete, the one you are most likely to repeat) and shows a few words around it in the middle of the screen for 10 seconds. The wrong words are underlined, and the right words are right under them, a little bigger. Underline instead of colour, so it works on e-ink screens. If there is no serious error, nothing is shown. Messages under 4 words or not in Italian are skipped. It tries gemini-4-hydrogen first, then gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite and gemini-3.1-flash-lite; when a model's daily free limit is used up, it is skipped until the limit resets. Your messages are sent to Google.
 
-- **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–C2). The Doc keeps the errors of the last 30 days, grouped by level, the most frequent first; the same error again is not repeated, its counter goes up (×2, ×3). Use that Doc as a source in NotebookLM for a daily quiz: the prompt is in [apps-script/notebooklm-quiz-prompt.md](apps-script/notebooklm-quiz-prompt.md). A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
+- **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–C2). The Doc keeps the errors of the last 30 days, grouped by level, the most frequent first; the same error again is not repeated, its counter goes up (×2, ×3). Use that Doc as a source in Notebook Gemini for a daily quiz: the prompt is in [apps-script/notebook-gemini-quiz-prompt.md](apps-script/notebook-gemini-quiz-prompt.md). A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
+
+**On claude.ai/code (Claude Code):** Grammar check and Collect errors work there too (same message box, Send button or Enter). Auto read does not: Claude Code has no read-aloud button.
 
 **Set up the Italian error quiz (about 15 minutes, once)**
 
@@ -83,7 +85,12 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 5. **Deploy → New deployment** → type "Web app", run as: Me, access: Anyone → copy the URL (ends with `/exec`).
 6. Tampermonkey menu on claude.ai: **Doc URL** = that URL, **Doc secret** = the SECRET, **Collect errors** = on.
 7. Write to Claude in Italian. After each message a toast says how many errors went to the Doc.
-8. In [NotebookLM](https://notebooklm.google.com), add the Doc as a source and paste the [quiz prompt](apps-script/notebooklm-quiz-prompt.md).
+8. In [Notebook Gemini](https://notebooklm.google.com), create a notebook and add the Doc as a source (Google Drive → "Notebook Gemini · Errori di italiano").
+9. Create a **Quiz** and choose in its window:
+   - **Number of questions:** standard (the prompt asks for 10).
+   - **Difficulty:** medium (the level comes from the prompt: it starts from the lowest level that still has errors).
+   - **Topic / instructions:** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
+10. Next days: open the quiz again, it is rebuilt from the updated Doc.
 
 **Keyboard**
 

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.65
+// @version      1.66
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -29,8 +29,8 @@
 
   // Claude's own labels, in English and Italian
   const READ_LABEL = /read aloud|leggi ad alta voce/i;
-  const SEND_LABEL = /send|invia|retry|riprova|regenerate|rigenera/i;
-  const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
+  const SEND_LABEL = /send|submit|invia|retry|riprova|regenerate|rigenera/i;
+  const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"], button[aria-label="Submit"], button[aria-label="Send"]';
   const DICTATE_BUTTON = 'button[data-action="dictate"]';
 
   const SPEEDS = { slow: 0.8, normal: 1.0, fast: 1.25 };
@@ -111,7 +111,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
-    if (b && (b.matches(SEND_BUTTON) || /^(send|invia)/i.test(b.getAttribute('aria-label') || ''))) {   // any send button, also the click made by the script after dictation
+    if (b && (b.matches(SEND_BUTTON) || /^(send|submit|invia)/i.test(b.getAttribute('aria-label') || ''))) {   // any send button, also the click made by the script after dictation
       showEmoji();
       // the message box: the editable field with the most text
       const texts = [...document.querySelectorAll('[contenteditable="true"], textarea')]

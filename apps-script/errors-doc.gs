@@ -21,8 +21,8 @@
  * The URL stays the same.
  */
 
-// the name says at a glance that the Doc is a NotebookLM source; run `setup` again after changing it: the Doc is renamed
-const DOC_NAME = 'NotebookLM · Errori di italiano';
+// the name says at a glance that the Doc is a Notebook Gemini source; run `setup` again after changing it: the Doc is renamed
+const DOC_NAME = 'Notebook Gemini · Errori di italiano';
 const FOLDER_NAME = 'Claude';
 const DATA_NAME = 'errori-dati (non toccare).json';
 const DAYS = 30;
@@ -31,7 +31,7 @@ const KIND = { grammar: 'grammatica', lexicon: 'lessico', style: 'stile' };
 const INTRO = 'Errori di italiano degli ultimi ' + DAYS + ' giorni, raccolti da Claude Lab. ' +
   'Ogni riga è un errore: [livello · tipo · «×N» = quante volte si è ripetuto] Frase, Sbagliato, Giusto, Regola. ' +
   'Il documento si riscrive da solo ogni volta che arriva un errore nuovo: non modificarlo a mano. ' +
-  'Usalo come fonte in NotebookLM per il quiz.';
+  'Usalo come fonte in Notebook Gemini per il quiz.';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();

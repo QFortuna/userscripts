@@ -9,6 +9,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.66 — 2026-12-12
+- Works on claude.ai/code (Claude Code): Italian grammar tip and error collection run on the message box and the Send/Submit button there. Auto read (voice, RSVP) needs Claude's read-aloud button, which Claude Code does not have, so it does nothing there.
+- Notebook Gemini (was NotebookLM): renamed everywhere; README and the quiz prompt say what to choose in the quiz window. After updating, run `setup` in the Apps Script again to rename the Doc.
+
 ### Apps Script — 2026-12-12
 - errors-doc.gs: in the same sentence, an entry that contains the wrong words of a smaller entry is dropped (no more "un città lontano" + "lontano" + "un città").
 
