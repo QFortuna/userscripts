@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Talk to claude.ai instead of typing: press the space bar twice to start dictation, speak, press it once to send
-// @version      1.2
+// @version      1.3
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -18,8 +18,8 @@
   document.documentElement.dataset.ascolta = '1';
 
   // Claude's own buttons
-  const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"]';
-  const DICTATE_BUTTON = 'button[data-action="dictate"]';
+  const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"], button[data-testid="code-prompt-send"]';   // the last one: claude.ai/code
+  const DICTATE_BUTTON = 'button[data-action="dictate"], button[aria-label="Detta"], button[aria-label="Dictate"]';   // the last two: claude.ai/code
 
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
 
@@ -66,12 +66,12 @@
     let n = 0, last = '', same = 0;
     const t = setInterval(() => {
       if (++n > 100) return clearInterval(t);            // give up after 10 seconds
-      const b = document.querySelector(SEND_BUTTON);
+      const b = [...document.querySelectorAll(SEND_BUTTON)].find(x => !x.closest('[inert]')) || document.querySelector(SEND_BUTTON);   // the visible one: the page may hold two message boxes
       if (b) {
         if (!b.disabled) { clearInterval(t); press(b); }
         return;
       }
-      const box = document.querySelector('div[contenteditable="true"]');
+      const box = document.querySelector('[data-testid="code-prompt-input"], div[contenteditable="true"]');
       const text = box ? box.textContent.trim() : '';
       same = text && text === last ? same + 1 : 0;
       last = text;

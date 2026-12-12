@@ -2,6 +2,11 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Ascolta
+
+### 1.3 — 2026-12-12
+- Works on claude.ai/code: finds its dictation button ("Detta"), its send button ("Invia") and its message box. Before, it said "Dictate button not found" there.
+
 ## Claude Insert Chat Link
 
 ### 1.1 — 2026-12-10
