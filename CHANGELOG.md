@@ -7,6 +7,13 @@ All notable changes to the scripts in this repository. Newest first.
 ### 1.1 — 2026-12-10
 - New Tampermonkey menu button: Alt+U puts the link in the message box, in the message box and the clipboard, or only in the clipboard.
 
+## Quiz (apps-script/quiz.gs, quiz/)
+
+### 2026-12-12
+- New static page on GitHub Pages, https://qfortuna.github.io/userscripts/quiz/ (quiz/index.html): same look and functions as the page of the Apps Script, dark background also behind the system bar (theme-color, safe areas), web manifest so "Add to Home screen" opens it full screen. It asks once for the /exec URL, the secret and the native language, and keeps them in localStorage: the secret is no longer in the link.
+- quiz.gs: JSON API in doPost with a field "azione" (sessione, rispondi, regole, stato, scartaDomanda, impostazioni); text/plain POST, no CORS preflight. Without "azione" doPost is unchanged (Claude Lab). doGet and the old page still work.
+- New tab "Impostazioni" (key/value, created automatically) with `lingua_madre`. The night prompt reads it instead of the fixed Russian and Ukrainian; with it empty there are no "traduci" questions.
+
 ## Claude Lab
 
 ### 1.68 — 2026-12-12

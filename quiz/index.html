@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Quiz di italiano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2229" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quiz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --bg:#1f2229; --card:#2a2e37; --line:#3a3f4a; --text:#eceff4; --dim:#9aa3b2; --accent:#5b6cff; --ok:#2fa76a; --bad:#d9534f; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --card:#fff; --line:#d8dbe2; --text:#1d2027; --dim:#5f6775; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
+  .wrap { max-width:720px; margin:0 auto; padding:16px; }
+  nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
+  nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
+  nav button.on { color:var(--text); border-color:var(--accent); }
+  nav .count { margin-left:auto; color:var(--dim); font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
+  .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
+  .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; font-size:18px; cursor:pointer; }
+  .opt small { display:block; color:var(--dim); font-size:15px; margin-top:4px; }
+  .opt.ok { border-color:var(--ok); } .opt.bad { border-color:var(--bad); }
+  input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
+  input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
+  .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
+  .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
+  .link { background:none; border:0; color:var(--dim); text-decoration:underline; font-size:14px; cursor:pointer; padding:4px; }
+  .fb { margin-top:16px; padding:14px; border-radius:12px; border:1px solid var(--line); }
+  .fb.ok { border-color:var(--ok); } .fb.bad { border-color:var(--bad); }
+  .fb b.ok { color:var(--ok); } .fb b.bad { color:var(--bad); }
+  .dim { color:var(--dim); font-size:15px; }
+  .hint { margin-top:10px; color:var(--dim); font-style:italic; }
+  h2 { font-size:17px; margin:24px 0 8px; color:var(--dim); font-weight:600; }
+  .rule { border-top:1px solid var(--line); padding:12px 0; }
+  .rule:first-of-type { border-top:0; }
+
+  html, body { background:var(--bg); }
+  html { color-scheme: dark light; }
+  body { min-height:100vh; min-height:100dvh; -webkit-text-size-adjust:100%; }
+  .wrap { padding-top:max(16px, env(safe-area-inset-top)); padding-left:max(16px, env(safe-area-inset-left));
+          padding-right:max(16px, env(safe-area-inset-right)); padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+  nav { flex-wrap:wrap; }
+  input[type=url], input[type=password] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; margin:4px 0 12px; }
+  #sLang { margin:4px 0 0; }
+  label { display:block; margin-top:8px; }
+  #banner { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); background:var(--bad); color:#fff; padding:10px 14px; border-radius:12px; font-size:15px; z-index:5; }
+  #banner[hidden] { display:none; }
+</style></head>
+<body><div class="wrap">
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tRegole">Regole</button><button id="tSet">Impostazioni</button><span class="count" id="count"></span></nav>
+  <div id="main" class="card">Carico…</div>
+</div>
+<div id="banner" hidden></div>
+<script>
+// Static quiz page. Talks to your own quiz.gs (Google Apps Script web app) with fetch; see apps-script/quiz.gs.
+
+var S = { items: [], i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [] };
+var main = document.getElementById('main');
+
+function el(tag, attrs, kids) {
+  var e = document.createElement(tag);
+  for (var a in (attrs || {})) { if (a === 'text') e.textContent = attrs[a]; else if (a === 'on') e.onclick = attrs[a]; else e.setAttribute(a, attrs[a]); }
+  (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
+  return e;
+}
+function clear() { main.innerHTML = ''; }
+// ---- config (localStorage) and the JSON API of quiz.gs
+var CFG = {
+  get url() { return localStorage.getItem('quiz.url') || ''; },
+  get secret() { return localStorage.getItem('quiz.secret') || ''; },
+  get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
+};
+var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda' };
+var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'] };
+
+// POST text/plain: no CORS preflight. Resolves with data, rejects with an Error.
+function api(azione, extra) {
+  var body = { token: CFG.secret, azione: azione };
+  for (var k in (extra || {})) body[k] = extra[k];
+  return fetch(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var j;
+      try { j = JSON.parse(t); } catch (e) { throw new Error('Risposta non valida: controlla che il deployment sia "Chiunque" e che l\'URL finisca con /exec.'); }
+      if (!j.ok) throw new Error(j.error === 'bad secret' ? 'Secret sbagliato.' : (j.error || 'Errore'));
+      return j.data;
+    }, function () { throw new Error('Nessuna connessione, o URL sbagliato.'); });
+}
+
+// same shape as google.script.run: call('apiStato', [id, stato], onOk). onFail: what to do on an error (default: a banner)
+function call(fn, args, ok, onFail) {
+  var extra = {};
+  ARGS[fn].forEach(function (name, i) { extra[name] = args[i]; });
+  var attempt = function (retry) {
+    api(ACTION[fn], extra).then(function (d) { if (ok) ok(d); }, function (e) {
+      if (retry) return setTimeout(function () { attempt(false); }, 2500);   // answers are safe to repeat: the server ignores a rule already answered today
+      if (onFail) return onFail(e);
+      banner('Non salvato: ' + e.message);
+    });
+  };
+  attempt(fn === 'apiRispondi');
+}
+
+function banner(text) {
+  var b = document.getElementById('banner');
+  b.textContent = text; b.hidden = false;
+  clearTimeout(banner.t); banner.t = setTimeout(function () { b.hidden = true; }, 8000);
+}
+
+function fail(e) {
+  clear(); document.getElementById('count').textContent = '';
+  main.appendChild(el('div', { class: 'q', text: 'Non riesco a parlare con il foglio.' }));
+  main.appendChild(el('p', { class: 'dim', text: e.message }));
+  main.appendChild(el('div', { class: 'row' }, [
+    el('button', { class: 'btn', text: 'Riprova', on: startQuiz }),
+    el('button', { class: 'btn ghost', text: 'Impostazioni', on: showSettings })]));
+}
+
+function norm(s) {
+  return String(s || '').toLowerCase().replace(/[\u2019\u2018\u0060\u00b4]/g, "'").replace(/[\u00ab\u00bb"\u201c\u201d]/g, '')
+    .replace(/\s+([,.;:!?])/g, '$1').replace(/\s+/g, ' ').trim().replace(/[.!?,;:]+$/, '').trim();
+}
+function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fmt(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1]; }
+
+// ---- quiz
+function startQuiz() {
+  if (!CFG.url || !CFG.secret) return showSettings();
+  tab('quiz'); clear(); main.textContent = 'Carico…';
+  call('apiSessione', [], function (s) {
+    S = { items: s.items, i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [], info: s };
+    if (!s.items.length) return nothing(s);
+    show();
+  }, fail);
+}
+
+function nothing(s) {
+  clear(); document.getElementById('count').textContent = '';
+  main.appendChild(el('div', { class: 'q', text: 'Niente da ripassare oggi.' }));
+  if (s.prossima) main.appendChild(el('p', { class: 'dim', text: 'Prossimo ripasso: ' + fmt(s.prossima) + ' (' + s.quante + (s.quante === 1 ? ' regola' : ' regole') + ').' }));
+  else main.appendChild(el('p', { class: 'dim', text: 'Le regole nuove arrivano di notte, dagli errori di quello che scrivi.' }));
+}
+
+function current() { return S.i < S.items.length ? S.items[S.i] : S.again[S.i - S.items.length]; }
+function total() { return S.items.length + S.again.length; }
+
+function show() {
+  var it = current();
+  if (!it) return finish();
+  if (it.skip) { S.i++; return show(); }   // rule thrown away earlier today
+  var repeat = S.i >= S.items.length;
+  var q = repeat && it.riserva ? it.riserva : it.domanda;
+  it.shown = q;
+  clear();
+  document.getElementById('count').textContent = (S.i + 1) + ' / ' + total();
+  main.appendChild(el('div', {}, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
+    el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]));
+  var answered = false, given = null, picked = null, hinted = false;
+  var body = el('div');
+  var fbBox = el('div');
+  var actions = el('div', { class: 'row' });
+  main.append(body, fbBox, actions);
+
+  function verdict(ok, givenText) {
+    answered = true; given = givenText;
+    if (!repeat) { it.voto = ok ? (hinted ? 2 : 3) : 1; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
+    if (!ok && !repeat) S.again.push(it);
+    var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
+    fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\u2713 Giusto' : '\u2717 Non è giusto' }));
+    if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
+    if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
+    if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
+    fb.appendChild(el('div', { class: 'dim', style: 'margin-top:8px', text: 'Regola: ' + it.regola.nome + (it.regola.spiegazione ? ' — ' + it.regola.spiegazione : '') }));
+    fbBox.appendChild(fb);
+    actions.innerHTML = '';
+    var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
+    actions.appendChild(next);
+    if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
+      on: function () { it.voto = 4; advance(false); } }));
+    if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
+    actions.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
+      if (!confirm('Togliere per sempre questa domanda?')) return;
+      call('apiScartaDomanda', [q.id]); advance(false);
+    } }));
+    actions.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () {
+      if (!confirm('Togliere per sempre questa regola dal quiz?')) return;
+      call('apiStato', [it.regola.id, 'scartata']); it.skip = true; advance(false);
+    } }));
+    next.focus();
+  }
+
+  function advance(override) {
+    if (override) {
+      if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); S.again.pop(); }
+      it.aggiungi = given;
+    }
+    if (!repeat && !it.skip) {
+      var wasMastered = it.regola.stato === 'padroneggiata';
+      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: it.voto || 1, aggiungi: it.aggiungi || '' }], function (r) {
+        if (r && r.stato === 'padroneggiata' && !wasMastered) S.mastered.push(r.nome);
+      });
+    } else if (repeat && override) {
+      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, soloAggiungi: true, aggiungi: given }]);   // only adds the answer
+    }
+    S.i++; show();
+  }
+
+  if (q.tipo === 'scelta') {
+    body.appendChild(el('div', { class: 'q', text: q.testo }));
+    shuffled(q.opzioni).forEach(function (o) {
+      var b = el('button', { class: 'opt' }, [o.t]);
+      b.onclick = function () {
+        if (answered) return;
+        picked = o;
+        Array.prototype.forEach.call(body.querySelectorAll('.opt'), function (x) {
+          var opt = x._o; if (opt.ok) x.classList.add('ok'); else if (opt === o) x.classList.add('bad');
+          if (opt.perche) x.appendChild(el('small', { text: opt.perche }));
+        });
+        verdict(o.ok, o.ok ? null : o.t);
+      };
+      b._o = o;
+      body.appendChild(b);
+    });
+  } else {
+    var input;
+    if (q.tipo === 'spazio') {
+      var parts = q.testo.split(/_{2,}/);
+      var line = el('div', { class: 'q' });
+      line.appendChild(document.createTextNode(parts[0]));
+      input = el('input', { type: 'text', class: 'blank', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+      line.appendChild(input);
+      line.appendChild(document.createTextNode(parts.slice(1).join('___')));
+      body.appendChild(line);
+    } else {
+      body.appendChild(el('div', { class: 'dim', text: q.tipo === 'traduci' ? 'Traduci in italiano:' : 'Correggi l\'errore:' }));
+      body.appendChild(el('div', { class: 'q', text: q.testo }));
+      input = el('textarea', { autocomplete: 'off', spellcheck: 'false' });
+      if (q.tipo === 'correggi') input.value = q.testo;
+      body.appendChild(input);
+    }
+    var go = function () {
+      if (answered) return;
+      var v = input.value.trim();
+      if (!v) return;
+      input.disabled = true;
+      var ok = q.risposte.some(function (a) { return norm(a) === norm(v); });
+      verdict(ok, ok ? null : v);
+    };
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); } });
+    actions.appendChild(el('button', { class: 'btn', text: 'Controlla', on: go }));
+    setTimeout(function () { input.focus(); if (q.tipo === 'correggi') input.setSelectionRange(input.value.length, input.value.length); }, 0);
+  }
+  if (q.suggerimento) {
+    var h = el('button', { class: 'link', text: 'Suggerimento' });
+    h.onclick = function () { hinted = true; h.replaceWith(el('div', { class: 'hint', text: q.suggerimento })); };
+    actions.appendChild(h);
+  }
+  actions.appendChild(el('button', { class: 'link', text: 'Non lo so', on: function () { if (!answered) verdict(false, null); } }));
+}
+
+function finish() {
+  clear(); document.getElementById('count').textContent = '';
+  var n = S.items.length;
+  main.appendChild(el('div', { class: 'q', text: 'Fatto: ' + S.first + ' su ' + n + ' al primo colpo.' }));
+  if (S.wrong.length) main.appendChild(el('p', {}, ['Da rivedere domani: ', el('b', { text: S.wrong.join(' · ') })]));
+  setTimeout(function () {   // the last answers may still be on their way
+    if (S.mastered.length) main.appendChild(el('p', {}, ['Padroneggiate oggi: ', el('b', { text: S.mastered.join(' · ') })]));
+  }, 1500);
+  if (S.info && S.info.inAttesa) main.appendChild(el('p', { class: 'dim', text: 'Altre ' + S.info.inAttesa + ' regole aspettano: arrivano nei prossimi giorni.' }));
+  main.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn ghost', text: 'Le mie regole', on: showRules })]));
+}
+
+// ---- rules
+function showRules() {
+  if (!CFG.url || !CFG.secret) return showSettings();
+  tab('regole'); clear(); main.textContent = 'Carico…';
+  call('apiRegole', [], function (list) {
+    clear();
+    var groups = [['In corso', 'in corso'], ['Nuove', 'nuova'], ['Padroneggiate', 'padroneggiata'], ['Le so già', 'la so già']];
+    if (!list.length) main.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola: arrivano di notte, dagli errori di quello che scrivi.' }));
+    groups.forEach(function (g) {
+      var items = list.filter(function (r) { return r.stato === g[1]; });
+      if (!items.length) return;
+      items.sort(function (a, b) { return g[1] === 'padroneggiata' ? (a.padroneggiata < b.padroneggiata ? 1 : -1) : (a.prossima < b.prossima ? -1 : 1); });
+      main.appendChild(el('h2', { text: g[0] + ' (' + items.length + ')' }));
+      items.forEach(function (r) {
+        var info = [];
+        if (r.stato === 'in corso' || r.stato === 'padroneggiata') info.push('prossima ' + fmt(r.prossima) + ' · memoria ' + (r.stabilita < 1.5 ? (r.stabilita < 1 ? 'meno di un giorno' : '1 giorno') : Math.round(r.stabilita) + ' giorni'));
+        if (r.stato === 'padroneggiata') info.push('dal ' + fmt(r.padroneggiata));
+        info.push('errori in chat: ' + r.errori);
+        if (r.tornata) info.push('tornata ' + r.tornata + (r.tornata === 1 ? ' volta' : ' volte'));
+        var box = el('div', { class: 'rule' }, [
+          el('div', {}, [el('span', { class: 'chip', text: r.livello || '?' }), el('b', { text: r.nome })]),
+          r.spiegazione ? el('div', { text: r.spiegazione }) : null,
+          r.esempio ? el('div', { class: 'dim', text: r.esempio }) : null,
+          el('div', { class: 'dim', text: info.join(' · ') })]);
+        var row = el('div');
+        if (r.stato === 'nuova' || r.stato === 'in corso' || r.stato === 'padroneggiata') {
+          row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
+          row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
+        }
+        if (r.stato !== 'nuova' && r.stato !== 'in corso') {
+          row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
+        }
+        box.appendChild(row);
+        main.appendChild(box);
+      });
+    });
+  }, fail);
+}
+
+function tab(which) {
+  document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
+  document.getElementById('tRegole').className = which === 'regole' ? 'on' : '';
+  document.getElementById('tSet').className = which === 'set' ? 'on' : '';
+  if (which !== 'quiz') document.getElementById('count').textContent = '';
+}
+
+// ---- settings: URL of quiz.gs, secret, native language. Kept in localStorage, never in the page address.
+function showSettings() {
+  tab('set'); clear();
+  var configured = !!(CFG.url && CFG.secret);
+  main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Collega il tuo quiz' }));
+  if (!configured) main.appendChild(el('p', { class: 'dim', text: 'Una volta sola: l\'URL del tuo Apps Script (quiz.gs) e il secret. Restano solo in questo browser.' }));
+  var url = el('input', { type: 'url', id: 'sUrl', placeholder: 'https://script.google.com/macros/s/…/exec', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  var sec = el('input', { type: 'password', id: 'sSec', placeholder: 'Secret stampato da setup()', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  var lang = el('input', { type: 'text', id: 'sLang', placeholder: 'es. russo, ucraino, inglese (facoltativa)', autocomplete: 'off', spellcheck: 'false' });
+  url.value = CFG.url; sec.value = CFG.secret; lang.value = CFG.lingua;
+  var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
+  main.appendChild(el('label', { class: 'dim', for: 'sUrl', text: 'URL /exec' })); main.appendChild(url);
+  main.appendChild(el('label', { class: 'dim', for: 'sSec', text: 'Secret' })); main.appendChild(sec);
+  main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
+  main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
+  main.appendChild(msg);
+  var save = el('button', { class: 'btn', text: 'Salva', on: function () {
+    var u = url.value.trim().replace(/[?#].*$/, ''), k = sec.value.trim(), l = lang.value.trim();
+    if (!/^https:\/\/.+\/exec$/.test(u)) { msg.textContent = 'L\'URL deve cominciare con https:// e finire con /exec (non /dev).'; return; }
+    if (!k) { msg.textContent = 'Manca il secret.'; return; }
+    localStorage.setItem('quiz.url', u); localStorage.setItem('quiz.secret', k); localStorage.setItem('quiz.lingua', l);
+    msg.textContent = 'Controllo…'; save.disabled = true;
+    api('impostazioni', { lingua: l }).then(function () { startQuiz(); }, function (e) {
+      save.disabled = false; msg.textContent = e.message + ' Salvato lo stesso: correggi e riprova.';
+    });
+  } });
+  main.appendChild(el('div', { class: 'row' }, [save, configured ? el('button', { class: 'btn ghost', text: 'Annulla', on: startQuiz }) : null]));
+  if (configured) {   // the language lives in the sheet: show the one from there (it may have been changed from another device)
+    api('impostazioni').then(function (d) {
+      if (document.getElementById('sLang') === lang && lang.value === CFG.lingua) { lang.value = d.lingua || ''; localStorage.setItem('quiz.lingua', lang.value); }
+    }, function () {});
+  }
+}
+
+document.getElementById('tQuiz').onclick = startQuiz;
+document.getElementById('tRegole').onclick = showRules;
+document.getElementById('tSet').onclick = showSettings;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+if (CFG.url && CFG.secret) startQuiz(); else showSettings();
+</script></body></html>
