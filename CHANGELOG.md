@@ -9,6 +9,10 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.59 — 2026-12-12
+- Says "no errors found" when the message has none (silence looked like a failure).
+- Collect errors: Gemini is asked to write the same error the same way each time (whole verb group), so repeated errors are merged more often.
+
 ### 1.58 — 2026-12-12
 - Gemini models: gemini-4-hydrogen, gemini-3.8-flash and gemini-3.6-flash first (20 requests a day each), then gemini-3.5-flash-lite and gemini-3.1-flash-lite (500 a day).
 

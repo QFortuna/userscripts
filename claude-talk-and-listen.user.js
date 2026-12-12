@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.58
+// @version      1.59
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -392,8 +392,8 @@
     + 'The text was dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition mistake (a similar-sounding word).\n'
     + 'For each error:\n'
     + '- sentence: the whole sentence of the text where the error is, copied exactly as written (this is the context).\n'
-    + '- wrong: only the wrong words, as written.\n'
-    + '- right: the right words that replace them.\n'
+    + '- wrong: the wrong words, as written. Always take the whole verb group (for example "ho andato", not just "ho") or the whole noun phrase with its article, so that the same error is written the same way every time.\n'
+    + '- right: the right words that replace them, covering the same words as wrong.\n'
     + '- rule: the rule in one short plain sentence in Italian, with no technical words if possible.\n'
     + '- level: the CEFR level at which this rule is taught: A1, A2, B1 or B2.\n'
     + '- kind: "grammar", "lexicon" (a wrong or unnatural word) or "style".\n'
@@ -496,6 +496,7 @@
           const wrong = (out.fragment || '').trim();
           if (grammarOn && wrong) grammarCard(wrong);   // no serious error: nothing is shown
           if (collect && out.errors && out.errors.length) sendErrors(out.errors, collectUrl, collectToken);
+          else if (!wrong) toast('Grammar check: no errors found', 2500);   // silence would look like a failure
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),
