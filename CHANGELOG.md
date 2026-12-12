@@ -9,6 +9,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Claude Lab
 
+### 1.57 — 2026-12-12
+- Gemini models: gemini-4-hydrogen first (smartest on the free tier, 20 requests a day), then gemini-3.5-flash-lite and gemini-3.1-flash-lite (500 a day). When a model's daily limit is used up, it is skipped until 09:00 Rome time.
+
 ### 1.56 — 2026-12-12
 - Collect errors: when the Doc does not accept the errors, the message now says why (for example "bad secret").
 

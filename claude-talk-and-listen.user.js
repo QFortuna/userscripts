@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; settings in the Tampermonkey menu
-// @version      1.56
+// @version      1.57
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -328,7 +328,19 @@
   // error collection: every error Gemini finds is sent to a Google Doc (see apps-script/errors-doc.gs)
   let collectOn = gmGet('collectOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
-  const GEMINI_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+  // the smartest free model first (small daily limit), then the ones with 500 requests a day
+  const GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+  // a model whose daily limit is used up is skipped until the limit resets (09:00 Rome time), so no waiting for it
+  function nextReset() {
+    const now = new Date();
+    const rome = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Rome' }));
+    const next = new Date(rome); next.setHours(9, 0, 0, 0);
+    if (next <= rome) next.setDate(next.getDate() + 1);
+    return now.getTime() + (next - rome);
+  }
+  const blockedModels = () => { try { return JSON.parse(gmGet('modelBlocked', '{}')); } catch (e) { return {}; } };
+  const isBlocked = name => (blockedModels()[name] || 0) > Date.now();
+  function blockModel(name) { const b = blockedModels(); b[name] = nextReset(); gmSet('modelBlocked', JSON.stringify(b)); }
   let lastCheck = 0, lastText = '';
 
   // text with [[wrong=>right]] parts -> plain text; each wrong part is underlined (works on black and white screens)
@@ -448,6 +460,8 @@
       + (collect ? COLLECT_PROMPT : '') + 'Text:\n' + text;
     ask(0, 0);
     function ask(m, tries) {
+    while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
+    if (m >= GEMINI_MODELS.length) return toast('Grammar check: daily limit reached on all models', 8000);
     GM_xmlhttpRequest({
       method: 'POST',
       url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
@@ -467,6 +481,8 @@
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
             // model retired or not offered to this key: try the next one
             if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) return ask(m + 1, 0);
+            // the daily limit of this model is used up: skip it until tomorrow and go to the next one
+            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) { blockModel(GEMINI_MODELS[m]); return ask(m + 1, 0); }
             // too busy ("high demand"): wait and try again, then try the other model
             if (r.status === 429 || r.status >= 500) {
               if (tries < 2) return setTimeout(() => ask(m, tries + 1), 2000 * (tries + 1));
