@@ -4,11 +4,10 @@ For the Doc written by `errors-doc.gs`. Paste it in Notebook Gemini (chat or qui
 
 **What to choose in the quiz window of Notebook Gemini**
 
-- **Source:** only the Doc «Notebook Gemini · Errori di italiano».
-- **Number of questions:** the standard one (the prompt asks for 10; if the window only offers fewer / standard / more, take standard).
-- **Question types:** multiple choice, fill in the blanks, short answer. Leave multiple selection off (one question = one rule = one right answer).
-- **Difficulty:** medium. The level already comes from the prompt (it starts from the lowest level that still has errors), so do not make it harder here.
-- **Topic / instructions field:** paste the whole text below.
+- Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** Includi (predefinito)
+- Row 2: 🧩 **Tipi di domanda:** ✅ Scelta multipla · ⬜ Selezione multipla · ✅ Completa gli spazi vuoti · ✅ Risposta breve
+- Then: 🌐 **Seleziona la lingua:** italiano · 📄 **Fonti:** only the Doc · ✏️ **Quale dovrebbe essere l'argomento?** paste the whole text below.
+- Leave **Selezione multipla** off: one question = one rule = one right answer. The level comes from the prompt (lowest level that still has errors), so keep the difficulty at Medio.
 - Every day: open the quiz again, so it is rebuilt from the Doc as it is now.
 
 ```

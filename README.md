@@ -86,11 +86,11 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 6. Tampermonkey menu on claude.ai: **Doc URL** = that URL, **Doc secret** = the SECRET, **Collect errors** = on.
 7. Write to Claude in Italian. After each message a toast says how many errors went to the Doc.
 8. In [Notebook Gemini](https://notebooklm.google.com), create a notebook and add the Doc as a source (Google Drive → "Notebook Gemini · Errori di italiano").
-9. Create a **Quiz** and choose in its window:
-   - **Number of questions:** standard (the prompt asks for 10).
-   - **Question types:** tick **multiple choice** (scelta multipla), **fill in the blanks** (completa gli spazi vuoti) and **short answer** (risposta breve). Leave **multiple selection** off: the prompt makes one question for one rule with one error, so there is only one right answer.
-   - **Difficulty:** medium (the level comes from the prompt: it starts from the lowest level that still has errors).
-   - **Topic / instructions:** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
+9. Create a **Quiz** and set its window like this:  
+   - Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** Includi (predefinito)
+   - Row 2: 🧩 **Tipi di domanda:** ✅ Scelta multipla · ⬜ Selezione multipla · ✅ Completa gli spazi vuoti · ✅ Risposta breve
+   - Then: 🌐 **Seleziona la lingua:** italiano · 📄 **Fonti:** only the Doc · ✏️ **Quale dovrebbe essere l'argomento?** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
+   - Leave **Selezione multipla** off: the prompt makes one question for one rule with one error, so there is one right answer. The level comes from the prompt (it starts from the lowest level that still has errors), so keep the difficulty at Medio.
 10. Next days: open the quiz again, it is rebuilt from the updated Doc.
 
 **Keyboard**
