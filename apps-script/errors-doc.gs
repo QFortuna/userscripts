@@ -5,7 +5,7 @@
  * 1. Go to script.google.com → New project. Delete the sample code and paste this whole file.
  * 2. Pick the function `setup` in the toolbar and press Run. Google asks for permission (Docs and Drive):
  *    allow it. Then open View → Logs (or Executions): it prints the SECRET and the link of the Doc.
- *    The Doc "Errori italiano" is created in your Drive folder "Claude" (the folder must already exist;
+ *    The Doc "NotebookLM · Errori di italiano" is created in your Drive folder "Claude" (the folder must already exist;
  *    if it does not, the Doc is created in My Drive).
  * 3. Deploy → New deployment → type "Web app". Run as: Me. Who has access: Anyone. Deploy, copy the URL (ends with /exec).
  * 4. In claude.ai, in the Tampermonkey menu of Claude Lab: "Doc URL" = that URL, "Doc secret" = the SECRET,
@@ -15,13 +15,15 @@
  */
 
 const FOLDER_NAME = 'Claude';
-const DOC_NAME = 'Errori italiano';
+// the name says at a glance that the Doc is a NotebookLM source; run `setup` again after changing it: the Doc is renamed
+const DOC_NAME = 'NotebookLM · Errori di italiano';
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
   let token = props.getProperty('TOKEN');
   if (!token) { token = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('TOKEN', token); }
   const doc = getDoc_();
+  if (doc.getName() !== DOC_NAME) doc.setName(DOC_NAME);
   Logger.log('SECRET (paste it in the Tampermonkey menu, "Doc secret"): ' + token);
   Logger.log('Doc: ' + doc.getUrl());
 }
