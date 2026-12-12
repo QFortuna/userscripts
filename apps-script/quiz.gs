@@ -18,7 +18,8 @@
  * 2. Pick the function `setup` in the toolbar and press Run. Allow the permissions (Sheets, Drive).
  *    The Execution log prints the SECRET and the link of the spreadsheet (created in your Drive folder "Claude", if it exists).
  * 3. Deploy → New deployment → type "Web app". Run as: Me. Who has access: Anyone. Deploy, copy the URL (ends with /exec).
- * 4. Run the function `link`: it prints the quiz link (the URL with ?k=SECRET). Save it as a bookmark, also on the phone.
+ * 4. The quiz link is the /exec URL + ?k=SECRET (the function `link` prints it, when Apps Script gives it the /exec URL).
+ *    Never the URL that ends with /dev: that is a test link. Save the quiz link as a bookmark, also on the phone.
  * 5. claude.ai, Tampermonkey menu of Claude Lab: "Quiz URL" = the /exec URL, "Quiz secret" = the SECRET,
  *    "Send text to quiz" = on.
  * 6. Give Claude the link of the spreadsheet: it creates the night task.
@@ -73,6 +74,11 @@ function setup() {
 function link() {
   const url = ScriptApp.getService().getUrl();
   if (!url) { Logger.log('Deploy the web app first (Deploy → New deployment → Web app).'); return; }
+  if (/\/dev$/.test(url)) {
+    // run from the editor, Apps Script may give the test URL (/dev): it works only for you, logged in, and Claude Lab cannot use it
+    Logger.log('This is the test URL (/dev). Take the URL that ends with /exec from Deploy → Manage deployments, and add: ?k=' + token_());
+    return;
+  }
   Logger.log('Quiz: ' + url + '?k=' + token_());
 }
 
