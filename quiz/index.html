@@ -30,8 +30,6 @@
   .timer { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:10px 0; }
   .timer > div { height:100%; width:100%; background:var(--accent); transform-origin:left; animation:shrink linear forwards; }
   @keyframes shrink { from { transform:scaleX(1); } to { transform:scaleX(0); } }
-  .opt .key { display:inline-block; min-width:1.4em; margin-right:8px; padding:0 4px; border:1px solid var(--line); border-radius:6px; text-align:center; font-size:14px; color:var(--dim); }
-  @media (hover: none) { .opt .key { display:none; } }
   .opt { display:block; width:100%; text-align:left; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:8px 0; font-size:18px; cursor:pointer; }
   .opt small { display:block; color:var(--dim); font-size:15px; margin-top:4px; }
   .opt.ok { border-color:var(--ok); } .opt.bad { border-color:var(--bad); }
@@ -227,7 +225,7 @@ function show() {
   if (q.tipo === 'scelta') {
     body.appendChild(el('div', { class: 'q', text: q.testo }));
     shuffled(q.opzioni).forEach(function (o, n) {
-      var b = el('button', { class: 'opt' }, [el('span', { class: 'key', text: (n + 1) + '' }), o.t]);
+      var b = el('button', { class: 'opt', text: o.t });
       b.onclick = function () {
         if (answered) return;
         picked = o;
@@ -346,8 +344,8 @@ function lampoShow() {
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' · ') }));
     say(f.it[0]);
     actions.innerHTML = '';
-    actions.appendChild(el('button', { class: 'btn', text: '1 · Detto giusto', on: function () { grade(true); } }));
-    actions.appendChild(el('button', { class: 'btn ghost', text: '2 · Sbagliato', on: function () { grade(false); } }));
+    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { grade(true); } }));
+    actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { grade(false); } }));
     actions.appendChild(el('button', { class: 'link', text: 'Riascolta', on: function () { say(f.it[0]); } }));
   };
   var grade = function (ok) {
