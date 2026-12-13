@@ -60,7 +60,7 @@ const TABS = {
   Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
   Storico: ['data', 'regola_id', 'voto', 'giorni_trascorsi', 'stabilita_prima', 'stabilita_dopo', 'difficolta_dopo', 'fonte'],
   Impostazioni: ['chiave', 'valore'],   // key/value; "lingua_madre" is read by the night task
-  Lampo: ['regola_id', 'nativo', 'italiano', 'sbagliata'],   // speed drill: a sentence in the native language, its Italian translations (JSON)
+  Lampo: ['regola_id', 'nativo', 'italiano', 'sbagliata', 'giuste'],   // speed drill: a sentence in the native language, its Italian translations (JSON)
 };
 const LANG_KEY = 'lingua_madre';
 const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
@@ -69,6 +69,7 @@ const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, sugger
 const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10, lampo: 11 };
 const LAMPO_PER_RULE = 6;          // Lampo, mixed run: sentences of each rule, picked at random among its own
 const LAMPO_DEEP = 20;             // Lampo, one rule only: all its sentences, as in Petrov's drills
+const LAMPO_RETIRE = 3;            // Lampo: said right at the first try this many times in a row, a sentence retires (the night writes a new one)
 const LAMPO_MAX = 60;              // Lampo, mixed run: sentences in one run at most
 // rule states: nuova, in corso, padroneggiata, la so già, scartata (not a real error)
 // casella = right answers in a row: it only chooses the kind of question (from recognising to writing)
@@ -276,7 +277,7 @@ function importa() {
         if (!f || typeof f !== 'object') return;
         const nativo = String(f.n || f.nativo || '').trim();
         const ita = (Array.isArray(f.it) ? f.it : [f.it]).map(x => String(x || '').trim()).filter(Boolean);
-        if (nativo && ita.length) newL.push([rule[R.id], nativo, JSON.stringify(ita), '']);
+        if (nativo && ita.length) newL.push([rule[R.id], nativo, JSON.stringify(ita), '', '']);
       });
     });
 
@@ -305,7 +306,7 @@ function lampo_(ids) {
     const id = String(l[0]);
     let it = [];
     try { it = JSON.parse(l[2]); } catch (e) { it = [String(l[2])]; }
-    if (!byId[id] || !String(l[1]).trim() || !it.length) return;
+    if (!byId[id] || !String(l[1]).trim() || !it.length || (Number(l[4]) || 0) >= LAMPO_RETIRE) return;
     (groups[id] = groups[id] || []).push({ riga: i + 2, n: String(l[1]), it: it, sbagliata: !!String(l[3] || '').trim() });
   });
   let pick = ids.filter(id => groups[id]);
@@ -331,13 +332,16 @@ function lampo_(ids) {
   return { items: out };
 }
 
-// Lampo: remembers a sentence said wrong at the first try, and forgets it once said right
+// Lampo: remembers a sentence said wrong at the first try, and counts the right ones in a row (at LAMPO_RETIRE it retires)
 function lampoVoto_(riga, n, ok) {
   const sh = book_().getSheetByName('Lampo');
   if (!(riga >= 2 && riga <= sh.getLastRow())) return { ok: false };
   if (String(sh.getRange(riga, 2).getValue()) !== n) return { ok: false };   // the sheet moved: do nothing
-  if (sh.getMaxColumns() < 4) { sh.insertColumnsAfter(sh.getMaxColumns(), 4 - sh.getMaxColumns()); sh.getRange(1, 4).setValue('sbagliata'); }
-  sh.getRange(riga, 4).setValue(ok ? '' : 1);
+  const w = TABS.Lampo.length;
+  if (sh.getMaxColumns() < w) sh.insertColumnsAfter(sh.getMaxColumns(), w - sh.getMaxColumns());
+  if (!String(sh.getRange(1, w).getValue())) sh.getRange(1, 4, 1, 2).setValues([['sbagliata', 'giuste']]);
+  const giuste = Number(sh.getRange(riga, 5).getValue()) || 0;
+  sh.getRange(riga, 4, 1, 2).setValues([ok ? ['', giuste + 1] : [1, 0]]);   // a miss starts the count again
   return { ok: true };
 }
 
@@ -506,7 +510,7 @@ function regole_() {
   const ss = book_();
   const rules = rows_(ss.getSheetByName('Regole')).filter(r => r[R.stato] !== 'scartata');
   const lampo = {};
-  rows_(ss.getSheetByName('Lampo')).forEach(l => { const id = String(l[0]); lampo[id] = (lampo[id] || 0) + 1; });
+  rows_(ss.getSheetByName('Lampo')).forEach(l => { const id = String(l[0]); if ((Number(l[4]) || 0) < LAMPO_RETIRE) lampo[id] = (lampo[id] || 0) + 1; });
   return rules.map(r => { const o = ruleOut_(r); o.lampo = lampo[String(r[R.id])] || 0; return o; });
 }
 

@@ -30,7 +30,7 @@ A personal Italian grammar quiz built from your own mistakes. You write to Claud
 | Domande | quiz.gs | One row per question: kind, text, options or answers, hint, explanation, how often used. |
 | Storico | quiz.gs | Every answer (date, rule, grade, stability before and after), to fit FSRS to you later. |
 | Impostazioni | The page | `lingua_madre`: your native language(s), for the "traduci" questions. |
-| Lampo | quiz.gs | Lampo sentences: rule, sentence in your language, its Italian translations, and a mark on the ones you missed last time. |
+| Lampo | quiz.gs | Lampo sentences: rule, sentence in your language, its Italian translations, a mark on the ones you missed last time, and how many times in a row you said each right (3 = retired). |
 | Catalogo | You, once | The topic list (import [quiz-catalogo.csv](quiz-catalogo.csv)). |
 
 ## Question kinds
@@ -59,7 +59,7 @@ Questions use short everyday sentences with common words, so that only the rule 
 
 The quiz builds knowledge; Lampo takes it to the tongue. It borrows the drill of Dmitry Petrov's «Polyglot» courses: one pattern, turned fast through tenses, persons, questions and negations, said aloud from your own language until it comes without thinking.
 
-After the quiz (button ⚡ Lampo): a sentence in your language appears with a 7-second bar. Say it aloud in Italian. **Space** shows the Italian and the browser reads it; repeat it. **1** = I said it right, **2** = wrong: it comes back at the end. It drills today's rules, lowest level first, six sentences each picked at random, so they change from day to day; **⚡ Ancora** runs the same rules again. In "Le mie regole", **⚡ Lampo (n)** next to a rule drills only that rule with all its sentences, as in Petrov's lessons. A sentence you miss at the first try comes back at the end of the run, and it is remembered (column "sbagliata" of the tab Lampo): every next run starts with it, whatever rules are on, until you say it right at the first try. Nothing else is scheduled and nothing is graded by FSRS: it is practice. The sentences are in the tab "Lampo", written by the night task: 20 per rule, covering the pattern across tenses, persons, questions and negations; up to 15 rules a night are topped up to 20.
+After the quiz (button ⚡ Lampo): a sentence in your language appears with a 7-second bar. Say it aloud in Italian. **Space** shows the Italian and the browser reads it; repeat it. **1** = I said it right, **2** = wrong: it comes back at the end. It drills today's rules, lowest level first, six sentences each picked at random, so they change from day to day; **⚡ Ancora** runs the same rules again. In "Le mie regole", **⚡ Lampo (n)** next to a rule drills only that rule with all its sentences, as in Petrov's lessons. A sentence you miss at the first try comes back at the end of the run, and it is remembered (column "sbagliata" of the tab Lampo): every next run starts with it, whatever rules are on, until you say it right at the first try. A sentence said right at the first try 3 times in a row retires (column "giuste"): it is not shown any more, and the night task writes a new one for its rule, so the 20 sentences never turn into a list learnt by heart. Nothing else is scheduled and nothing is graded by FSRS: it is practice. The sentences are in the tab "Lampo", written by the night task: 20 per rule, covering the pattern across tenses, persons, questions and negations; up to 15 rules a night are topped up to 20.
 
 ## Keyboard
 
