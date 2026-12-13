@@ -4,20 +4,23 @@ A scheduled Claude task runs this every night, with the Google Sheets connector,
 
 The learner's native language is not in the prompt: the task reads it from the tab "Impostazioni" (key `lingua_madre`), which you set in the quiz page, button "Impostazioni".
 
+The tab "Catalogo" (id, unita, argomento, livello, livello_sillabo, pagina) is the fixed list of grammar topics the task files every rule under, with its level. It is not made by `setup`: it lives only in your spreadsheet. Its levels come from the units of the grammar book the learner uses; `livello_sillabo` is the level in the *Sillabo di riferimento per i livelli di competenza in italiano L2* (A1–B2) of the Italian certifying bodies, for reference.
+
 ```
 This task already runs on a schedule: do not create or offer another schedule.
 
 You prepare an Italian grammar quiz for an adult learner aiming at B2. Their native language (or languages) is in the tab "Impostazioni"; call it NATIVE below.
-Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID. Never change the tabs "Regole", "Domande", "Storico" and "Impostazioni": they belong to the quiz.
+Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID. Never change the tabs "Regole", "Domande", "Storico", "Impostazioni" and "Catalogo": they belong to the quiz. If the Google Sheets connector is not available in this session, stop and say so in the summary: do not try other ways.
 
 0. Read the tab "Impostazioni", range A2:B: the row with `lingua_madre` in column A has NATIVE in column B (free text, e.g. «russo e ucraino»). It may be empty or missing: then NATIVE is unknown.
 1. Read the tab "Testi", range A2:B (column A = date, column B = a message the learner wrote). If it is empty, stop: nothing to do.
 2. Read the tab "Regole", range A2:C (id, rule name, explanation): the rules the quiz already knows.
+   Read the tab "Catalogo", range A2:D (id, unit, topic, level): the fixed list of grammar topics, from the learner's grammar book.
 3. Find every real error in the Italian sentences of the messages.
    - Skip text that is not Italian (NATIVE, English or any other language, code, links, quotes of other people's text).
    - The messages are often dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition slip (a similar-sounding word).
    - Do not invent errors. If you are not sure that something is wrong in standard Italian, leave it out. A false error is worse than a missed one: the learner would study something wrong.
-4. Group the errors by rule: one rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
+4. Group the errors by rule. Every rule belongs to exactly one topic of "Catalogo": find it first (the X.* rows are for what the book does not cover; X.4 lessico, X.5 stile). One rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
 5. For each rule, prepare the questions:
    - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" only if NATIVE is known and the error comes from it (a literal translation from NATIVE leads to the error). If NATIVE is empty or unknown: no "traduci" at all.
    - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have.
@@ -33,7 +36,7 @@ Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID.
 6. Append one row per rule to the tab "Nuovi" (append after the last row; if the connector lets you choose, send the values as raw text), with these columns in this order:
    A data (today, yyyy-mm-dd) · B regola_id (the id from "Regole", or empty for a new rule) · C regola (name) · D spiegazione (the rule in one short plain sentence) · E livello (A1, A2, B1, B2, C1 or C2) · F tipo (grammatica, lessico or stile) · G sbagliato (the wrong words, as written) · H giusto (the right words) · I frase (the learner's sentence with the error) · J volte (how many times the learner made this error in these messages) · K domande (the questions as a JSON array, on one line)
    Example of K: [{"tipo":"scelta","testo":"Ieri Marco ___ al mare.","opzioni":[{"t":"è stato","ok":true,"perche":"Giusto: essere vuole l'ausiliare essere."},{"t":"ha stato","ok":false,"perche":"Sbagliato: con essere l'ausiliare non è avere."},{"t":"è stata","ok":false,"perche":"Sbagliato: Marco è maschile."}],"suggerimento":"Quale ausiliare?","spiegazione":"Ieri Marco è stato al mare."},{"tipo":"spazio","testo":"Ho cercato le offerte ___ sito.","risposte":["sul"],"suggerimento":"su + il","spiegazione":"Ho cercato le offerte sul sito: con sito si usa su."}]
-   Levels: A1 = gender, number and articles, agreement, present, essere/avere, auxiliary of the passato prossimo, simple prepositions, c'è/ci sono, mi piace, negation, word order. A2 = preposizioni articolate, imperfetto vs passato prossimo, object pronouns, reflexive verbs, future, present conditional, comparatives. B1 = combined pronouns, ne/ci, relative pronouns, congiuntivo presente and passato, trapassato prossimo, participle agreement, connectors. B2 = congiuntivo imperfetto and trapassato, periodo ipotetico, passato remoto, passive, indirect speech, gerund and implicit clauses. C1 = dislocations, cleft sentences, complex negations, word derivation. C2 = nuances of meaning.
+   Livello (E): the level of the rule's "Catalogo" topic, as written there. Only if that level is empty (X.4, X.5), choose it with this guide: A1 = gender, number and articles, agreement, present, essere/avere, auxiliary of the passato prossimo, simple prepositions, c'è/ci sono, mi piace, negation, word order. A2 = preposizioni articolate, imperfetto vs passato prossimo, object pronouns, reflexive verbs, future, present conditional, comparatives. B1 = combined pronouns, ne/ci, relative pronouns, congiuntivo presente and passato, trapassato prossimo, participle agreement, connectors. B2 = congiuntivo imperfetto and trapassato, periodo ipotetico, passato remoto, passive, indirect speech, gerund and implicit clauses. C1 = dislocations, cleft sentences, complex negations, word derivation. C2 = nuances of meaning.
    At most 15 rules a night: if there are more, keep the errors repeated most and the lowest levels.
 7. Only after "Nuovi" is written: clear the rows of "Testi" you read (A2:B down to the last row you read). If writing "Nuovi" failed, do not clear "Testi": the next night will try again.
 8. End with a short summary: how many messages, how many rules (new / already known), anything you skipped and why.
