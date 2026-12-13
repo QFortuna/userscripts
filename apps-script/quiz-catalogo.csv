@@ -1,0 +1,95 @@
+id,unita,argomento,livello
+N1.1,1 Sostantivo,Sostantivi in -o e in -a / Sostantivi in -e,A1
+N1.2,1 Sostantivo,Altri sostantivi,A1
+N2.1,2 Articolo,Articolo determinativo,A1
+N2.2,2 Articolo,Articolo indeterminativo,A1
+N2.3,2 Articolo,Articolo determinativo e indeterminativo,A1
+N3.1,3 Essere e avere,Essere e avere,A1
+N4.1,4 Aggettivo,Aggettivo qualificativo 1° e 2° gruppo,A1
+N5.1,5 Presente dei verbi regolari,Presente dei verbi regolari,A1
+N6.1,6 Presente dei verbi irregolari,Verbi modali e verbo sapere,A2
+N6.2,6 Presente dei verbi irregolari,Altri verbi con presente irregolare,A2
+N7.1,7 Forma di cortesia,Forma di cortesia,A2
+N8.1,8 Verbo stare,Presente progressivo (stare + gerundio),A2
+N8.2,8 Verbo stare,Stare per + infinito,A2
+N9.1,9 Possessivi,Possessivi,A2
+N9.2,9 Possessivi,Possessivi e articoli,A2
+N10.1,10 Verbi riflessivi e reciproci,Verbi riflessivi e reciproci,A2
+N11.1,11 Forma impersonale,Forma impersonale,A2
+N11.2,11 Forma impersonale,Forma impersonale dei verbi riflessivi,A2
+N12.1,12 Passato prossimo,Passato prossimo,A2
+N12.2,12 Passato prossimo,Avere o essere?,A2
+N12.3,12 Passato prossimo,Alcuni verbi con participio passato irregolare,A2
+N13.1,13 Pronomi diretti,Pronomi diretti,A2
+N13.2,13 Pronomi diretti,Pronomi diretti con participio passato,A2
+N14.1,14 Preposizioni,Preposizioni di luogo,A2
+N14.2,14 Preposizioni,Preposizioni di tempo,A2
+N14.3,14 Preposizioni,Altre preposizioni,A2
+N14.4,14 Preposizioni,Preposizioni articolate,A2
+N14.5,14 Preposizioni,Di + articolo con significato partitivo,A2
+N15.1,15 Pronomi indiretti,Pronomi indiretti,A2
+N16.1,16 Imperfetto,Forme dell'imperfetto,A2
+N16.2,16 Imperfetto,Uso dell'imperfetto,A2
+N16.3,16 Imperfetto,Passato prossimo o imperfetto di alcuni verbi,A2
+N17.1,17 Pronomi combinati,Pronomi indiretti con pronomi diretti,A2
+N17.2,17 Pronomi combinati,Pronomi riflessivi con pronomi diretti,A2
+N18.1,18 Condizionale,Condizionale semplice,A2
+N18.2,18 Condizionale,Condizionale composto,A2
+N19.1,19 Avverbi,Avverbi,A2
+N20.1,20 Particelle ci e ne,Particella ci con significato locativo,A2
+N20.2,20 Particelle ci e ne,Altri significati della particella ci,A2
+N20.3,20 Particelle ci e ne,Particella locativa ci con i pronomi diretti,A2
+N20.4,20 Particelle ci e ne,Particella ne con significato partitivo,A2
+N20.5,20 Particelle ci e ne,Altri significati della particella ne,A2
+N20.6,20 Particelle ci e ne,Particella ci con particella ne,A2
+N20.7,20 Particelle ci e ne,Particella ne con pronomi diretti e riflessivi,A2
+N21.1,21 Futuro,Futuro semplice,B1
+N21.2,21 Futuro,Futuro anteriore,B1
+N22.1,22 Comparativo e superlativo,Comparativo di maggioranza e minoranza,B1
+N22.2,22 Comparativo e superlativo,Superlativo relativo e superlativo assoluto,B1
+N22.3,22 Comparativo e superlativo,Comparativi e superlativi particolari,B1
+N23.1,23 Pronomi relativi,Pronomi relativi che e cui / Pronome relativo chi,B1
+N23.2,23 Pronomi relativi,Pronome relativo «possessivo» (il cui),B1
+N23.3,23 Pronomi relativi,Pronome relativo il quale,B1
+N24.1,24 Trapassato prossimo,Trapassato prossimo,B1
+N25.1,25 Imperativo diretto,"Imperativo diretto (tu, noi, voi) / verbi con imperativo irregolare",B1
+N25.2,25 Imperativo diretto,Imperativo diretto negativo,B1
+N25.3,25 Imperativo diretto,Imperativo diretto e pronomi,B1
+N26.1,26 Congiuntivo,Forme del congiuntivo presente,B2
+N26.2,26 Congiuntivo,Forme del congiuntivo passato,B2
+N26.3,26 Congiuntivo,Concordanza del congiuntivo presente e passato,B2
+N26.4,26 Congiuntivo,Forme del congiuntivo imperfetto e trapassato,B2
+N26.5,26 Congiuntivo,Concordanza del congiuntivo imperfetto e trapassato,B2
+N26.6,26 Congiuntivo,Uso del congiuntivo,B2
+N27.1,27 Imperativo indiretto,Imperativo indiretto (forma di cortesia),B2
+N28.1,28 Periodo ipotetico,Periodo ipotetico,B2
+N29.1,29 Forma passiva,Forma passiva / Forma passiva con il verbo essere,B2
+N29.2,29 Forma passiva,Forma passiva con il verbo venire,B2
+N29.3,29 Forma passiva,Il si passivante,B2
+N29.4,29 Forma passiva,Forma passiva con il verbo andare,B2
+N30.1,30 Passato remoto e trapassato remoto,Passato remoto,B2
+N30.2,30 Passato remoto e trapassato remoto,Trapassato remoto,B2
+N31.1,31 Concordanza dei tempi dell'indicativo,Concordanza dei tempi dell'indicativo (1),B2
+N31.2,31 Concordanza dei tempi dell'indicativo,Concordanza dei tempi dell'indicativo (2),B2
+N32.1,32 Indefiniti,"Aggettivi, pronomi e avverbi indefiniti",B2
+N33.1,33 Forme implicite,Gerundio presente e gerundio passato,B2
+N33.2,33 Forme implicite,Infinito passato,B2
+N33.3,33 Forme implicite,Participio passato,B2
+N34.1,34 Discorso indiretto,Discorso indiretto con frase principale al presente,B2
+N34.2,34 Discorso indiretto,Discorso indiretto con frase principale al passato,B2
+N34.3,34 Discorso indiretto,Discorso indiretto con i verbi chiedere e domandare,B2
+X.1,Altro,"Verbi con preposizione (pensare a, cercare di, abituarsi a…)",B1
+X.2,Altro,"Connettivi e congiunzioni (perché, mentre, quindi, purché…)",B1
+X.3,Altro,Ordine delle parole,A2
+X.4,Altro,Lessico: parola sbagliata o falso amico,
+X.5,Altro,Stile e registro,
+X.6,Altro,"Dimostrativi (questo, quello, bel/bello)",A1
+X.7,Altro,"Interrogativi (chi, che cosa, quale, quanto)",A1
+X.8,Altro,"Numeri, date e ore",A1
+X.9,Altro,"Accento e ortografia (è/e, perché, po', qual è)",A1
+X.10,Altro,"Negazione (non… mai, niente, nessuno, più)",A2
+X.11,Altro,"Piacere e verbi simili (mancare, servire, bastare)",A2
+X.12,Altro,Fare / lasciare + infinito,B2
+X.13,Altro,"Verbi pronominali (andarsene, farcela, metterci)",B2
+X.14,Altro,"Nomi alterati e derivati (-ino, -etto, -one)",B2
+X.15,Altro,"Dislocazioni e frasi scisse (il pane l'ho comprato; è lui che…)",C1

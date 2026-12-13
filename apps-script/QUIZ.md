@@ -1,0 +1,72 @@
+# Quiz di italiano — how the whole system works
+
+A personal Italian grammar quiz built from your own mistakes. You write to Claude in Italian as usual; every night Claude (Sonnet) finds your errors, files them under a fixed list of grammar topics and writes practice questions; every morning you answer 10 questions, chosen by spaced repetition (FSRS) and by level, lowest first. Nothing to look up, no book to open: 10–30 minutes a day.
+
+## The parts
+
+| Part | Where it lives | What it does |
+| --- | --- | --- |
+| Claude Lab (userscript) | Tampermonkey, on claude.ai | Sends the text of every message you send (4 words or more) to your Apps Script. Menu: Send text to quiz, Quiz URL, Quiz secret. |
+| `quiz.gs` | Your Google Apps Script, deployed as a web app | The server: receives texts, imports new rules, picks today's questions, checks answers, schedules reviews with FSRS. JSON API for the page. |
+| The spreadsheet | Your Google Drive, made by `setup` | The database (tabs below). |
+| The night task | A Claude scheduled task, Sonnet, Google Sheets connector | Reads the day's texts, finds the errors, writes rules and questions to "Nuovi". Prompt: [quiz-nightly-prompt.md](quiz-nightly-prompt.md). |
+| The quiz page | GitHub Pages: https://qfortuna.github.io/userscripts/quiz/ | What you use every day. Same page for everyone; your Apps Script URL and secret stay in your browser. |
+| The catalogue | Tab "Catalogo", from [quiz-catalogo.csv](quiz-catalogo.csv) | The fixed list of 94 grammar topics with their CEFR level. Every rule is filed under one of them and takes its level. |
+
+## One day
+
+1. **Day.** You write to Claude. Claude Lab adds each message to the tab "Testi".
+2. **Night (03:47).** The night task reads "Testi", "Regole", "Domande" and "Catalogo". For every real error it finds the topic in "Catalogo" and the rule (a known one, or a new one with a short specific name). A new rule gets 5–6 questions; a rule seen again gets 2 more, up to 10 in all. It appends one row per rule to "Nuovi", then empties "Testi".
+3. **Morning.** You open the page. `quiz.gs` moves "Nuovi" into "Regole" and "Domande" and builds the session: at most 10 questions, one per rule, rules of the lowest level first (A1, then A2…), reviews before new rules.
+4. **Answering.** Wrong or "Non lo so" = Again; right with the hint = Hard; right = Good; "Facile" = Easy. FSRS sets the next date: a rule comes back when the chance that you still remember it falls to 90%. A rule you remember for 30 days or more is "padroneggiata" and comes back only every few months. If you make the same error in chat again, it is back the next morning.
+
+## The tabs
+
+| Tab | Written by | Content |
+| --- | --- | --- |
+| Testi | Claude Lab | Raw messages waiting for the night task. |
+| Nuovi | Night task | New rules and questions waiting to be imported. |
+| Regole | quiz.gs | One row per rule: level, state, FSRS stability and difficulty, next date, counts. |
+| Domande | quiz.gs | One row per question: kind, text, options or answers, hint, explanation, how often used. |
+| Storico | quiz.gs | Every answer (date, rule, grade, stability before and after), to fit FSRS to you later. |
+| Impostazioni | The page | `lingua_madre`: your native language(s), for the "traduci" questions. |
+| Catalogo | You, once | The topic list (import [quiz-catalogo.csv](quiz-catalogo.csv)). |
+
+## Question kinds
+
+- **scelta** — pick the right form among 3–4 options; each option says why it is right or wrong.
+- **spazio** — fill the gap; every form that fits is accepted.
+- **correggi** — the sentence has one error: write it corrected.
+- **traduci** — translate a short sentence from your native language (only when the error comes from it).
+
+Questions use short everyday sentences with common words, so that only the rule is hard; at most one per rule uses your own sentence.
+
+## Setup (about 15 minutes, once)
+
+1. [script.google.com](https://script.google.com) → New project → paste the whole [quiz.gs](quiz.gs).
+2. Pick `setup` → **Run** → allow access. The log shows the **SECRET** and the link of your new spreadsheet.
+3. **Deploy → New deployment** → Web app, run as: Me, access: Anyone → copy the URL that ends with `/exec` (never `/dev`).
+4. In the spreadsheet: **File → Import → Upload** [quiz-catalogo.csv](quiz-catalogo.csv) → "Insert new sheet(s)" → rename the new tab **Catalogo**.
+5. Open the [quiz page](https://qfortuna.github.io/userscripts/quiz/): paste the `/exec` URL, the secret and your native language. On the phone: browser menu → **Add to Home screen**.
+6. Install [Tampermonkey](https://www.tampermonkey.net/) and [Claude Lab](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js). On claude.ai, Tampermonkey menu: **Quiz URL** = the `/exec` URL, **Quiz secret** = the secret, **Send text to quiz** = on.
+7. In Claude: **Scheduled tasks → New task**, daily at night, model Sonnet, connector **Google Sheets** on. Paste the prompt of [quiz-nightly-prompt.md](quiz-nightly-prompt.md) with your spreadsheet id instead of `SPREADSHEET_ID` (the part of its link between `/d/` and `/edit`).
+8. Optional, once: if you have old texts, build the starting card file from them with [quiz-archive-prompt.md](quiz-archive-prompt.md) (a one-off Sonnet chat). It keeps only the errors repeated on several days: your weak spots.
+
+**Updating `quiz.gs`:** paste the new code, then **Deploy → Manage deployments → edit → Version: New version → Deploy**. The URL stays the same.
+
+## Your control
+
+On the page: **Ho ragione io** (your answer was right too: accepted from then on), **Domanda sbagliata** (drops the question), **Non era un errore** / **scartata** (drops the rule), **La so già** (moves the rule out of the daily queue). In the sheet you can change any level in "Catalogo" or "Regole" by hand.
+
+## Privacy and cost
+
+- Your texts and rules stay in your own Google Drive; the page keeps the URL and the secret only in your browser. Whoever has the secret can read your rules: do not share it, and if it leaks, delete the property `TOKEN` in the Apps Script project settings and run `setup` again.
+- Everything runs on your Claude subscription and the free tier of Google Apps Script. The night task takes a few minutes of Sonnet a day.
+
+## Ideas for later
+
+- New kinds: **riordina** (put the words in order, by tapping: word order, pronoun position) and **trasforma** (change the sentence as asked, e.g. into the passato prossimo).
+- A black-and-white theme on the GitHub page for e-ink readers.
+- Read the questions aloud, to train listening and speaking.
+- Fit the FSRS parameters to you from "Storico" after a few hundred answers.
+- `setup` could create "Catalogo" itself.

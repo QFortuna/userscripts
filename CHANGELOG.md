@@ -9,6 +9,12 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Quiz (apps-script/quiz.gs, quiz/)
 
+### 2026-12-13
+- Tab "Catalogo" ([apps-script/quiz-catalogo.csv](apps-script/quiz-catalogo.csv)): a fixed list of 94 grammar topics with their CEFR level. The night task files every rule under one topic and takes its level from there, instead of naming and grading rules freely.
+- Night task: at most 10 questions per rule; the new sentences use common everyday words (A1–B1), so that only the rule is hard.
+- New one-off prompt [apps-script/quiz-archive-prompt.md](apps-script/quiz-archive-prompt.md): builds the starting card file from your old texts in one pass, keeping only the errors repeated on several days (at most 40 rules).
+- New [apps-script/QUIZ.md](apps-script/QUIZ.md): the whole system in one page (parts, a day, tabs, question kinds, setup, privacy, ideas).
+
 ### 2026-12-12
 - New static page on GitHub Pages, https://qfortuna.github.io/userscripts/quiz/ (quiz/index.html): same look and functions as the page of the Apps Script, dark background also behind the system bar (theme-color, safe areas), web manifest so "Add to Home screen" opens it full screen. It asks once for the /exec URL, the secret and the native language, and keeps them in localStorage: the secret is no longer in the link.
 - quiz.gs: JSON API in doPost with a field "azione" (sessione, rispondi, regole, stato, scartaDomanda, impostazioni); text/plain POST, no CORS preflight. Without "azione" doPost is unchanged (Claude Lab). doGet and the old page still work.

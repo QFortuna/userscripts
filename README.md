@@ -76,7 +76,9 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
 
 - **Send text to quiz** (off by default). Your own Italian quiz with spaced repetition, instead of Notebook Gemini. Every message you send (4 words or more) goes as it is to a Google spreadsheet of yours, no Gemini needed. At night a scheduled Claude task (Sonnet) reads it, finds the errors, groups them by rule and writes ready questions: multiple choice with a reason under every option, fill the gap, correct the sentence, translate from your native language. In the morning you open the [quiz page](https://qfortuna.github.io/userscripts/quiz/): only the rules due today, checked at once. When a rule comes back is decided by FSRS, the scheduler of Anki: it learns for every rule how long you remember it and asks it again when the chance of remembering falls to 90%. Wrong = Again, right with the hint = Hard, right = Good, the button "Facile" = Easy. A rule you remember for 30 days or more is "padroneggiata" and comes back only every few months. If you make the same error in chat again, it counts as Again and the rule is in the quiz the same morning. Every answer is kept in the tab "Storico", so FSRS can later be fitted to you. The tab "Regole" lists what you master, what is in progress and what is new. Buttons: "Ho ragione io" (your answer was right too: it is accepted from then on), "Domanda sbagliata", "Non era un errore", "La so già". Setup: see below and the top of [apps-script/quiz.gs](apps-script/quiz.gs); the night task's prompt is [apps-script/quiz-nightly-prompt.md](apps-script/quiz-nightly-prompt.md). Whole messages are saved in your Drive until the night task reads them.
 
-**Italian quiz page and setup (about 10 minutes, once)**
+**Italian quiz page and setup (about 15 minutes, once)**
+
+The whole system (parts, a day, tabs, question kinds, setup, privacy) is described in [apps-script/QUIZ.md](apps-script/QUIZ.md).
 
 The quiz page is a static page on GitHub Pages: **https://qfortuna.github.io/userscripts/quiz/**. It is the same for everyone; each person has their own Apps Script and their own spreadsheet. The page keeps the URL of your Apps Script, the secret and your native language in the browser (localStorage); the secret is never in the address.
 
@@ -85,8 +87,10 @@ The quiz page is a static page on GitHub Pages: **https://qfortuna.github.io/use
 3. **Deploy → New deployment** → type "Web app", run as: Me, access: Anyone → copy the URL (ends with `/exec`).
 4. Open the [quiz page](https://qfortuna.github.io/userscripts/quiz/). It asks for the `/exec` URL, the secret and your native language (free text, e.g. "russo"; can stay empty). Save. On the phone: browser menu → **Add to Home screen**: it opens full screen with a dark system bar.
 5. Claude Lab (Tampermonkey menu on claude.ai): **Quiz URL** = the `/exec` URL, **Quiz secret** = the secret, **Send text to quiz** = on.
-6. The night task. In Claude: **Scheduled tasks → New task**, daily at night (for example 03:00), model Sonnet, connector **Google Sheets** on. Paste the prompt of [apps-script/quiz-nightly-prompt.md](apps-script/quiz-nightly-prompt.md) and put the id of your spreadsheet instead of `SPREADSHEET_ID` (the part of its link between `/d/` and `/edit`). The task reads your native language from the tab "Impostazioni"; with it empty there are no "traduci" questions.
-7. Updating quiz.gs later: paste it again, then **Deploy → Manage deployments → edit → New version** (the URL stays the same).
+6. In the spreadsheet: **File → Import → Upload** [apps-script/quiz-catalogo.csv](apps-script/quiz-catalogo.csv) → "Insert new sheet(s)" → rename the tab **Catalogo**: the fixed list of grammar topics with their level, which the night task files every rule under.
+7. The night task. In Claude: **Scheduled tasks → New task**, daily at night (for example 03:00), model Sonnet, connector **Google Sheets** on. Paste the prompt of [apps-script/quiz-nightly-prompt.md](apps-script/quiz-nightly-prompt.md) and put the id of your spreadsheet instead of `SPREADSHEET_ID` (the part of its link between `/d/` and `/edit`). The task reads your native language from the tab "Impostazioni"; with it empty there are no "traduci" questions.
+8. Optional, once: build the starting card file from your old texts with [apps-script/quiz-archive-prompt.md](apps-script/quiz-archive-prompt.md).
+9. Updating quiz.gs later: paste it again, then **Deploy → Manage deployments → edit → New version** (the URL stays the same).
 
 Without GitHub Pages the page is also served by the Apps Script itself at `/exec?k=SECRET` (the secret is in the link: do not share it).
 
