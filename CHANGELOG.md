@@ -10,6 +10,7 @@ All notable changes to the scripts in this repository. Newest first.
 ## Quiz (apps-script/quiz.gs, quiz/)
 
 ### 2026-12-13
+- Lampo remembers the sentences missed at the first try: they come back in every next run until said right. **Redeploy quiz.gs.** The buttons have no key numbers any more (the keys still work).
 - Lampo: 20 sentences per rule (the night task tops up 15 rules a night). The mixed run takes 6 at random per rule, so they change every day; **⚡ Lampo (n)** in "Le mie regole" drills one rule with all its sentences; **⚡ Ancora** repeats the same rules.
 - New: **Lampo** ⚡, a speed drill after Petrov's method, for speaking. After the quiz (or when nothing is due): a sentence in your language, you say it aloud in Italian before the bar runs out (7 s), Space shows and reads the Italian, 1 = said right, 2 = wrong (it comes back at the end). Six sentences per rule, one pattern turned like a verb table (tenses, question, negation, persons). quiz.gs: new tab "Lampo", column "lampo" in "Nuovi", action "lampo"; a row of "Nuovi" with volte = 0 brings only extra material, not a new error. The night task writes Lampo sentences for new rules and, 15 a night, for the rules that have none.
 - Quiz page: keyboard. 1–9 picks an option (each option shows its number; hidden on touch screens); after the answer Enter or Space goes to the next question. In a text box Enter checks the answer.

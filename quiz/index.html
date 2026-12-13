@@ -85,8 +85,8 @@ var CFG = {
   get secret() { return localStorage.getItem('quiz.secret') || ''; },
   get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
 };
-var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo' };
-var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'] };
+var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto' };
+var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'], apiLampoVoto: ['riga', 'n', 'ok'] };
 
 // POST text/plain: no CORS preflight. Resolves with data, rejects with an Error.
 function api(azione, extra) {
@@ -307,7 +307,7 @@ function finish() {
 }
 
 // ---- Lampo: the speed drill (after Petrov). A sentence in your language: say it aloud in Italian before the bar runs out,
-// then Space shows (and reads) the Italian; 1 = I said it right, 2 = wrong (it comes back at the end). Nothing is scheduled.
+// then Space shows (and reads) the Italian; 1 = I said it right, 2 = wrong: it comes back at the end, and in the next runs until said right.
 var LAMPO_SECONDS = 7;
 var LZ = null;
 function startLampo(ids) {
@@ -349,6 +349,7 @@ function lampoShow() {
     actions.appendChild(el('button', { class: 'link', text: 'Riascolta', on: function () { say(f.it[0]); } }));
   };
   var grade = function (ok) {
+    if (LZ.back.indexOf(f) < 0 && f.riga) call('apiLampoVoto', [f.riga, f.n, ok], null, function () {});   // first try only: the sheet remembers the misses
     if (ok && LZ.back.indexOf(f) < 0) LZ.ok++;
     if (!ok && LZ.list.indexOf(f, LZ.i + 1) < 0) { LZ.list.push(f); if (LZ.back.indexOf(f) < 0) LZ.back.push(f); }
     LZ.i++; lampoShow();

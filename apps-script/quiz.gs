@@ -60,7 +60,7 @@ const TABS = {
   Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
   Storico: ['data', 'regola_id', 'voto', 'giorni_trascorsi', 'stabilita_prima', 'stabilita_dopo', 'difficolta_dopo', 'fonte'],
   Impostazioni: ['chiave', 'valore'],   // key/value; "lingua_madre" is read by the night task
-  Lampo: ['regola_id', 'nativo', 'italiano'],   // speed drill: a sentence in the native language, its Italian translations (JSON)
+  Lampo: ['regola_id', 'nativo', 'italiano', 'sbagliata'],   // speed drill: a sentence in the native language, its Italian translations (JSON)
 };
 const LANG_KEY = 'lingua_madre';
 const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
@@ -128,6 +128,7 @@ function api_(d) {
     case 'stato': return stato_(String(d.id || ''), String(d.stato || ''));
     case 'scartaDomanda': return scarta_(String(d.id || ''));
     case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
+    case 'lampoVoto': return withLock_(() => lampoVoto_(Number(d.riga), String(d.n || ''), d.ok === true));
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
       return { lingua: setting_(LANG_KEY) };
@@ -275,7 +276,7 @@ function importa() {
         if (!f || typeof f !== 'object') return;
         const nativo = String(f.n || f.nativo || '').trim();
         const ita = (Array.isArray(f.it) ? f.it : [f.it]).map(x => String(x || '').trim()).filter(Boolean);
-        if (nativo && ita.length) newL.push([rule[R.id], nativo, JSON.stringify(ita)]);
+        if (nativo && ita.length) newL.push([rule[R.id], nativo, JSON.stringify(ita), '']);
       });
     });
 
@@ -297,27 +298,45 @@ function lampo_(ids) {
   const rules = rows_(ss.getSheetByName('Regole'));
   const byId = {};
   rules.forEach(r => { byId[r[R.id]] = r; });
+  const live = id => ['scartata', 'la so già'].indexOf(String(byId[id][R.stato])) < 0;
   const groups = {};
-  rows_(ss.getSheetByName('Lampo')).forEach(l => {
+  rows_(ss.getSheetByName('Lampo')).forEach((l, i) => {
     const id = String(l[0]);
     let it = [];
     try { it = JSON.parse(l[2]); } catch (e) { it = [String(l[2])]; }
     if (!byId[id] || !String(l[1]).trim() || !it.length) return;
-    (groups[id] = groups[id] || []).push({ n: String(l[1]), it: it });
+    (groups[id] = groups[id] || []).push({ riga: i + 2, n: String(l[1]), it: it, sbagliata: !!String(l[3] || '').trim() });
   });
   let pick = ids.filter(id => groups[id]);
   if (!pick.length) pick = Object.keys(groups).filter(id => ['nuova', 'in corso'].indexOf(byId[id][R.stato]) >= 0);
   const rank = id => { const i = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(String(byId[id][R.livello]).trim().toUpperCase()); return i < 0 ? 6 : i; };
-  pick.sort((a, b) => rank(a) - rank(b));
   const deep = ids.length === 1 && pick.length === 1;   // one rule asked for: drill it deep
-  const out = [];
+  const item = (id, f) => ({ regola: { id: id, nome: byId[id][R.regola] }, riga: f.riga, n: f.n, it: f.it });
+  const out = [], asked = {};
+  pick.forEach(id => { asked[id] = 1; });
+  // the sentences missed last time come too, from any rule still being learnt, until said right
+  if (!deep) pick = pick.concat(Object.keys(groups).filter(id => !asked[id] && live(id) && groups[id].some(f => f.sbagliata)));
+  pick.sort((a, b) => rank(a) - rank(b));
   pick.forEach(id => {
-    shuffle_(groups[id]);
-    groups[id].slice(0, deep ? LAMPO_DEEP : LAMPO_PER_RULE).forEach(f => {
-      if (deep || out.length < LAMPO_MAX) out.push({ regola: { id: id, nome: byId[id][R.regola] }, n: f.n, it: f.it });
-    });
+    const g = groups[id];
+    shuffle_(g);
+    g.sort((a, b) => b.sbagliata - a.sbagliata);   // stable: missed first, the rest stays shuffled
+    const missed = g.filter(f => f.sbagliata).length;
+    const list = deep ? g.slice(0, Math.max(LAMPO_DEEP, missed))
+      : asked[id] ? g.slice(0, Math.max(LAMPO_PER_RULE, missed))
+      : g.slice(0, missed);
+    list.forEach(f => { if (deep || out.length < LAMPO_MAX) out.push(item(id, f)); });
   });
   return { items: out };
+}
+
+// Lampo: remembers a sentence said wrong at the first try, and forgets it once said right
+function lampoVoto_(riga, n, ok) {
+  const sh = book_().getSheetByName('Lampo');
+  if (!(riga >= 2 && riga <= sh.getLastRow())) return { ok: false };
+  if (String(sh.getRange(riga, 2).getValue()) !== n) return { ok: false };   // the sheet moved: do nothing
+  sh.getRange(riga, 4).setValue(ok ? '' : 1);
+  return { ok: true };
 }
 
 // keeps only well formed questions
