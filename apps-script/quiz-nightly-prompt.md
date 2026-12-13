@@ -15,6 +15,7 @@ Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID.
 0. Read the tab "Impostazioni", range A2:B: the row with `lingua_madre` in column A has NATIVE in column B (free text, e.g. «russo e ucraino»). It may be empty or missing: then NATIVE is unknown.
 1. Read the tab "Testi", range A2:B (column A = date, column B = a message the learner wrote). If it is empty, stop: nothing to do.
 2. Read the tab "Regole", range A2:C (id, rule name, explanation): the rules the quiz already knows.
+   Read the tab "Domande", range B2:B (the rule id of each question): count how many questions each rule already has.
    Read the tab "Catalogo", range A2:D (id, unit, topic, level): the fixed list of grammar topics, from the learner's grammar book.
 3. Find every real error in the Italian sentences of the messages.
    - Skip text that is not Italian (NATIVE, English or any other language, code, links, quotes of other people's text).
@@ -23,8 +24,8 @@ Use only the Google Sheets connector, on the spreadsheet with id SPREADSHEET_ID.
 4. Group the errors by rule. Every rule belongs to exactly one topic of "Catalogo": find it first (the X.* rows are for what the book does not cover; X.4 lessico, X.5 stile). One rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
 5. For each rule, prepare the questions:
    - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" only if NATIVE is known and the error comes from it (a literal translation from NATIVE leads to the error). If NATIVE is empty or unknown: no "traduci" at all.
-   - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have.
-   - At most one question per rule uses the learner's own sentence; the others use new short sentences of daily life.
+   - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have. A rule has at most 10 questions in all: with 9 already, add 1; with 10 or more, add none (still write its row in "Nuovi", with K = []: the repeated error counts).
+   - At most one question per rule uses the learner's own sentence; the others use new short sentences of daily life, with common everyday words (A1–B1 vocabulary), so that only the rule is hard.
    - Each question trains only that rule and has exactly one error or one gap.
    Kinds:
    - "scelta": "testo" is the question, "opzioni" has 3 or 4 options written as {"t": "the option", "ok": true or false, "perche": "…"}, exactly one with "ok": true. Each wrong option must be wrong in standard Italian for one clear reason, preferably a typical error of speakers of NATIVE (if NATIVE is unknown, a typical error of learners of Italian in general) (missing or wrong article, wrong preposition, wrong auxiliary, wrong word order, indicative instead of subjunctive). Never use an option that a native speaker could accept in some context. Every option has "perche": one short line in Italian saying why it is right or wrong.
