@@ -353,7 +353,7 @@ function lampoShow() {
     if (!ok && LZ.list.indexOf(f, LZ.i + 1) < 0) { LZ.list.push(f); if (LZ.back.indexOf(f) < 0) LZ.back.push(f); }
     LZ.i++; lampoShow();
   };
-  actions.appendChild(el('button', { class: 'btn', text: 'Mostra (spazio)', on: reveal }));
+  actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: reveal }));
   LZ.t = setTimeout(reveal, LAMPO_SECONDS * 1000);
   LZ.keys = function (e) {
     if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
