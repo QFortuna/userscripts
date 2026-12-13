@@ -335,6 +335,7 @@ function lampoVoto_(riga, n, ok) {
   const sh = book_().getSheetByName('Lampo');
   if (!(riga >= 2 && riga <= sh.getLastRow())) return { ok: false };
   if (String(sh.getRange(riga, 2).getValue()) !== n) return { ok: false };   // the sheet moved: do nothing
+  if (sh.getMaxColumns() < 4) { sh.insertColumnsAfter(sh.getMaxColumns(), 4 - sh.getMaxColumns()); sh.getRange(1, 4).setValue('sbagliata'); }
   sh.getRange(riga, 4).setValue(ok ? '' : 1);
   return { ok: true };
 }
