@@ -30,6 +30,7 @@ A personal Italian grammar quiz built from your own mistakes. You write to Claud
 | Domande | quiz.gs | One row per question: kind, text, options or answers, hint, explanation, how often used. |
 | Storico | quiz.gs | Every answer (date, rule, grade, stability before and after), to fit FSRS to you later. |
 | Impostazioni | The page | `lingua_madre`: your native language(s), for the "traduci" questions. |
+| Lampo | quiz.gs | Lampo sentences: rule, sentence in your language, its Italian translations. |
 | Catalogo | You, once | The topic list (import [quiz-catalogo.csv](quiz-catalogo.csv)). |
 
 ## Question kinds
@@ -54,6 +55,12 @@ Questions use short everyday sentences with common words, so that only the rule 
 
 **Updating `quiz.gs`:** paste the new code, then **Deploy → Manage deployments → edit → Version: New version → Deploy**. The URL stays the same.
 
+## Lampo ⚡ (speaking)
+
+The quiz builds knowledge; Lampo takes it to the tongue. It borrows the drill of Dmitry Petrov's «Polyglot» courses: one pattern, turned fast through tenses, persons, questions and negations, said aloud from your own language until it comes without thinking.
+
+After the quiz (button ⚡ Lampo): a sentence in your language appears with a 7-second bar. Say it aloud in Italian. **Space** shows the Italian and the browser reads it; repeat it. **1** = I said it right, **2** = wrong: it comes back at the end. The rules of today's quiz come first, six sentences each. Nothing is scheduled and nothing is graded by FSRS: it is practice. The sentences are in the tab "Lampo", written by the night task (6 per new rule; 15 known rules a night get theirs).
+
 ## Keyboard
 
 On the quiz page: **1–9** picks an option, then **Enter** or **Space** goes to the next question. In a text box **Enter** checks the answer.
@@ -69,6 +76,7 @@ On the page: **Ho ragione io** (your answer was right too: accepted from then on
 
 ## Ideas for later
 
+- Lampo by voice recognition, once self-grading shows its limits.
 - New kinds: **riordina** (put the words in order, by tapping: word order, pronoun position) and **trasforma** (change the sentence as asked, e.g. into the passato prossimo).
 - A black-and-white theme on the GitHub page for e-ink readers.
 - Read the questions aloud, to train listening and speaking.

@@ -54,18 +54,21 @@ const MAX_TOTAL = 10;             // questions a day at most: the rest stays due
 // tabs and their columns (row 1 = headers)
 const TABS = {
   Testi: ['data', 'testo'],
-  Nuovi: ['data', 'regola_id', 'regola', 'spiegazione', 'livello', 'tipo', 'sbagliato', 'giusto', 'frase', 'volte', 'domande'],
+  Nuovi: ['data', 'regola_id', 'regola', 'spiegazione', 'livello', 'tipo', 'sbagliato', 'giusto', 'frase', 'volte', 'domande', 'lampo'],
   Regole: ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate',
            'errori_in_chat', 'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'],
   Domande: ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'],
   Storico: ['data', 'regola_id', 'voto', 'giorni_trascorsi', 'stabilita_prima', 'stabilita_dopo', 'difficolta_dopo', 'fonte'],
   Impostazioni: ['chiave', 'valore'],   // key/value; "lingua_madre" is read by the night task
+  Lampo: ['regola_id', 'nativo', 'italiano'],   // speed drill: a sentence in the native language, its Italian translations (JSON)
 };
 const LANG_KEY = 'lingua_madre';
 const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, casella: 6, prossima: 7, giuste: 8, sbagliate: 9,
             errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14, stab: 15, diff: 16, ripasso: 17 };
 const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, suggerimento: 6, spiegazione: 7, usata: 8, ultima: 9 };
-const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10 };
+const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10, lampo: 11 };
+const LAMPO_PER_RULE = 6;          // Lampo: sentences of one rule in a row (one pattern, as in Petrov's drills)
+const LAMPO_MAX = 60;              // Lampo: sentences in one run at most
 // rule states: nuova, in corso, padroneggiata, la so già, scartata (not a real error)
 // casella = right answers in a row: it only chooses the kind of question (from recognising to writing)
 
@@ -123,6 +126,7 @@ function api_(d) {
     case 'regole': return regole_();
     case 'stato': return stato_(String(d.id || ''), String(d.stato || ''));
     case 'scartaDomanda': return scarta_(String(d.id || ''));
+    case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
       return { lingua: setting_(LANG_KEY) };
@@ -213,16 +217,20 @@ function importa() {
     const rules = rows_(rs), questions = rows_(qs);
     const today = today_();
     let nextR = maxId_(rules, R.id, 'R'), nextQ = maxId_(questions, Q.id, 'D');
-    const newQ = [];
+    const newQ = [], newL = [];
 
     items.forEach(it => {
       if (!String(it[N.regola]).trim() && !String(it[N.regolaId]).trim()) return;
+      // volte = 0: no new error, the row only brings questions or Lampo sentences to a known rule
+      const extraOnly = String(it[N.volte]).trim() === '0';
       const times = Math.max(1, parseInt(it[N.volte], 10) || 1);
       const day = date_(it[N.data]).slice(0, 10) || today;
       const example = it[N.sbagliato] ? '«' + it[N.sbagliato] + '» → «' + it[N.giusto] + '»' + (it[N.frase] ? ' (' + it[N.frase] + ')' : '') : '';
       let rule = rules.find(x => x[R.id] && x[R.id] === String(it[N.regolaId]).trim())
               || rules.find(x => norm_(x[R.regola]) === norm_(it[N.regola]));
-      if (rule) {
+      if (rule && extraOnly) {
+        // nothing to change in the rule
+      } else if (rule) {
         rule[R.errori] = num_(rule[R.errori]) + times;
         rule[R.ultimo] = day;
         if (example) rule[R.esempio] = example;
@@ -260,12 +268,54 @@ function importa() {
         newQ.push(['D' + pad_(++nextQ), rule[R.id], q.tipo, q.testo, JSON.stringify(q.opzioni || []),
                    JSON.stringify(q.risposte || []), q.suggerimento || '', q.spiegazione || '', 0, '']);
       });
+      let lampo = [];
+      try { lampo = JSON.parse(it[N.lampo] || '[]'); } catch (e) { lampo = []; }
+      (Array.isArray(lampo) ? lampo : []).forEach(f => {
+        if (!f || typeof f !== 'object') return;
+        const nativo = String(f.n || f.nativo || '').trim();
+        const ita = (Array.isArray(f.it) ? f.it : [f.it]).map(x => String(x || '').trim()).filter(Boolean);
+        if (nativo && ita.length) newL.push([rule[R.id], nativo, JSON.stringify(ita)]);
+      });
     });
 
     writeAll_(rs, rules);
     if (newQ.length) qs.getRange(qs.getLastRow() + 1, 1, newQ.length, TABS.Domande.length).setNumberFormat('@').setValues(newQ);
+    if (newL.length) {
+      const ls = ss.getSheetByName('Lampo');
+      ls.getRange(ls.getLastRow() + 1, 1, newL.length, TABS.Lampo.length).setNumberFormat('@').setValues(newL);
+    }
     inbox.deleteRows(2, items.length);   // only the rows read: a row added meanwhile stays for the next time
   });
+}
+
+// Lampo, the speed drill (after Petrov): for the rules given (today's), or else for every rule still being learnt,
+// a few sentences in the native language to say aloud in Italian, fast. The rules come one after the other,
+// lowest level first, each with its sentences in a row. Nothing is scheduled: it is practice, not a test.
+function lampo_(ids) {
+  const ss = book_();
+  const rules = rows_(ss.getSheetByName('Regole'));
+  const byId = {};
+  rules.forEach(r => { byId[r[R.id]] = r; });
+  const groups = {};
+  rows_(ss.getSheetByName('Lampo')).forEach(l => {
+    const id = String(l[0]);
+    let it = [];
+    try { it = JSON.parse(l[2]); } catch (e) { it = [String(l[2])]; }
+    if (!byId[id] || !String(l[1]).trim() || !it.length) return;
+    (groups[id] = groups[id] || []).push({ n: String(l[1]), it: it });
+  });
+  let pick = ids.filter(id => groups[id]);
+  if (!pick.length) pick = Object.keys(groups).filter(id => ['nuova', 'in corso'].indexOf(byId[id][R.stato]) >= 0);
+  const rank = id => { const i = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(String(byId[id][R.livello]).trim().toUpperCase()); return i < 0 ? 6 : i; };
+  pick.sort((a, b) => rank(a) - rank(b));
+  const out = [];
+  pick.forEach(id => {
+    shuffle_(groups[id]);
+    groups[id].slice(0, LAMPO_PER_RULE).forEach(f => {
+      if (out.length < LAMPO_MAX) out.push({ regola: { id: id, nome: byId[id][R.regola] }, n: f.n, it: f.it });
+    });
+  });
+  return { items: out };
 }
 
 // keeps only well formed questions
