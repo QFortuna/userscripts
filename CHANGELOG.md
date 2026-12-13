@@ -10,6 +10,7 @@ All notable changes to the scripts in this repository. Newest first.
 ## Quiz (apps-script/quiz.gs, quiz/)
 
 ### 2026-12-13
+- Quiz page: keyboard. 1–9 picks an option (each option shows its number; hidden on touch screens); after the answer Enter or Space goes to the next question. In a text box Enter checks the answer.
 - Tab "Catalogo" ([apps-script/quiz-catalogo.csv](apps-script/quiz-catalogo.csv)): a fixed list of 94 grammar topics with their CEFR level. The night task files every rule under one topic and takes its level from there, instead of naming and grading rules freely.
 - Night task: at most 10 questions per rule; the new sentences use common everyday words (A1–B1), so that only the rule is hard.
 - New one-off prompt [apps-script/quiz-archive-prompt.md](apps-script/quiz-archive-prompt.md): builds the starting card file from your old texts in one pass, keeping only the errors repeated on several days (at most 40 rules).

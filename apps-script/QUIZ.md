@@ -54,6 +54,10 @@ Questions use short everyday sentences with common words, so that only the rule 
 
 **Updating `quiz.gs`:** paste the new code, then **Deploy → Manage deployments → edit → Version: New version → Deploy**. The URL stays the same.
 
+## Keyboard
+
+On the quiz page: **1–9** picks an option, then **Enter** or **Space** goes to the next question. In a text box **Enter** checks the answer.
+
 ## Your control
 
 On the page: **Ho ragione io** (your answer was right too: accepted from then on), **Domanda sbagliata** (drops the question), **Non era un errore** / **scartata** (drops the rule), **La so già** (moves the rule out of the daily queue). In the sheet you can change any level in "Catalogo" or "Regole" by hand.
