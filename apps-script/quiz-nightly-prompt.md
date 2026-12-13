@@ -4,7 +4,7 @@ A scheduled Claude task runs this every night, with the Google Sheets connector,
 
 The learner's native language is not in the prompt: the task reads it from the tab "Impostazioni" (key `lingua_madre`), which you set in the quiz page, button "Impostazioni".
 
-The tab "Catalogo" (id, unita, argomento, livello, pagina) is the fixed list of grammar topics the task files every rule under, with its level: the units of the learner's grammar book, plus the X.* rows for what the book does not cover. It is not made by `setup`: it lives only in your spreadsheet. The task reads only id, unita, argomento and livello.
+The tab "Catalogo" (id, unita, argomento, livello) is the fixed list of grammar topics the task files every rule under, with its level: the units of the learner's grammar book, plus the X.* rows for what the book does not cover. It is not made by `setup`: it lives only in your spreadsheet.
 
 ```
 This task already runs on a schedule: do not create or offer another schedule.
