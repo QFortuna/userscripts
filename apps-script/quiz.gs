@@ -284,6 +284,7 @@ function importa() {
     if (newQ.length) qs.getRange(qs.getLastRow() + 1, 1, newQ.length, TABS.Domande.length).setNumberFormat('@').setValues(newQ);
     if (newL.length) {
       const ls = ss.getSheetByName('Lampo');
+      if (ls.getMaxColumns() < TABS.Lampo.length) ls.insertColumnsAfter(ls.getMaxColumns(), TABS.Lampo.length - ls.getMaxColumns());
       ls.getRange(ls.getLastRow() + 1, 1, newL.length, TABS.Lampo.length).setNumberFormat('@').setValues(newL);
     }
     inbox.deleteRows(2, items.length);   // only the rows read: a row added meanwhile stays for the next time
