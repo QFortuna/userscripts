@@ -67,8 +67,9 @@ const R = { id: 0, regola: 1, spiegazione: 2, livello: 3, tipo: 4, stato: 5, cas
             errori: 10, ultimo: 11, padroneggiata: 12, tornata: 13, esempio: 14, stab: 15, diff: 16, ripasso: 17 };
 const Q = { id: 0, regola: 1, tipo: 2, testo: 3, opzioni: 4, risposte: 5, suggerimento: 6, spiegazione: 7, usata: 8, ultima: 9 };
 const N = { data: 0, regolaId: 1, regola: 2, spiegazione: 3, livello: 4, tipo: 5, sbagliato: 6, giusto: 7, frase: 8, volte: 9, domande: 10, lampo: 11 };
-const LAMPO_PER_RULE = 6;          // Lampo: sentences of one rule in a row (one pattern, as in Petrov's drills)
-const LAMPO_MAX = 60;              // Lampo: sentences in one run at most
+const LAMPO_PER_RULE = 6;          // Lampo, mixed run: sentences of each rule, picked at random among its own
+const LAMPO_DEEP = 20;             // Lampo, one rule only: all its sentences, as in Petrov's drills
+const LAMPO_MAX = 60;              // Lampo, mixed run: sentences in one run at most
 // rule states: nuova, in corso, padroneggiata, la so già, scartata (not a real error)
 // casella = right answers in a row: it only chooses the kind of question (from recognising to writing)
 
@@ -308,11 +309,12 @@ function lampo_(ids) {
   if (!pick.length) pick = Object.keys(groups).filter(id => ['nuova', 'in corso'].indexOf(byId[id][R.stato]) >= 0);
   const rank = id => { const i = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(String(byId[id][R.livello]).trim().toUpperCase()); return i < 0 ? 6 : i; };
   pick.sort((a, b) => rank(a) - rank(b));
+  const deep = ids.length === 1 && pick.length === 1;   // one rule asked for: drill it deep
   const out = [];
   pick.forEach(id => {
     shuffle_(groups[id]);
-    groups[id].slice(0, LAMPO_PER_RULE).forEach(f => {
-      if (out.length < LAMPO_MAX) out.push({ regola: { id: id, nome: byId[id][R.regola] }, n: f.n, it: f.it });
+    groups[id].slice(0, deep ? LAMPO_DEEP : LAMPO_PER_RULE).forEach(f => {
+      if (deep || out.length < LAMPO_MAX) out.push({ regola: { id: id, nome: byId[id][R.regola] }, n: f.n, it: f.it });
     });
   });
   return { items: out };
@@ -480,8 +482,11 @@ function review_(rule, g, day, source) {
 function daysBetween_(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000); }
 
 function regole_() {
-  const rules = rows_(book_().getSheetByName('Regole')).filter(r => r[R.stato] !== 'scartata');
-  return rules.map(ruleOut_);
+  const ss = book_();
+  const rules = rows_(ss.getSheetByName('Regole')).filter(r => r[R.stato] !== 'scartata');
+  const lampo = {};
+  rows_(ss.getSheetByName('Lampo')).forEach(l => { const id = String(l[0]); lampo[id] = (lampo[id] || 0) + 1; });
+  return rules.map(r => { const o = ruleOut_(r); o.lampo = lampo[String(r[R.id])] || 0; return o; });
 }
 
 function ruleOut_(r) {

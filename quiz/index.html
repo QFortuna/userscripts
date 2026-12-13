@@ -322,7 +322,7 @@ function startLampo(ids) {
       main.appendChild(el('p', { class: 'dim', text: 'Arrivano di notte, insieme alle domande.' }));
       return;
     }
-    LZ = { list: r.items, i: 0, ok: 0, n: r.items.length, back: [] };
+    LZ = { list: r.items, i: 0, ok: 0, n: r.items.length, back: [], ids: ids || [] };
     lampoShow();
   }, fail);
 }
@@ -368,9 +368,9 @@ function lampoEnd() {
   clear(); document.getElementById('count').textContent = '';
   main.appendChild(el('div', { class: 'q', text: 'Lampo: ' + LZ.ok + ' su ' + LZ.n + ' giuste al primo colpo.' }));
   if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
-  LZ = null;
+  var ids = LZ.ids; LZ = null;
   main.appendChild(el('div', { class: 'row' }, [
-    el('button', { class: 'btn', text: '⚡ Ancora', on: function () { startLampo([]); } }),
+    el('button', { class: 'btn', text: '⚡ Ancora', on: function () { startLampo(ids); } }),
     el('button', { class: 'btn ghost', text: 'Le mie regole', on: showRules })]));
 }
 // reads the Italian aloud with the voice of the browser (an Italian one if there is)
@@ -419,6 +419,7 @@ function showRules() {
           row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
           row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
         }
+        if (r.lampo) row.appendChild(el('button', { class: 'link', text: '\u26a1 Lampo (' + r.lampo + ')', title: 'Solo questa regola, tutte le sue frasi', on: function () { startLampo([r.id]); } }));
         if (r.stato !== 'nuova' && r.stato !== 'in corso') {
           row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
         }

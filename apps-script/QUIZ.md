@@ -59,7 +59,7 @@ Questions use short everyday sentences with common words, so that only the rule 
 
 The quiz builds knowledge; Lampo takes it to the tongue. It borrows the drill of Dmitry Petrov's «Polyglot» courses: one pattern, turned fast through tenses, persons, questions and negations, said aloud from your own language until it comes without thinking.
 
-After the quiz (button ⚡ Lampo): a sentence in your language appears with a 7-second bar. Say it aloud in Italian. **Space** shows the Italian and the browser reads it; repeat it. **1** = I said it right, **2** = wrong: it comes back at the end. The rules of today's quiz come first, six sentences each. Nothing is scheduled and nothing is graded by FSRS: it is practice. The sentences are in the tab "Lampo", written by the night task (6 per new rule; 15 known rules a night get theirs).
+After the quiz (button ⚡ Lampo): a sentence in your language appears with a 7-second bar. Say it aloud in Italian. **Space** shows the Italian and the browser reads it; repeat it. **1** = I said it right, **2** = wrong: it comes back at the end. It drills today's rules, lowest level first, six sentences each picked at random, so they change from day to day; **⚡ Ancora** runs the same rules again. In "Le mie regole", **⚡ Lampo (n)** next to a rule drills only that rule with all its sentences, as in Petrov's lessons. Nothing is scheduled and nothing is graded by FSRS: it is practice. The sentences are in the tab "Lampo", written by the night task: 20 per rule, covering the pattern across tenses, persons, questions and negations; up to 15 rules a night are topped up to 20.
 
 ## Keyboard
 
