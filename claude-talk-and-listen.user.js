@@ -3,8 +3,8 @@
 // @namespace    https://github.com/QFortuna/userscripts
 // @author       Myroslav
 // @license      MIT
-// @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.72
+// @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
+// @version      1.73
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -377,8 +377,6 @@
   const gmGet = (k, d) => GM_OK ? GM_getValue(k, d) : d;
   const gmSet = (k, v) => { if (GM_OK) GM_setValue(k, v); };
   let grammarOn = gmGet('grammarOn', false);
-  // error collection: every error Gemini finds is sent to a Google Doc (see apps-script/errors-doc.gs)
-  let collectOn = gmGet('collectOn', false);
   // quiz: the text of every message goes as it is to your quiz (apps-script/quiz.gs); a Claude task finds the errors at night
   let quizOn = gmGet('quizOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
@@ -437,62 +435,6 @@
     setTimeout(() => d.remove(), 10000);
   }
 
-  // --- ERROR COLLECTION: all the errors in one message, with the sentence around them, appended to a Google Doc ---
-  // The Doc is written by a small Google Apps Script of yours (apps-script/errors-doc.gs): a userscript cannot write to Drive by itself.
-  const COLLECT_PROMPT =
-      'ALSO fill the field "errors": the list of EVERY real error in the text, not only the typical ones for Slavic speakers. '
-    + 'The learner speaks Russian and Ukrainian, so mark with l1 = true the errors that come from those languages '
-    + '(articles missing or wrong, prepositions, verb tense and aspect, word order, literal translations).\n'
-    + 'The text was dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition mistake (a similar-sounding word).\n'
-    + 'For each error:\n'
-    + '- sentence: the whole sentence of the text where the error is, copied exactly as written (this is the context).\n'
-    + '- wrong: the wrong words, as written. Always take the whole verb group (for example "ho andato", not just "ho") or the whole noun phrase with its article, so that the same error is written the same way every time.\n'
-    + '- right: the right words that replace them, covering the same words as wrong.\n'
-    + '- rule: the rule in one short plain sentence in Italian, with no technical words if possible.\n'
-    + '- level: the CEFR level at which this rule is taught: A1, A2, B1, B2, C1 or C2. Do not put everything in A1. Use this syllabus: '
-    + 'A1 = gender and number of nouns and articles, agreement noun-adjective, present indicative, essere/avere, the auxiliary of the passato prossimo, simple prepositions, c\'è/ci sono, mi piace/mi piacciono, negation, word order. '
-    + 'A2 = preposizioni articolate, imperfetto vs passato prossimo, direct and indirect object pronouns, reflexive verbs, simple future, present conditional, comparatives. '
-    + 'B1 = combined pronouns, ne/ci, relative pronouns (che, cui, il quale), congiuntivo presente and passato, trapassato prossimo, agreement of participle and pronouns, text connectors. '
-    + 'B2 = congiuntivo imperfetto and trapassato, periodo ipotetico, passato remoto, passive form, indirect speech, gerund and implicit clauses, connectors. '
-    + 'C1 = dislocations, cleft sentences, past participle and past gerund, complex negations, word derivation. '
-    + 'C2 = nuances of meaning suited to the context.\n'
-    + '- kind: "grammar", "lexicon" (a wrong or unnatural word) or "style".\n'
-    + '- l1: true or false, as said above.\n'
-    + 'Never list the same mistake twice with a different extent (for example "affitto" and "biglietto del treno" from one wrong article: choose one entry per mistake). If there are no errors, errors = []. Do not invent errors: when unsure, leave it out.\n\n';
-  const COLLECT_SCHEMA = {
-    type: 'OBJECT',
-    properties: {
-      lang: { type: 'STRING' },
-      fragment: { type: 'STRING' },
-      errors: { type: 'ARRAY', items: { type: 'OBJECT',
-        properties: { sentence: { type: 'STRING' }, wrong: { type: 'STRING' }, right: { type: 'STRING' }, rule: { type: 'STRING' },
-                      level: { type: 'STRING' }, kind: { type: 'STRING' }, l1: { type: 'BOOLEAN' } },
-        required: ['sentence', 'wrong', 'right', 'rule', 'level', 'kind', 'l1'] } },
-    },
-    required: ['lang', 'fragment', 'errors'],
-  };
-
-  function sendErrors(errors, url, token, via) {
-    const list = errors.filter(e => e && e.wrong && e.right && e.wrong.trim() !== e.right.trim()).slice(0, 30);
-    if (!list.length) return;
-    GM_xmlhttpRequest({
-      method: 'POST',
-      url,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text: Apps Script web apps do not answer CORS preflight
-      data: JSON.stringify({ token, when: new Date().toISOString(), errors: list }),
-      anonymous: true,                                           // no Google cookies: the web app is open to "Anyone", the secret protects it
-      timeout: 20000,
-      onload: r => {
-        let ok = false, why = '';
-        try { const j = JSON.parse(r.responseText); ok = j.ok === true; why = j.error || ''; }
-        catch (e) { why = 'not JSON: ' + String(r.responseText || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120); }
-        toast(ok ? 'Errors saved to the Doc: ' + list.length + (via ? ' · ' + via : '') : 'Collect errors: the Doc did not accept them (' + r.status + ') ' + why, ok ? 5000 : 12000);
-      },
-      onerror: () => toast('Collect errors: no connection', 8000),
-      ontimeout: () => toast('Collect errors: the Doc did not answer', 8000),
-    });
-  }
-
   // --- QUIZ: the whole message, as it is, to the spreadsheet of apps-script/quiz.gs (no Gemini, no analysis here) ---
   function sendToQuiz(text) {
     const url = gmGet('quizUrl', ''), token = gmGet('quizToken', '');
@@ -517,22 +459,18 @@
   }
 
   function checkGrammar(text) {
-    if (!grammarOn && !collectOn && !quizOn) return;
+    if (!grammarOn && !quizOn) return;
     if (Date.now() - lastCheck < 3000 && (!text || text === lastText)) return;   // Enter and click of the same send
     lastCheck = Date.now(); lastText = text;
-    // every step says what happens, so a silent failure is visible
-    if (!text) return toast('Grammar check: message text not found');
-    if (text.split(/\s+/).length < 4) return toast('Grammar check: under 4 words, skipped');
+    // the grammar check says what happens at every step (a silent failure would be invisible); with it off, nothing about it is shown
+    if (!text) return grammarOn ? toast('Grammar check: message text not found') : undefined;
+    if (text.split(/\s+/).length < 4) return grammarOn ? toast('Grammar check: under 4 words, skipped') : undefined;
     if (quizOn) sendToQuiz(text);
-    if (!grammarOn && !collectOn) return;
+    if (!grammarOn) return;
     const key = gmGet('geminiKey', '');
     if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
     if (typeof GM_xmlhttpRequest !== 'function') return toast('Grammar check: Tampermonkey request not allowed');
-    const collectUrl = gmGet('collectUrl', ''), collectToken = gmGet('collectToken', '');
-    const collect = collectOn && !!collectUrl && !!collectToken;
-    if (collectOn && !collect) toast('Collect errors: set the Doc URL and the secret in the Tampermonkey menu', 8000);
-    if (!grammarOn && !collect) return;
-    toast(collect ? 'Grammar check + collecting errors…' : 'Grammar check…');
+    toast('Grammar check…');
     const prompt = 'You check the Italian of a learner at level B2.\n\n'
       + 'Task: find the one serious real error of grammar or word choice for a B2 learner. Ignore minor errors that do not matter at B2.\n\n'
       + 'Ignore punctuation, capital letters and style.\n\n'
@@ -542,7 +480,7 @@
       + '- fragment: a short piece of the text, copied exactly as written, with just enough words around the error to understand it (about 3 to 8 words). Write the wrong words and the right words together in double square brackets, joined by =>, like [[wrong words=>right words]]. Mark only the words that change. Use "" if there is no serious error.\n\n'
       + 'Example: for "Non so se ho composto gli errori o no" write "se ho [[composto gli errori=>fatto errori]] o no".\n\n'
       + 'Remember: one short fragment only, or "" if there is no serious error.\n\n'
-      + (collect ? COLLECT_PROMPT : '') + 'Text:\n' + text;
+      + 'Text:\n' + text;
     const t0 = Date.now();
     const skips = [];   // models that were skipped and why, shown in the toast
     const skip = (m, why) => skips.push(GEMINI_MODELS[m].replace('gemini-', '') + ' ' + why);
@@ -558,19 +496,16 @@
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          // medium thinking: catches more errors than the default without the long wait of "high" (only when collecting and not on hydrogen, which is strong enough; dropped if the model rejects it)
-          ...(collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? { thinkingConfig: { thinkingLevel: 'medium' } } : {}),
-          responseSchema: collect ? COLLECT_SCHEMA : { type: 'OBJECT', properties: { lang: { type: 'STRING' }, fragment: { type: 'STRING' } }, required: ['lang', 'fragment'] },
+          responseSchema: { type: 'OBJECT', properties: { lang: { type: 'STRING' }, fragment: { type: 'STRING' } }, required: ['lang', 'fragment'] },
         },
       }),
-      timeout: collect ? 45000 : 15000,
+      timeout: 15000,
       onload: r => {
         try {
           if (r.status !== 200) {
             let msg = '';
             try { msg = JSON.parse(r.responseText).error.message; } catch (e) {}
             // this model does not accept the thinking setting: same model again without it
-            if (r.status === 400 && /think/i.test(msg) && collect && !noThink) return ask(m, tries, true);
             // model retired or not offered to this key: try the next one
             if ((r.status === 404 || /no longer available|not found|not supported/i.test(msg)) && m + 1 < GEMINI_MODELS.length) { skip(m, r.status); return ask(m + 1, 0, false); }
             // the daily limit of this model is used up: skip it until tomorrow and go to the next one
@@ -584,13 +519,12 @@
             return;
           }
           // which model answered, how it was asked and how long it took: shown in the toasts
-          const via = GEMINI_MODELS[m] + (collect && !noThink && !/hydrogen/.test(GEMINI_MODELS[m]) ? ' (thinking medium)' : '') + ' · ' + Math.round((Date.now() - t0) / 1000) + 's' + (skips.length ? ' · skipped: ' + skips.join(', ') : '');
+          const via = GEMINI_MODELS[m] + ' · ' + Math.round((Date.now() - t0) / 1000) + 's' + (skips.length ? ' · skipped: ' + skips.join(', ') : '');
           const out = JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text);
           if (out.lang === 'other') return toast('Grammar check: not Italian, skipped');
           const wrong = (out.fragment || '').trim();
-          if (grammarOn && wrong) grammarCard(wrong);   // no serious error: nothing is shown
-          if (collect && out.errors && out.errors.length) sendErrors(out.errors, collectUrl, collectToken, via);
-          else if (!wrong) toast('Grammar check: no errors found · ' + via, 5000);   // silence would look like a failure
+          if (wrong) grammarCard(wrong);   // no serious error: nothing is shown
+          else toast('Grammar check: no errors found · ' + via, 5000);   // silence would look like a failure
         } catch (e) { toast('Grammar check: unreadable answer', 8000); }
       },
       onerror: () => toast('Grammar check: no connection', 8000),
@@ -620,18 +554,6 @@
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Grammar check', value: () => onOff(grammarOn),
       click: () => { grammarOn = !grammarOn; gmSet('grammarOn', grammarOn); } },
-    { label: 'Collect errors', value: () => onOff(collectOn),
-      click: () => { collectOn = !collectOn; gmSet('collectOn', collectOn); } },
-    { label: 'Doc URL', value: () => gmGet('collectUrl', '') ? '✓ set' : 'not set',
-      click: () => {
-        const k = W.prompt('Web app URL of your Apps Script (ends with /exec). Empty = remove it.', '');
-        if (k !== null) gmSet('collectUrl', k.trim());
-      } },
-    { label: 'Doc secret', value: () => gmGet('collectToken', '') ? '✓ set' : 'not set',
-      click: () => {
-        const k = W.prompt('The secret printed by setup() in the Apps Script (kept only in Tampermonkey). Empty = remove it.', '');
-        if (k !== null) gmSet('collectToken', k.trim());
-      } },
     { label: 'Send text to quiz', value: () => onOff(quizOn),
       click: () => { quizOn = !quizOn; gmSet('quizOn', quizOn); } },
     { label: 'Quiz URL', value: () => gmGet('quizUrl', '') ? '✓ set' : 'not set',
