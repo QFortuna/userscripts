@@ -70,9 +70,7 @@ Hear Claude's replies read aloud, check your Italian. For dictation use [Ascolta
     - Longer pause at the end of a sentence, a shorter one after a comma. Code blocks are skipped.
     - Click or tap the word to pause or go on. Click or tap outside it to close. It also closes by itself at the end, when you send a message or when you start dictation.
 
-- **Grammar check** (off by default). When you send a message in Italian, Gemini finds the one serious error for B2 (if several errors compete, the one you are most likely to repeat) and shows a few words around it in the middle of the screen for 10 seconds. The wrong words are underlined, and the right words are right under them, a little bigger. Underline instead of colour, so it works on e-ink screens. If there is no serious error, nothing is shown. Messages under 4 words or not in Italian are skipped. It tries gemini-4-hydrogen first, then gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite and gemini-3.1-flash-lite; when a model's daily free limit is used up, it is skipped until the limit resets. Your messages are sent to Google.
-
-- **Collect errors** (off by default). With the Gemini key set, every Italian message you send is checked for **all** its errors (grammar, wrong words, style), not only the typical ones for Russian and Ukrainian speakers; those get a tag. Each error is saved with the sentence around it, the correction, the rule and its level (A1–C2). The Doc keeps the errors of the last 30 days, grouped by level, the most frequent first; the same error again is not repeated, its counter goes up (×2, ×3). Use that Doc as a source in Notebook Gemini for a daily quiz: the prompt is in [apps-script/notebook-gemini-quiz-prompt.md](apps-script/notebook-gemini-quiz-prompt.md). A userscript cannot write to Drive by itself, so the Doc is written by a small Google Apps Script of yours: follow the steps at the top of [apps-script/errors-doc.gs](apps-script/errors-doc.gs). Only the sentences with errors are saved, not whole messages. Your messages are sent to Google (Gemini).
+- **Grammar check** (off by default). When you send a message in Italian, Gemini finds the one serious error for B2 (if several errors compete, the one you are most likely to repeat) and shows a few words around it in the middle of the screen for 10 seconds. Errors are only shown on the screen, nothing is collected or saved. The wrong words are underlined, and the right words are right under them, a little bigger. Underline instead of colour, so it works on e-ink screens. If there is no serious error, nothing is shown. Messages under 4 words or not in Italian are skipped. It tries gemini-4-hydrogen first, then gemini-3.8-flash, gemini-3.6-flash, gemini-3.5-flash-lite and gemini-3.1-flash-lite; when a model's daily free limit is used up, it is skipped until the limit resets. Your messages are sent to Google.
 
 - **Send text to quiz** (off by default). Your own Italian quiz with spaced repetition, instead of Notebook Gemini. Every message you send (4 words or more) goes as it is to a Google spreadsheet of yours, no Gemini needed. At night a scheduled Claude task (Sonnet) reads it, finds the errors, groups them by rule and writes ready questions: multiple choice with a reason under every option, fill the gap, correct the sentence, translate from your native language. In the morning you open the [quiz page](https://qfortuna.github.io/userscripts/quiz/): only the rules due today, checked at once. When a rule comes back is decided by FSRS, the scheduler of Anki: it learns for every rule how long you remember it and asks it again when the chance of remembering falls to 90%. Wrong = Again, right with the hint = Hard, right = Good, the button "Facile" = Easy. A rule you remember for 30 days or more is "padroneggiata" and comes back only every few months. If you make the same error in chat again, it counts as Again and the rule is in the quiz the same morning. Every answer is kept in the tab "Storico", so FSRS can later be fitted to you. The tab "Regole" lists what you master, what is in progress and what is new. Buttons: "Ho ragione io" (your answer was right too: it is accepted from then on), "Domanda sbagliata", "Non era un errore", "La so già". Setup: see below and the top of [apps-script/quiz.gs](apps-script/quiz.gs); the night task's prompt is [apps-script/quiz-nightly-prompt.md](apps-script/quiz-nightly-prompt.md). Whole messages are saved in your Drive until the night task reads them.
 
@@ -94,24 +92,7 @@ The quiz page is a static page on GitHub Pages: **https://qfortuna.github.io/use
 
 Without GitHub Pages the page is also served by the Apps Script itself at `/exec?k=SECRET` (the secret is in the link: do not share it).
 
-**On claude.ai/code (Claude Code):** Grammar check, Collect errors, Send text to quiz and Auto read (voice, RSVP) work there too: same message box, Send button or Enter, and Claude Code has its own read-aloud button.
-
-**Set up the Italian error quiz (about 15 minutes, once)**
-
-1. Install [Tampermonkey](https://www.tampermonkey.net/) and [Claude Lab](https://raw.githubusercontent.com/QFortuna/userscripts/main/claude-talk-and-listen.user.js).
-2. Get a free Gemini key at [aistudio.google.com](https://aistudio.google.com). On claude.ai, Tampermonkey menu → **Gemini key** → paste it.
-3. Go to [script.google.com](https://script.google.com) → New project. Paste the whole [apps-script/errors-doc.gs](apps-script/errors-doc.gs).
-4. Pick `setup` in the toolbar → **Run** → allow access. The Execution log shows a **SECRET** and the link of your new Google Doc.
-5. **Deploy → New deployment** → type "Web app", run as: Me, access: Anyone → copy the URL (ends with `/exec`).
-6. Tampermonkey menu on claude.ai: **Doc URL** = that URL, **Doc secret** = the SECRET, **Collect errors** = on.
-7. Write to Claude in Italian. After each message a toast says how many errors went to the Doc.
-8. In [Notebook Gemini](https://notebooklm.google.com), create a notebook and add the Doc as a source (Google Drive → "Notebook Gemini · Errori di italiano").
-9. Create a **Quiz** and set its window like this:  
-   - Row 1: 🔢 **Numero di domande:** Standard (valore predefinito) · 🎚️ **Livello di difficoltà:** Medio (valore predefinito) · 🖼️ **Includi immagini:** Solo testo
-   - Row 2: 🧩 **Tipi di domanda:** ✅ Scelta multipla · ⬜ Selezione multipla · ✅ Completa gli spazi vuoti · ✅ Risposta breve
-   - Then: 🌐 **Seleziona la lingua:** italiano · 📄 **Fonti:** only the Doc · ✏️ **Quale dovrebbe essere l'argomento?** paste the [quiz prompt](apps-script/notebook-gemini-quiz-prompt.md).
-   - Leave **Selezione multipla** off: the prompt makes one question for one rule with one error, so there is one right answer. The level comes from the prompt (it starts from the lowest level that still has errors), so keep the difficulty at Medio.
-10. Next days: open the quiz again, it is rebuilt from the updated Doc.
+**On claude.ai/code (Claude Code):** Grammar check, Send text to quiz and Auto read (voice, RSVP) work there too: same message box, Send button or Enter, and Claude Code has its own read-aloud button.
 
 **Keyboard**
 
@@ -128,9 +109,8 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 - Auto read: off / voice / RSVP
 - RSVP speed: 200, 300, 400 or 500 words per minute
-- Emoji on send: on / off (off by default). When you send a message, 3 random emoji appear in the middle of the screen for a moment.
+- Emoji on send: on / off (off by default). When you send a message, Gemini reads the text you sent and 3 emoji that picture what it is about appear in the middle of the screen for a moment (never random: it waits for Gemini, tries the same chain of models as the grammar check, 10 seconds per model; if none answers, a notice says why and no emoji are shown). Needs the Gemini key.
 - Grammar check: on / off (off by default)
-- Collect errors: on / off (off by default). Doc URL and Doc secret: from the Apps Script (see above)
 - Send text to quiz: on / off (off by default). Quiz URL and Quiz secret: from quiz.gs (see "Italian quiz page and setup")
 - Gemini key: click it and paste your key (you get one in Google AI Studio, aistudio.google.com). It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
 - Speed: how fast Claude's voice reads (slow, normal or fast). RSVP has its own speed, above.
