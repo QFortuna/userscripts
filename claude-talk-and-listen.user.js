@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.68
+// @version      1.69
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -40,7 +40,7 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
-  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 random emoji when a message is sent, off by default
+  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, random as fallback), off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -106,17 +106,18 @@
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
     const text = ed ? (ed.innerText || ed.value || '').trim() : '';
-    if (text) { armWait(); showEmoji(); checkGrammar(text); }
+    if (text) { armWait(); showEmoji(text); checkGrammar(text); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
     if (b && SEND_LABEL.test(b.getAttribute('aria-label') || b.textContent || '')) armWait();
     if (b && (b.matches(SEND_BUTTON) || /^(send|submit|invia)/i.test(b.getAttribute('aria-label') || ''))) {   // any send button, also the click made by the script after dictation
-      showEmoji();
       // the message box: the editable field with the most text
       const texts = [...document.querySelectorAll('[contenteditable="true"], textarea')]
         .map(ed => (ed.innerText || ed.value || ed.textContent || '').trim());
-      checkGrammar(texts.sort((x, y) => y.length - x.length)[0] || '');
+      const msg = texts.sort((x, y) => y.length - x.length)[0] || '';
+      showEmoji(msg);
+      checkGrammar(msg);
     }
   }, true);
 
@@ -289,16 +290,58 @@
     }
     return EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
   }
-  // 3 random emoji, big, in the middle of the screen, no background; shown when a message is sent
+  // 3 emoji, big, in the middle of the screen, no background; shown when a message is sent.
+  // Gemini looks at the text you sent and picks 3 emoji that picture what it is about (same model chain as the grammar check);
+  // with no key, a short text, or no answer in time, they are random
   let lastEmoji = 0;
-  function showEmoji() {
-    if (!emojiOn || !document.body || Date.now() - lastEmoji < 1000) return;
-    lastEmoji = Date.now();
+  function emojiBurst(str) {
+    if (!document.body) return;
     const d = document.createElement('div');
-    d.textContent = randomEmoji() + randomEmoji() + randomEmoji();
+    d.textContent = str;
     d.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;pointer-events:none;background:none;font:56px sans-serif;line-height:1.2;white-space:nowrap';
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 1500);
+  }
+  const randomThree = () => randomEmoji() + randomEmoji() + randomEmoji();
+  // the first 3 emoji of the answer, or '' if it has none
+  function firstThree(s) {
+    const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(String(s || ''))].map(x => x.segment) : [...String(s || '')];
+    return seg.filter(g => /\p{Extended_Pictographic}/u.test(g)).slice(0, 3).join('');
+  }
+  function showEmoji(text) {
+    if (!emojiOn || !document.body || Date.now() - lastEmoji < 1000) return;
+    lastEmoji = Date.now();
+    const key = gmGet('geminiKey', '');
+    text = (text || '').trim();
+    if (!key || typeof GM_xmlhttpRequest !== 'function' || text.split(/\s+/).length < 4) return emojiBurst(randomThree());
+    let done = false;
+    const finish = str => { if (done) return; done = true; emojiBurst(firstThree(str).length ? firstThree(str) : randomThree()); };
+    const timer = setTimeout(() => finish(''), 6000);   // never keep the screen waiting
+    const ask = m => {
+      while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
+      if (m >= GEMINI_MODELS.length || done) return finish('');
+      GM_xmlhttpRequest({
+        method: 'POST',
+        url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        data: JSON.stringify({
+          contents: [{ parts: [{ text: 'Pick exactly 3 emoji that together picture, visually, what this text is about (its subject or situation, not its grammar). Answer with the 3 emoji only.\n\nText:\n' + text.slice(0, 2000) }] }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { emoji: { type: 'STRING' } }, required: ['emoji'] } },
+        }),
+        timeout: 5000,
+        onload: r => {
+          try {
+            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) blockModel(GEMINI_MODELS[m]);
+            if (r.status !== 200) return ask(m + 1);   // limit, busy, retired model: the next one
+            clearTimeout(timer);
+            finish(JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text).emoji);
+          } catch (e) { clearTimeout(timer); finish(''); }
+        },
+        onerror: () => { clearTimeout(timer); finish(''); },
+        ontimeout: () => ask(m + 1),
+      });
+    };
+    ask(0);
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);

@@ -30,6 +30,9 @@ All notable changes to the scripts in this repository. Newest first.
 ### Apps Script quiz — 2026-12-12
 - quiz.gs: 10 questions a day; the rules due are chosen by level, the basics first (A1, then A2 … C2): if a level has nothing due, the next one comes in. In the same level, reviews before new rules. What does not fit stays due for the next days. The quiz page is white and black, for e-ink readers.
 
+### 1.69 — 2026-12-14
+- "Emoji on send": the 3 emoji are no longer random. Gemini reads the text you sent and picks 3 emoji that picture what it is about, using the same model chain as the grammar check (hydrogen, 3.8 flash, 3.6 flash, 3.5 flash-lite, 3.1 flash-lite; a model with its daily limit used up is skipped). With no Gemini key, a text under 4 words, or no answer in 6 seconds, the emoji are random as before.
+
 ### 1.68 — 2026-12-12
 - New: **Send text to quiz**. Your messages go as they are to your own quiz (apps-script/quiz.gs, Google Apps Script + spreadsheet); a Claude task finds the errors at night and writes the questions (apps-script/quiz-nightly-prompt.md). The quiz schedules the rules with FSRS-5 (default parameters, 90% retention; Again / Hard with the hint / Good / Easy with "Facile"; padroneggiata from 30 days of stability; every answer logged in the tab "Storico"), checks every answer at once, and lists the rules you master. Menu: Send text to quiz, Quiz URL, Quiz secret. Grammar check and Collect errors are unchanged.
 
