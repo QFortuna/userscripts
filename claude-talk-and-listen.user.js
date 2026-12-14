@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.69
+// @version      1.70
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -313,13 +313,19 @@
     lastEmoji = Date.now();
     const key = gmGet('geminiKey', '');
     text = (text || '').trim();
-    if (!key || typeof GM_xmlhttpRequest !== 'function' || text.split(/\s+/).length < 4) return emojiBurst(randomThree());
-    let done = false;
-    const finish = str => { if (done) return; done = true; emojiBurst(firstThree(str).length ? firstThree(str) : randomThree()); };
-    const timer = setTimeout(() => finish(''), 6000);   // never keep the screen waiting
+    if (!key) { toast('Emoji: random, no Gemini key (Tampermonkey menu)', 4000); return emojiBurst(randomThree()); }
+    if (typeof GM_xmlhttpRequest !== 'function' || text.split(/\s+/).length < 4) return emojiBurst(randomThree());
+    let done = false, why = '';
+    const finish = str => {
+      if (done) return; done = true;
+      const e = firstThree(str);
+      if (!e) toast('Emoji: random' + (why ? ' · ' + why : ''), 5000);   // says why Gemini did not answer
+      emojiBurst(e || randomThree());
+    };
+    const timer = setTimeout(() => { why = why || 'no answer in 12s'; finish(''); }, 12000);   // never keep the screen waiting
     const ask = m => {
       while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
-      if (m >= GEMINI_MODELS.length || done) return finish('');
+      if (m >= GEMINI_MODELS.length || done) { why = why || 'all models failed'; return finish(''); }
       GM_xmlhttpRequest({
         method: 'POST',
         url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
@@ -328,17 +334,17 @@
           contents: [{ parts: [{ text: 'Pick exactly 3 emoji that together picture, visually, what this text is about (its subject or situation, not its grammar). Answer with the 3 emoji only.\n\nText:\n' + text.slice(0, 2000) }] }],
           generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { emoji: { type: 'STRING' } }, required: ['emoji'] } },
         }),
-        timeout: 5000,
+        timeout: 6000,
         onload: r => {
           try {
             if (r.status === 429 && /PerDay/i.test(r.responseText || '')) blockModel(GEMINI_MODELS[m]);
-            if (r.status !== 200) return ask(m + 1);   // limit, busy, retired model: the next one
+            if (r.status !== 200) { why = GEMINI_MODELS[m].replace('gemini-', '') + ' ' + r.status; return ask(m + 1); }   // limit, busy, retired model: the next one
             clearTimeout(timer);
             finish(JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text).emoji);
-          } catch (e) { clearTimeout(timer); finish(''); }
+          } catch (e) { clearTimeout(timer); why = 'unreadable answer'; finish(''); }
         },
-        onerror: () => { clearTimeout(timer); finish(''); },
-        ontimeout: () => ask(m + 1),
+        onerror: () => { clearTimeout(timer); why = 'no connection'; finish(''); },
+        ontimeout: () => { why = GEMINI_MODELS[m].replace('gemini-', '') + ' timeout'; ask(m + 1); },
       });
     };
     ask(0);
