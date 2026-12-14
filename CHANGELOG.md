@@ -30,6 +30,9 @@ All notable changes to the scripts in this repository. Newest first.
 ### Apps Script quiz — 2026-12-12
 - quiz.gs: 10 questions a day; the rules due are chosen by level, the basics first (A1, then A2 … C2): if a level has nothing due, the next one comes in. In the same level, reviews before new rules. What does not fit stays due for the next days. The quiz page is white and black, for e-ink readers.
 
+### 1.75 — 2026-12-14
+- Emoji on send: only gemini-3.5-flash-lite, then gemini-3.1-flash-lite (the other models are left to the grammar check).
+
 ### 1.74 — 2026-12-14
 - With "Grammar check" off, the notices stay but say "Quiz: …" (not "Grammar check: …"), together with "Text sent to the quiz".
 

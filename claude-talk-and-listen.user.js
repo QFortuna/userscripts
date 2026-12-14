@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.74
+// @version      1.75
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -307,6 +307,7 @@
     const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(String(s || ''))].map(x => x.segment) : [...String(s || '')];
     return seg.filter(g => /\p{Extended_Pictographic}/u.test(g)).slice(0, 3).join('');
   }
+  const EMOJI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];   // the emoji use only the two light models, to leave the quota of the others to the grammar check
   function showEmoji(text) {
     if (!emojiOn || !document.body || Date.now() - lastEmoji < 1000) return;
     lastEmoji = Date.now();
@@ -318,12 +319,12 @@
     let why = '';
     const fail = () => toast('Emoji: no answer from Gemini' + (why ? ' · ' + why : ''), 6000);
     const ask = (m, tries) => {
-      while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
-      if (m >= GEMINI_MODELS.length) return fail();
-      const name = GEMINI_MODELS[m].replace('gemini-', '');
+      while (m < EMOJI_MODELS.length && isBlocked(EMOJI_MODELS[m])) m++;
+      if (m >= EMOJI_MODELS.length) return fail();
+      const name = EMOJI_MODELS[m].replace('gemini-', '');
       GM_xmlhttpRequest({
         method: 'POST',
-        url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
+        url: 'https://generativelanguage.googleapis.com/v1beta/models/' + EMOJI_MODELS[m] + ':generateContent',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
         data: JSON.stringify({
           contents: [{ parts: [{ text: 'Pick exactly 3 emoji that together picture, visually, what this text is about (its subject or situation, not its grammar). Answer with the 3 emoji only.\n\nText:\n' + text.slice(0, 2000) }] }],
@@ -333,7 +334,7 @@
         onload: r => {
           try {
             const perDay = r.status === 429 && /PerDay/i.test(r.responseText || '');
-            if (perDay) blockModel(GEMINI_MODELS[m]);
+            if (perDay) blockModel(EMOJI_MODELS[m]);
             if (r.status !== 200) {
               why = name + ' ' + r.status;
               if ((r.status === 429 || r.status >= 500) && !perDay && tries < 2) return setTimeout(() => ask(m, tries + 1), 2000 * (tries + 1));
