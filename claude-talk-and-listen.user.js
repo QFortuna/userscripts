@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip and error collection (to a Google Doc) with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.70
+// @version      1.71
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -40,7 +40,7 @@
   let speed = parseFloat(load('claude-tts-vel', '1')) || 1;
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
-  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, random as fallback), off by default
+  let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, never random), off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -292,7 +292,7 @@
   }
   // 3 emoji, big, in the middle of the screen, no background; shown when a message is sent.
   // Gemini looks at the text you sent and picks 3 emoji that picture what it is about (same model chain as the grammar check);
-  // with no key, a short text, or no answer in time, they are random
+  // never random: it waits for Gemini as long as it takes; if no model can answer, a toast says why and no emoji are shown
   let lastEmoji = 0;
   function emojiBurst(str) {
     if (!document.body) return;
@@ -302,7 +302,6 @@
     document.body.appendChild(d);
     setTimeout(() => d.remove(), 1500);
   }
-  const randomThree = () => randomEmoji() + randomEmoji() + randomEmoji();
   // the first 3 emoji of the answer, or '' if it has none
   function firstThree(s) {
     const seg = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(String(s || ''))].map(x => x.segment) : [...String(s || '')];
@@ -313,19 +312,15 @@
     lastEmoji = Date.now();
     const key = gmGet('geminiKey', '');
     text = (text || '').trim();
-    if (!key) { toast('Emoji: random, no Gemini key (Tampermonkey menu)', 4000); return emojiBurst(randomThree()); }
-    if (typeof GM_xmlhttpRequest !== 'function' || text.split(/\s+/).length < 4) return emojiBurst(randomThree());
-    let done = false, why = '';
-    const finish = str => {
-      if (done) return; done = true;
-      const e = firstThree(str);
-      if (!e) toast('Emoji: random' + (why ? ' · ' + why : ''), 5000);   // says why Gemini did not answer
-      emojiBurst(e || randomThree());
-    };
-    const timer = setTimeout(() => { why = why || 'no answer in 12s'; finish(''); }, 12000);   // never keep the screen waiting
-    const ask = m => {
+    if (!text) return;
+    if (!key) return toast('Emoji: no Gemini key (Tampermonkey menu)', 5000);
+    if (typeof GM_xmlhttpRequest !== 'function') return toast('Emoji: Tampermonkey request not allowed', 5000);
+    let why = '';
+    const fail = () => toast('Emoji: no answer from Gemini' + (why ? ' · ' + why : ''), 6000);
+    const ask = (m, tries) => {
       while (m < GEMINI_MODELS.length && isBlocked(GEMINI_MODELS[m])) m++;
-      if (m >= GEMINI_MODELS.length || done) { why = why || 'all models failed'; return finish(''); }
+      if (m >= GEMINI_MODELS.length) return fail();
+      const name = GEMINI_MODELS[m].replace('gemini-', '');
       GM_xmlhttpRequest({
         method: 'POST',
         url: 'https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODELS[m] + ':generateContent',
@@ -334,20 +329,26 @@
           contents: [{ parts: [{ text: 'Pick exactly 3 emoji that together picture, visually, what this text is about (its subject or situation, not its grammar). Answer with the 3 emoji only.\n\nText:\n' + text.slice(0, 2000) }] }],
           generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { emoji: { type: 'STRING' } }, required: ['emoji'] } },
         }),
-        timeout: 6000,
+        timeout: 60000,   // a slow model is waited for; only a real failure goes to the next one
         onload: r => {
           try {
-            if (r.status === 429 && /PerDay/i.test(r.responseText || '')) blockModel(GEMINI_MODELS[m]);
-            if (r.status !== 200) { why = GEMINI_MODELS[m].replace('gemini-', '') + ' ' + r.status; return ask(m + 1); }   // limit, busy, retired model: the next one
-            clearTimeout(timer);
-            finish(JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text).emoji);
-          } catch (e) { clearTimeout(timer); why = 'unreadable answer'; finish(''); }
+            const perDay = r.status === 429 && /PerDay/i.test(r.responseText || '');
+            if (perDay) blockModel(GEMINI_MODELS[m]);
+            if (r.status !== 200) {
+              why = name + ' ' + r.status;
+              if ((r.status === 429 || r.status >= 500) && !perDay && tries < 2) return setTimeout(() => ask(m, tries + 1), 2000 * (tries + 1));
+              return ask(m + 1, 0);   // limit, busy, retired model: the next one
+            }
+            const e = firstThree(JSON.parse(JSON.parse(r.responseText).candidates[0].content.parts[0].text).emoji);
+            if (!e) { why = name + ' gave no emoji'; return ask(m + 1, 0); }
+            emojiBurst(e);
+          } catch (e) { why = name + ' unreadable answer'; ask(m + 1, 0); }
         },
-        onerror: () => { clearTimeout(timer); why = 'no connection'; finish(''); },
-        ontimeout: () => { why = GEMINI_MODELS[m].replace('gemini-', '') + ' timeout'; ask(m + 1); },
+        onerror: () => { why = 'no connection'; fail(); },
+        ontimeout: () => { why = name + ' timeout'; ask(m + 1, 0); },
       });
     };
-    ask(0);
+    ask(0, 0);
   }
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
