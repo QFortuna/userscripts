@@ -30,6 +30,9 @@ All notable changes to the scripts in this repository. Newest first.
 ### Apps Script quiz — 2026-12-12
 - quiz.gs: 10 questions a day; the rules due are chosen by level, the basics first (A1, then A2 … C2): if a level has nothing due, the next one comes in. In the same level, reviews before new rules. What does not fit stays due for the next days. The quiz page is white and black, for e-ink readers.
 
+### 1.72 — 2026-12-14
+- Emoji on send: 10 s per model before the next one (was 60 s). A model whose daily limit is used up is remembered until 09:00 Rome time and skipped.
+
 ### 1.71 — 2026-12-14
 - Emoji on send: never random any more. It waits for Gemini as long as needed (60 s per model, with retries and the model chain); if nothing answers, a toast says why and no emoji are shown. Also works for short texts.
 
