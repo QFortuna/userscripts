@@ -30,6 +30,9 @@ All notable changes to the scripts in this repository. Newest first.
 ### Apps Script quiz — 2026-12-12
 - quiz.gs: 10 questions a day; the rules due are chosen by level, the basics first (A1, then A2 … C2): if a level has nothing due, the next one comes in. In the same level, reviews before new rules. What does not fit stays due for the next days. The quiz page is white and black, for e-ink readers.
 
+### 1.74 — 2026-12-14
+- With "Grammar check" off, the notices stay but say "Quiz: …" (not "Grammar check: …"), together with "Text sent to the quiz".
+
 ### 1.73 — 2026-12-14
 - Removed "Collect errors" (the Google Doc collection, with its Doc URL and Doc secret menu entries). Grammar check keeps showing the error on screen.
 - Fixed: with "Grammar check" off, its messages ("under 4 words, skipped", "message text not found") no longer appear when only "Send text to quiz" is on.

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.73
+// @version      1.74
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -462,9 +462,10 @@
     if (!grammarOn && !quizOn) return;
     if (Date.now() - lastCheck < 3000 && (!text || text === lastText)) return;   // Enter and click of the same send
     lastCheck = Date.now(); lastText = text;
-    // the grammar check says what happens at every step (a silent failure would be invisible); with it off, nothing about it is shown
-    if (!text) return grammarOn ? toast('Grammar check: message text not found') : undefined;
-    if (text.split(/\s+/).length < 4) return grammarOn ? toast('Grammar check: under 4 words, skipped') : undefined;
+    // every step says what happens (a silent failure would be invisible)
+    const who = grammarOn ? 'Grammar check' : 'Quiz';   // with the grammar check off, the notices are the quiz's own
+    if (!text) return toast(who + ': message text not found');
+    if (text.split(/\s+/).length < 4) return toast(who + ': under 4 words, skipped');
     if (quizOn) sendToQuiz(text);
     if (!grammarOn) return;
     const key = gmGet('geminiKey', '');
