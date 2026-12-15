@@ -422,9 +422,9 @@ function judge_(n, it, said) {
     'Accepted Italian versions:\n- ' + it.join('\n- ') + '\n' +
     'What the learner actually said (verbatim transcript, mistakes kept on purpose): ' + said + '\n\n' +
     'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
-    'A different but correct wording is fine; ignore capitalisation, punctuation and tiny transcription noise. ' +
+    'The accepted versions are only examples: a different wording is fine, and so are extra or missing words (for example a demonstrative or pronoun added) as long as the meaning is the same and the Italian is correct. Never mark wrong just because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
-    'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form; if right, an empty string.' }],
+    'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
     { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
 }
 
