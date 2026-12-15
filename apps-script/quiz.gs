@@ -130,6 +130,7 @@ function api_(d) {
     case 'scartaDomanda': return scarta_(String(d.id || ''));
     case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
     case 'lampoVoto': return withLock_(() => lampoVoto_(Number(d.riga), String(d.n || ''), d.ok === true));
+    case 'benchReport': return benchReport_();
     case 'lampoVoce': return lampoVoce_(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
@@ -426,6 +427,82 @@ function judge_(n, it, said) {
     'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
     { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
 }
+
+// ---------------------------------------------------------------- Gemini speed benchmark
+// Compares the response time of the two models used for the verdict, over 2 hours: every 10 minutes a tick asks each model
+// 3 verdict questions (order shuffled), times them and writes a row in the sheet tab "Bench".
+// Start from the Apps Script editor: run `benchStart` (the first time it asks for the permission to manage triggers).
+// Read the result: Settings page → "Benchmark Gemini", or run `benchReport` and open the log.
+const BENCH_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+const BENCH_MIN = 120, BENCH_STEP = 10, BENCH_PER_TICK = 3;
+const BENCH_CASES = [
+  ['Вчора я пішов у кіно.', 'Ieri sono andato al cinema.', 'Ieri ho andato al cinema.'],
+  ['Сподіваюся, ти прийдеш.', 'Spero che tu venga.', 'Spero che tu veni.'],
+  ['Я їду до Італії.', 'Vado in Italia.', 'Vado in Italia.']
+];
+
+function benchStart() {
+  benchStop();
+  const props = PropertiesService.getScriptProperties();
+  props.setProperty('BENCH_START', String(Date.now()));
+  const sh = benchSheet_(); sh.clear(); sh.appendRow(['ora', 'minuto', 'modello', 'ms', 'http', 'ok']);
+  ScriptApp.newTrigger('benchTick').timeBased().everyMinutes(BENCH_STEP).create();
+  benchTick();
+  Logger.log('Benchmark started: every ' + BENCH_STEP + ' min for ' + BENCH_MIN + ' min. Report: benchReport');
+}
+function benchStop() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'benchTick') ScriptApp.deleteTrigger(t); });
+}
+function benchSheet_() {
+  const ss = book_();
+  return ss.getSheetByName('Bench') || ss.insertSheet('Bench');
+}
+function benchTick() {
+  const props = PropertiesService.getScriptProperties();
+  const start = Number(props.getProperty('BENCH_START')) || 0;
+  const min = (Date.now() - start) / 60000;
+  if (!start || min > BENCH_MIN) { benchStop(); return; }
+  const key = props.getProperty('GEMINI_KEY');
+  const rows = [];
+  for (let i = 0; i < BENCH_PER_TICK; i++) {
+    const c = BENCH_CASES[i % BENCH_CASES.length];
+    const order = BENCH_MODELS.slice(); if (Math.random() < 0.5) order.reverse();
+    order.forEach(model => {
+      const t0 = Date.now();
+      let code = 0, ok = '';
+      try {
+        const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+          method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
+          payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text:
+            'A learner of Italian had to say this sentence in Italian.\nPrompt: ' + c[0] + '\nAccepted: ' + c[1] + '\nSaid: ' + c[2] +
+            '\nIs it grammatically correct and the same meaning? Answer with ok and a one-sentence explanation in Italian.' }] }],
+            generationConfig: { temperature: 0, responseMimeType: 'application/json',
+              responseSchema: { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] } } })
+        });
+        code = res.getResponseCode();
+        if (code === 200) { try { ok = JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text).ok === true ? 1 : 0; } catch (e) { ok = ''; } }
+      } catch (e) { code = -1; }
+      rows.push([Utilities.formatDate(new Date(), TZ, 'HH:mm:ss'), Math.round(min), model, Date.now() - t0, code, ok]);
+    });
+  }
+  const sh = benchSheet_();
+  sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setValues(rows);
+}
+function benchReport_() {
+  const sh = benchSheet_();
+  const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues() : [];
+  const win = [['0-60 min', 0, 60], ['60-90 min', 60, 90], ['90-120 min', 90, 121], ['tutto', 0, 9999]];
+  const q = (a, p) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; };
+  const out = [];
+  win.forEach(w => BENCH_MODELS.forEach(m => {
+    const r = v.filter(x => x[2] === m && x[1] >= w[1] && x[1] < w[2]);
+    const good = r.filter(x => x[4] === 200).map(x => Number(x[3]));
+    out.push({ finestra: w[0], modello: m, n: r.length, errori: r.length - good.length,
+      media: good.length ? Math.round(good.reduce((a, b) => a + b, 0) / good.length) : null, mediana: q(good, 0.5), p90: q(good, 0.9), min: good.length ? Math.min.apply(null, good) : null, max: good.length ? Math.max.apply(null, good) : null });
+  }));
+  return { righe: v.length, finito: !ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'benchTick'), risultati: out };
+}
+function benchReport() { Logger.log(JSON.stringify(benchReport_(), null, 1)); }
 
 // run once from the editor after adding GEMINI_KEY: it asks for the "connect to an external service" permission
 function testGemini() {

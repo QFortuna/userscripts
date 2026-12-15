@@ -556,6 +556,19 @@ function showSettings() {
   main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
   main.appendChild(msg);
+  var bench = el('div');
+  main.appendChild(el('button', { class: 'link', text: '\u23f1 Benchmark Gemini (risultati)', on: function () {
+    bench.textContent = 'Carico\u2026';
+    api('benchReport', {}).then(function (d) {
+      bench.innerHTML = '';
+      bench.appendChild(el('div', { class: 'dim', text: d.righe + ' misure \u00b7 ' + (d.finito ? 'finito' : 'in corso') + ' \u00b7 tempi in ms' }));
+      d.risultati.forEach(function (r) {
+        bench.appendChild(el('div', { class: 'verdict' }, [el('b', { text: r.finestra + ' \u00b7 ' + r.modello }),
+          el('div', { text: 'n ' + r.n + ' \u00b7 errori ' + r.errori + ' \u00b7 media ' + r.media + ' \u00b7 mediana ' + r.mediana + ' \u00b7 p90 ' + r.p90 + ' \u00b7 min ' + r.min + ' \u00b7 max ' + r.max })]));
+      });
+    }, function (e) { bench.textContent = 'Errore: ' + e.message; });
+  } }));
+  main.appendChild(bench);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
     var u = url.value.trim().replace(/[?#].*$/, ''), k = sec.value.trim(), l = lang.value.trim();
     if (!/^https:\/\/.+\/exec$/.test(u)) { msg.textContent = 'L\'URL deve cominciare con https:// e finire con /exec (non /dev).'; return; }
