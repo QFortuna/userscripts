@@ -130,7 +130,6 @@ function api_(d) {
     case 'scartaDomanda': return scarta_(String(d.id || ''));
     case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
     case 'lampoVoto': return withLock_(() => lampoVoto_(Number(d.riga), String(d.n || ''), d.ok === true));
-    case 'lampoProva': return lampoProva_();
     case 'lampoVoce': return lampoVoce_(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
@@ -426,56 +425,6 @@ function judge_(n, it, said) {
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
     'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
     { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
-}
-
-// text-only test of the verdict (no audio): the page's "Prova verdetto" button runs these cases
-const BUILD = '19:44';   // deploy time (Rome), shown next to the test button
-function lampoProva_() {
-  const C = [
-    ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],
-    ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri sono andato al cinema.'],
-    ['Мені подобаються яблука.', ['Mi piacciono le mele.'], 'Mi piace le mele.'],
-    ['Сподіваюся, ти прийдеш.', ['Spero che tu venga.'], 'Spero che tu veni.'],
-    ['Я їду до Італії.', ['Vado in Italia.'], 'Vado a Italia.'],
-    ['У мене є друзі.', ['Ho degli amici.'], 'Ho dei amici.'],
-    ['Якби в мене був час, я б прийшов.', ['Se avessi tempo, verrei.'], 'Se avrei tempo, verrei.'],
-    ['Я дуже голодний.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho una gran fame.'],
-    ['Я дуже голодний.', ['Ho molta fame.'], 'Grazie a tutti.'],
-    // correct, but worded differently: must be right
-    ['Я дуже голодний.', ['Ho molta fame.'], 'Ho una fame da lupi.'],
-    ['Мені потрібна твоя допомога.', ['Ho bisogno del tuo aiuto.'], 'Mi serve il tuo aiuto.'],
-    ['Я не знаю, де він живе.', ['Non so dove abita.'], 'Non so dove vive.'],
-    ['Ми вже поїли.', ['Abbiamo già mangiato.'], 'Abbiamo gia mangiato.'],
-    // real mistakes of different kinds: must be wrong
-    ['Вона вчора прийшла пізно.', ['Ieri è arrivata tardi.'], 'Ieri ha arrivato tardi.'],
-    ['Вона вчора прийшла пізно.', ['Ieri è arrivata tardi.'], 'Ieri è arrivato tardi.'],
-    ['Я люблю цю книжку.', ['Mi piace questo libro.', 'Amo questo libro.'], 'Mi piace questa libro.'],
-    ['Це моя сестра.', ['Questa è mia sorella.'], 'Questa è la mia sorella.'],
-    ['Я думаю, що він правий.', ['Penso che abbia ragione.'], 'Penso che ha ragione.'],
-    ['Дай мені це.', ['Dammelo.', 'Dammi questo.'], 'Dai me questo.'],
-    ['Ми їдемо у відпустку в серпні.', ['Andiamo in vacanza ad agosto.'], 'Andiamo in vacanza in agosto di mare.'],
-    ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato una nuova macchina.'],
-    ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato un macchina nuova.'],
-    ['Скільки це коштує?', ['Quanto costa?'], 'Quanto costa questo?'],
-    ['Скільки це коштує?', ['Quanto costa?'], 'Quanti costa?'],
-    ['Я хочу, щоб ти залишився.', ['Voglio che tu rimanga.'], 'Voglio che tu rimani.'],
-    ['Якби я знав, я б сказав.', ['Se l\'avessi saputo, l\'avrei detto.'], 'Se lo sapevo, lo dicevo.'],
-    ['Він багато працює.', ['Lavora molto.'], 'Lavora molti.'],
-    ['Ми з друзями йдемо в кіно.', ['Andiamo al cinema con gli amici.'], 'Andiamo al cinema con i amici.'],
-    ['Я ще не їв.', ['Non ho ancora mangiato.'], 'Ho non mangiato ancora.'],
-    // missing / extra required words: must be wrong
-    ['Я бачив Марію.', ['Ho visto Maria.'], 'Ho visto a Maria.'],
-    ['Він називається Марко.', ['Si chiama Marco.'], 'Chiama Marco.'],
-    ['Я з нього сміявся.', ['Ne ho riso.'], 'Ho riso.'],
-    ['Ми вчора зустрілися.', ['Ci siamo incontrati ieri.'], 'Siamo incontrati ieri.'],
-    ['Я купив яблука.', ['Ho comprato le mele.'], 'Ho comprato mele.'],
-    ['Я не маю грошей.', ['Non ho soldi.'], 'Ho soldi.'],
-    ['Я іду до лікаря.', ['Vado dal medico.'], 'Vado medico.'],
-    ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Voglio andare a casa mia.'],
-    ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Io voglio andare a casa.']
-  ];
-  const rs = C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
-  return { build: BUILD, rs: rs };
 }
 
 // run once from the editor after adding GEMINI_KEY: it asks for the "connect to an external service" permission
