@@ -429,12 +429,12 @@ function judge_(n, it, said) {
 }
 
 // ---------------------------------------------------------------- Gemini speed benchmark
-// Compares the response time of the two models used for the verdict, over 2 hours: every 10 minutes a tick asks each model
+// Compares the response time of the two models used for the verdict, over 1.5 hours: every 10 minutes a tick asks each model
 // 3 verdict questions (order shuffled), times them and writes a row in the sheet tab "Bench".
 // Start from the Apps Script editor: run `benchStart` (the first time it asks for the permission to manage triggers).
 // Read the result: Settings page → "Benchmark Gemini", or run `benchReport` and open the log.
 const BENCH_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
-const BENCH_MIN = 120, BENCH_STEP = 10, BENCH_PER_TICK = 3;
+const BENCH_MIN = 90, BENCH_STEP = 10, BENCH_PER_TICK = 3;
 const BENCH_CASES = [
   ['Вчора я пішов у кіно.', 'Ieri sono andato al cinema.', 'Ieri ho andato al cinema.'],
   ['Сподіваюся, ти прийдеш.', 'Spero che tu venga.', 'Spero che tu veni.'],
@@ -491,7 +491,7 @@ function benchTick() {
 function benchReport_() {
   const sh = benchSheet_();
   const v = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues() : [];
-  const win = [['0-60 min', 0, 60], ['60-90 min', 60, 90], ['90-120 min', 90, 121], ['tutto', 0, 9999]];
+  const win = [['0-30 min', 0, 30], ['30-60 min', 30, 60], ['60-90 min', 60, 91], ['tutto', 0, 9999]];
   const q = (a, p) => { a = a.slice().sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * a.length))] : null; };
   const out = [];
   win.forEach(w => BENCH_MODELS.forEach(m => {
