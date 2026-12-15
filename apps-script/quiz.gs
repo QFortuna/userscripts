@@ -439,7 +439,29 @@ function lampoProva_() {
     ['У мене є друзі.', ['Ho degli amici.'], 'Ho dei amici.'],
     ['Якби в мене був час, я б прийшов.', ['Se avessi tempo, verrei.'], 'Se avrei tempo, verrei.'],
     ['Я дуже голодний.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho una gran fame.'],
-    ['Я дуже голодний.', ['Ho molta fame.'], 'Grazie a tutti.']
+    ['Я дуже голодний.', ['Ho molta fame.'], 'Grazie a tutti.'],
+    // correct, but worded differently: must be right
+    ['Я дуже голодний.', ['Ho molta fame.'], 'Ho una fame da lupi.'],
+    ['Мені потрібна твоя допомога.', ['Ho bisogno del tuo aiuto.'], 'Mi serve il tuo aiuto.'],
+    ['Я не знаю, де він живе.', ['Non so dove abita.'], 'Non so dove vive.'],
+    ['Ми вже поїли.', ['Abbiamo già mangiato.'], 'Abbiamo gia mangiato.'],
+    // real mistakes of different kinds: must be wrong
+    ['Вона вчора прийшла пізно.', ['Ieri è arrivata tardi.'], 'Ieri ha arrivato tardi.'],
+    ['Вона вчора прийшла пізно.', ['Ieri è arrivata tardi.'], 'Ieri è arrivato tardi.'],
+    ['Я люблю цю книжку.', ['Mi piace questo libro.', 'Amo questo libro.'], 'Mi piace questa libro.'],
+    ['Це моя сестра.', ['Questa è mia sorella.'], 'Questa è la mia sorella.'],
+    ['Я думаю, що він правий.', ['Penso che abbia ragione.'], 'Penso che ha ragione.'],
+    ['Дай мені це.', ['Dammelo.', 'Dammi questo.'], 'Dai me questo.'],
+    ['Ми їдемо у відпустку в серпні.', ['Andiamo in vacanza ad agosto.'], 'Andiamo in vacanza in agosto di mare.'],
+    ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato una nuova macchina.'],
+    ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato un macchina nuova.'],
+    ['Скільки це коштує?', ['Quanto costa?'], 'Quanto costa questo?'],
+    ['Скільки це коштує?', ['Quanto costa?'], 'Quanti costa?'],
+    ['Я хочу, щоб ти залишився.', ['Voglio che tu rimanga.'], 'Voglio che tu rimani.'],
+    ['Якби я знав, я б сказав.', ['Se l\'avessi saputo, l\'avrei detto.'], 'Se lo sapevo, lo dicevo.'],
+    ['Він багато працює.', ['Lavora molto.'], 'Lavora molti.'],
+    ['Ми з друзями йдемо в кіно.', ['Andiamo al cinema con gli amici.'], 'Andiamo al cinema con i amici.'],
+    ['Я ще не їв.', ['Non ho ancora mangiato.'], 'Ho non mangiato ancora.']
   ];
   return C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
 }
