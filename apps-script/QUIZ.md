@@ -101,6 +101,6 @@ In Lampo, 🎤 Parla records you; the audio goes to `quiz.gs`, which asks `gemin
 
 One-time setup (works from a phone, in the Apps Script editor):
 1. Project Settings (gear) → Script Properties → Add: `GEMINI_KEY` = your key from Google AI Studio. Optional: `GEMINI_MODEL` to change the model.
-   For Whisper on Groq (better at keeping your mistakes): also add `GROQ_KEY` (free key from console.groq.com). Without it, Gemini transcribes.
+   Transcription: `ELEVEN_KEY` (ElevenLabs Scribe, first choice), else `GROQ_KEY` (Whisper hallucinates "Grazie a tutti" on silence), else Gemini.
 2. The new permission "connect to an external service" must be accepted once: in the editor pick the function `testGemini` → Run → Review permissions → Allow. Without this, the web app answers with a permission error.
 The key is only in Script Properties, never on the public page.

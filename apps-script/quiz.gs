@@ -373,10 +373,20 @@ function gemini_(parts, schema) {
   return JSON.parse(t.map(p => p.text || '').join(''));
 }
 
-// Verbatim transcript. With GROQ_KEY: Whisper on Groq (an acoustic model, no instructions, language fixed to Italian: it has
+// Verbatim transcript. With ELEVEN_KEY: ElevenLabs Scribe (first choice). Else with GROQ_KEY: Whisper on Groq (an acoustic model, no instructions, language fixed to Italian: it has
 // no reason to "fix" you). Without it: Gemini with a strict verbatim prompt.
 function transcribe_(audio, mime) {
   const props = PropertiesService.getScriptProperties();
+  const ek = props.getProperty('ELEVEN_KEY');
+  if (ek) {
+    const res = UrlFetchApp.fetch('https://api.elevenlabs.io/v1/speech-to-text', {
+      method: 'post', muteHttpExceptions: true, headers: { 'xi-api-key': ek },
+      payload: { file: Utilities.newBlob(Utilities.base64Decode(audio), mime, 'voce.wav'),
+                 model_id: props.getProperty('ELEVEN_MODEL') || 'scribe_v1', language_code: 'ita', tag_audio_events: 'false', diarize: 'false' }
+    });
+    if (res.getResponseCode() !== 200) throw new Error('ElevenLabs ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+    return JSON.parse(res.getContentText()).text || '';
+  }
   const gk = props.getProperty('GROQ_KEY');
   if (gk) {
     const res = UrlFetchApp.fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
