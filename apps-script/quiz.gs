@@ -424,12 +424,12 @@ function judge_(n, it, said) {
     'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
     'The accepted versions are only examples: a different wording is fine, and so is an optional extra word (e.g. a demonstrative or pronoun) when the sentence stays fully correct and keeps the same meaning. But a word the grammar requires must be there (article, preposition, clitic such as si or ne, auxiliary, negation), and a word that does not belong must not be there (e.g. an extra preposition: "ho visto a Maria"): each of those is a mistake. Never mark wrong only because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
-    'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
+    'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string. Write the explanation carefully and plainly: only ' + lingua + ' words in its own alphabet, plus the Italian words in Latin letters, no other scripts or symbols, every word spelled correctly; keep it under 25 words.' }],
     { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
 }
 
 // text-only test of the verdict (no audio): the page's "Prova verdetto" button runs these cases
-const BUILD = '19:40';   // deploy time (Rome), shown next to the test button
+const BUILD = '19:42';   // deploy time (Rome), shown next to the test button
 function lampoProva_() {
   const C = [
     ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],

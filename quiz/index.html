@@ -533,11 +533,11 @@ function showSettings() {
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
   main.appendChild(msg);
   var prova = el('div');
-  main.appendChild(el('button', { class: 'link', text: '\ud83e\uddea Prova verdetto (senza dettare) \u00b7 pagina 19:40', on: function () {
+  main.appendChild(el('button', { class: 'link', text: '\ud83e\uddea Prova verdetto (senza dettare) \u00b7 pagina 19:42', on: function () {
     prova.textContent = 'Provo\u2026';
     api('lampoProva', {}).then(function (d) {
       var rs = d.rs || d; prova.innerHTML = '';
-      prova.appendChild(el('div', { class: 'dim', text: 'Server: ' + (d.build || 'vecchio') + ' \u00b7 pagina: 19:40' }));
+      prova.appendChild(el('div', { class: 'dim', text: 'Server: ' + (d.build || 'vecchio') + ' \u00b7 pagina: 19:42' }));
       rs.forEach(function (r) { prova.appendChild(el('div', { class: 'verdict' }, [el('div', { class: 'dim', text: r.n + ' \u2192 ' + r.it }), el('div', { text: '\u201c' + r.said + '\u201d' }),
         el('b', { text: r.ok ? '\u2713 Giusto' : '\u2717 Sbagliato' }), r.spiegazione ? el('div', { text: r.spiegazione }) : null])); });
     }, function (e) { prova.textContent = 'Errore: ' + e.message; });
