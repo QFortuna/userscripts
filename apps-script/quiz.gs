@@ -422,7 +422,7 @@ function judge_(n, it, said) {
     'Accepted Italian versions:\n- ' + it.join('\n- ') + '\n' +
     'What the learner actually said (verbatim transcript, mistakes kept on purpose): ' + said + '\n\n' +
     'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
-    'The accepted versions are only examples: a different wording is fine, and so are extra or missing words (for example a demonstrative or pronoun added) as long as the meaning is the same and the Italian is correct. Never mark wrong just because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
+    'The accepted versions are only examples: a different wording is fine, and so is an optional extra word (e.g. a demonstrative or pronoun) when the sentence stays fully correct and keeps the same meaning. But a word the grammar requires must be there (article, preposition, clitic such as si or ne, auxiliary, negation), and a word that does not belong must not be there (e.g. an extra preposition: "ho visto a Maria"): each of those is a mistake. Never mark wrong only because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
     'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
     { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
@@ -461,7 +461,17 @@ function lampoProva_() {
     ['Якби я знав, я б сказав.', ['Se l\'avessi saputo, l\'avrei detto.'], 'Se lo sapevo, lo dicevo.'],
     ['Він багато працює.', ['Lavora molto.'], 'Lavora molti.'],
     ['Ми з друзями йдемо в кіно.', ['Andiamo al cinema con gli amici.'], 'Andiamo al cinema con i amici.'],
-    ['Я ще не їв.', ['Non ho ancora mangiato.'], 'Ho non mangiato ancora.']
+    ['Я ще не їв.', ['Non ho ancora mangiato.'], 'Ho non mangiato ancora.'],
+    // missing / extra required words: must be wrong
+    ['Я бачив Марію.', ['Ho visto Maria.'], 'Ho visto a Maria.'],
+    ['Він називається Марко.', ['Si chiama Marco.'], 'Chiama Marco.'],
+    ['Я з нього сміявся.', ['Ne ho riso.'], 'Ho riso.'],
+    ['Ми вчора зустрілися.', ['Ci siamo incontrati ieri.'], 'Siamo incontrati ieri.'],
+    ['Я купив яблука.', ['Ho comprato le mele.'], 'Ho comprato mele.'],
+    ['Я не маю грошей.', ['Non ho soldi.'], 'Ho soldi.'],
+    ['Я іду до лікаря.', ['Vado dal medico.'], 'Vado medico.'],
+    ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Voglio andare a casa mia.'],
+    ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Io voglio andare a casa.']
   ];
   return C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
 }
