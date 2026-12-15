@@ -62,7 +62,7 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on">Quiz</button><button id="tRegole">Regole</button><button id="tSet">Impostazioni</button><span class="count" id="count"></span></nav>
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">⚡ Lampo</button><button id="tRegole">Regole</button><button id="tSet">Impostazioni</button><span class="count" id="count"></span></nav>
   <div id="main" class="card">Carico…</div>
 </div>
 <div id="banner" hidden></div>
@@ -311,7 +311,7 @@ function finish() {
 var LAMPO_SECONDS = 7;
 var LZ = null;
 function startLampo(ids) {
-  KEYS = null; LZ = null;
+  KEYS = null; LZ = null; lampoForget(); tab('lampo');
   clear(); document.getElementById('count').textContent = ''; main.textContent = 'Carico…';
   call('apiLampo', [ids || []], function (r) {
     clear();
@@ -324,9 +324,36 @@ function startLampo(ids) {
     lampoShow();
   }, fail);
 }
+// the run survives a refresh: saved in localStorage (same day only), resumed from the Lampo tab or on load
+function lampoSave() {
+  try {
+    var u = [], idx = function (f) { var k = u.indexOf(f); if (k < 0) { u.push(f); k = u.length - 1; } return k; };
+    var list = LZ.list.map(idx), back = LZ.back.map(idx);
+    localStorage.setItem('quiz.lampo', JSON.stringify({ day: new Date().toDateString(), u: u, list: list, back: back, i: LZ.i, ok: LZ.ok, n: LZ.n, ids: LZ.ids }));
+  } catch (e) {}
+}
+function lampoForget() { try { localStorage.removeItem('quiz.lampo'); } catch (e) {} }
+function lampoSaved() {
+  try {
+    var d = JSON.parse(localStorage.getItem('quiz.lampo') || 'null');
+    if (!d || d.day !== new Date().toDateString() || d.i >= d.list.length) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function lampoResume(d) {
+  KEYS = null; if (LZ) clearTimeout(LZ.t);
+  LZ = { list: d.list.map(function (k) { return d.u[k]; }), i: d.i, ok: d.ok, n: d.n, back: d.back.map(function (k) { return d.u[k]; }), ids: d.ids || [] };
+  tab('lampo'); lampoShow();
+}
+function openLampo() {
+  if (LZ) return;
+  var d = lampoSaved();
+  if (d) lampoResume(d); else startLampo([]);
+}
 function lampoShow() {
   var f = LZ.list[LZ.i];
   if (!f) return lampoEnd();
+  lampoSave();
   clear();
   document.getElementById('count').textContent = '⚡ ' + (LZ.i + 1) + ' / ' + LZ.list.length;
   var prev = LZ.list[LZ.i - 1];
@@ -364,6 +391,7 @@ function lampoShow() {
   };
 }
 function lampoEnd() {
+  lampoForget();
   clear(); document.getElementById('count').textContent = '';
   main.appendChild(el('div', { class: 'q', text: 'Lampo: ' + LZ.ok + ' su ' + LZ.n + ' giuste al primo colpo.' }));
   if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
@@ -431,9 +459,10 @@ function showRules() {
 
 function tab(which) {
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
+  document.getElementById('tLampo').className = which === 'lampo' ? 'on' : '';
   document.getElementById('tRegole').className = which === 'regole' ? 'on' : '';
   document.getElementById('tSet').className = which === 'set' ? 'on' : '';
-  if (which !== 'quiz') document.getElementById('count').textContent = '';
+  if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
 }
 
 // ---- settings: URL of quiz.gs, secret, native language. Kept in localStorage, never in the page address.
@@ -483,8 +512,9 @@ function showSettings() {
 }
 
 document.getElementById('tQuiz').onclick = startQuiz;
+document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-if (CFG.url && CFG.secret) startQuiz(); else showSettings();
+if (CFG.url && CFG.secret) { var sv = lampoSaved(); if (sv) lampoResume(sv); else startQuiz(); } else showSettings();
 </script></body></html>
