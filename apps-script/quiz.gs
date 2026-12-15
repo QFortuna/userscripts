@@ -373,19 +373,36 @@ function gemini_(parts, schema) {
   return JSON.parse(t.map(p => p.text || '').join(''));
 }
 
+// Verbatim transcript. With GROQ_KEY: Whisper on Groq (an acoustic model, no instructions, language fixed to Italian: it has
+// no reason to "fix" you). Without it: Gemini with a strict verbatim prompt.
+function transcribe_(audio, mime) {
+  const props = PropertiesService.getScriptProperties();
+  const gk = props.getProperty('GROQ_KEY');
+  if (gk) {
+    const res = UrlFetchApp.fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+      method: 'post', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + gk },
+      payload: { file: Utilities.newBlob(Utilities.base64Decode(audio), mime, 'voce.wav'),
+                 model: props.getProperty('GROQ_MODEL') || 'whisper-large-v3', language: 'it', temperature: '0', response_format: 'json' }
+    });
+    if (res.getResponseCode() !== 200) throw new Error('Groq ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 200));
+    return JSON.parse(res.getContentText()).text || '';
+  }
+  return gemini_([
+    { text: 'Transcribe this audio word for word, in the language spoken (it should be Italian, but the speaker may be a learner). ' +
+            'Do NOT correct anything: keep every grammar mistake, wrong word, wrong ending, hesitation word and repetition exactly as said. ' +
+            'Do not translate, do not add punctuation to fix meaning. If there is no speech, return an empty string.' },
+    { inline_data: { mime_type: mime, data: audio } }
+  ], { type: 'OBJECT', properties: { trascrizione: { type: 'STRING' } }, required: ['trascrizione'] }).trascrizione;
+}
+
 function lampoVoce_(riga, n, audio, mime) {
   if (!audio || audio.length > VOICE_MAX_B64) throw new Error('Audio mancante o troppo lungo.');
   const sh = book_().getSheetByName('Lampo');
   if (!(riga >= 2 && riga <= sh.getLastRow()) || String(sh.getRange(riga, 2).getValue()) !== n) throw new Error('Frase non trovata: ricarica il Lampo.');
   let it = [];
   try { it = JSON.parse(sh.getRange(riga, 3).getValue()); } catch (e) { it = [String(sh.getRange(riga, 3).getValue())]; }
-  const tr = gemini_([
-    { text: 'Transcribe this audio word for word, in the language spoken (it should be Italian, but the speaker may be a learner). ' +
-            'Do NOT correct anything: keep every grammar mistake, wrong word, wrong ending, hesitation word and repetition exactly as said. ' +
-            'Do not translate, do not add punctuation to fix meaning. If there is no speech, return an empty string.' },
-    { inline_data: { mime_type: mime, data: audio } }
-  ], { type: 'OBJECT', properties: { trascrizione: { type: 'STRING' } }, required: ['trascrizione'] });
-  const said = String(tr.trascrizione || '').trim();
+  const tr = transcribe_(audio, mime);
+  const said = String(tr || '').trim();
   if (!said) return { trascrizione: '', ok: false, spiegazione: 'Non ho sentito niente.' };
   const lingua = setting_(LANG_KEY) || 'italiano';
   const v = gemini_([{ text:
