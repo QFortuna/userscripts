@@ -417,7 +417,7 @@ function lampoVoce_(riga, n, audio, mime) {
 const JUDGE_SCHEMA = { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] };
 function judgePrompt_(n, it, said) {
   const lingua = setting_(LANG_KEY) || 'italiano';
-  return
+  return (
     'A learner of Italian had to say this sentence aloud in Italian.\n' +
     'Prompt (' + lingua + '): ' + n + '\n' +
     'Accepted Italian versions:\n- ' + it.join('\n- ') + '\n' +
@@ -425,7 +425,7 @@ function judgePrompt_(n, it, said) {
     'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
     'The accepted versions are only examples: a different wording is fine, and so is an optional extra word (e.g. a demonstrative or pronoun) when the sentence stays fully correct and keeps the same meaning. But a word the grammar requires must be there (article, preposition, clitic such as si or ne, auxiliary, negation), and a word that does not belong must not be there (e.g. an extra preposition: "ho visto a Maria"): each of those is a mistake. Never mark wrong only because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
-    'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.';
+    'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.');
 }
 function judge_(n, it, said) {
   return gemini_([{ text: judgePrompt_(n, it, said) }], JUDGE_SCHEMA);
