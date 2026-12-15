@@ -462,15 +462,23 @@ function showSettings() {
     localStorage.setItem('quiz.url', u); localStorage.setItem('quiz.secret', k);
     if (!keep) localStorage.setItem('quiz.lingua', l);
     msg.textContent = 'Controllo…'; save.disabled = true;
-    api('impostazioni', keep ? {} : { lingua: l }).then(function (d) { if (keep && d && d.lingua) localStorage.setItem('quiz.lingua', d.lingua); startQuiz(); }, function (e) {
+    api('impostazioni', keep ? {} : { lingua: l }).then(function (d) {
+      if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni: quiz.gs è una versione vecchia (nessun campo "lingua" nella risposta). Salvato solo in questo browser.'; return; }
+      if (!keep && d.lingua !== l) { save.disabled = false; msg.textContent = 'Il server ha risposto «' + d.lingua + '» invece di «' + l + '»: la lingua non è stata scritta nel foglio.'; return; }
+      if (keep && d.lingua) localStorage.setItem('quiz.lingua', d.lingua);
+      startQuiz();
+    }, function (e) {
       save.disabled = false; msg.textContent = e.message + ' Salvato lo stesso: correggi e riprova.';
     });
   } });
   main.appendChild(el('div', { class: 'row' }, [save, configured ? el('button', { class: 'btn ghost', text: 'Annulla', on: startQuiz }) : null]));
   if (configured) {   // the language lives in the sheet: show the one from there (it may have been changed from another device)
     api('impostazioni').then(function (d) {
-      if (document.getElementById('sLang') === lang && lang.value === CFG.lingua) { lang.value = d.lingua || ''; localStorage.setItem('quiz.lingua', lang.value); }
-    }, function () {});
+      if (document.getElementById('sLang') !== lang) return;
+      if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua: quiz.gs è una versione vecchia.'; return; }
+      if (d.lingua === '' && lang.value) { msg.textContent = 'Nel foglio la lingua è vuota: premi Salva per scriverla.'; return; }
+      if (lang.value === CFG.lingua) { lang.value = d.lingua; localStorage.setItem('quiz.lingua', lang.value); }
+    }, function (e) { msg.textContent = 'Non riesco a leggere la lingua dal server: ' + e.message; });
   }
 }
 
