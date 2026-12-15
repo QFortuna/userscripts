@@ -503,7 +503,7 @@ function benchReport_() {
     out.push({ finestra: w[0], modello: m, n: r.length, errori: r.length - good.length,
       media: good.length ? Math.round(good.reduce((a, b) => a + b, 0) / good.length) : null, mediana: q(good, 0.5), p90: q(good, 0.9), min: good.length ? Math.min.apply(null, good) : null, max: good.length ? Math.max.apply(null, good) : null });
   }));
-  return { righe: v.length, finito: !ScriptApp.getProjectTriggers().some(t => t.getHandlerFunction() === 'benchTick'), risultati: out };
+  return { righe: v.length, finito: (Date.now() - (Number(PropertiesService.getScriptProperties().getProperty('BENCH_START')) || 0)) / 60000 > BENCH_MIN, risultati: out };   // no ScriptApp here: the web app may lack the trigger permission
 }
 function benchReport() { Logger.log(JSON.stringify(benchReport_(), null, 1)); }
 
