@@ -361,15 +361,12 @@ function lampoShow() {
   var prev = LZ.list[LZ.i - 1];
   if (!prev || prev.regola.id !== f.regola.id) main.appendChild(el('div', { class: 'dim', text: f.regola.nome }));
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
-  var bar = el('div', { class: 'timer' }, [el('div', { style: 'animation-duration:' + LAMPO_SECONDS + 's' })]);
-  main.appendChild(bar);
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
   var shown = false, rec = null, voice = el('div');
   var reveal = function () {
     if (shown) return; shown = true; clearTimeout(LZ.t);
     if (rec) { rec.stop(); rec = null; }
-    bar.remove();
     box.appendChild(voice);
     box.appendChild(el('div', { class: 'lampo-it', text: f.it[0] }));
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' · ') }));
@@ -397,7 +394,6 @@ function lampoShow() {
     };
     actions.appendChild(mic);
   }
-  LZ.t = setTimeout(reveal, LAMPO_SECONDS * 1000);
   LZ.keys = function (e) {
     if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
     else if (shown && e.key === '1') { e.preventDefault(); grade(true); }
