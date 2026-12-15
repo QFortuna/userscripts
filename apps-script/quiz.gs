@@ -414,9 +414,10 @@ function lampoVoce_(riga, n, audio, mime) {
   return { trascrizione: said, ok: v.ok === true, spiegazione: String(v.spiegazione || '') };
 }
 
-function judge_(n, it, said) {
+const JUDGE_SCHEMA = { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] };
+function judgePrompt_(n, it, said) {
   const lingua = setting_(LANG_KEY) || 'italiano';
-  return gemini_([{ text:
+  return
     'A learner of Italian had to say this sentence aloud in Italian.\n' +
     'Prompt (' + lingua + '): ' + n + '\n' +
     'Accepted Italian versions:\n- ' + it.join('\n- ') + '\n' +
@@ -424,21 +425,26 @@ function judge_(n, it, said) {
     'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
     'The accepted versions are only examples: a different wording is fine, and so is an optional extra word (e.g. a demonstrative or pronoun) when the sentence stays fully correct and keeps the same meaning. But a word the grammar requires must be there (article, preposition, clitic such as si or ne, auxiliary, negation), and a word that does not belong must not be there (e.g. an extra preposition: "ho visto a Maria"): each of those is a mistake. Never mark wrong only because it differs from the accepted versions. Ignore capitalisation, punctuation, missing accents and tiny transcription noise. ' +
     'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
-    'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.' }],
-    { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
+    'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.';
+}
+function judge_(n, it, said) {
+  return gemini_([{ text: judgePrompt_(n, it, said) }], JUDGE_SCHEMA);
 }
 
 // ---------------------------------------------------------------- Gemini speed benchmark
 // Compares the response time of the two models used for the verdict, over 1.5 hours: every 10 minutes a tick asks each model
-// 3 verdict questions (order shuffled), times them and writes a row in the sheet tab "Bench".
+// 3 real verdict requests (order shuffled), times them and writes a row in the sheet tab "Bench".
 // Start from the Apps Script editor: run `benchStart` (the first time it asks for the permission to manage triggers).
 // Read the result: Settings page → "Benchmark Gemini", or run `benchReport` and open the log.
 const BENCH_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const BENCH_MIN = 90, BENCH_STEP = 10, BENCH_PER_TICK = 3;
-const BENCH_CASES = [
-  ['Вчора я пішов у кіно.', 'Ieri sono andato al cinema.', 'Ieri ho andato al cinema.'],
-  ['Сподіваюся, ти прийдеш.', 'Spero che tu venga.', 'Spero che tu veni.'],
-  ['Я їду до Італії.', 'Vado in Italia.', 'Vado in Italia.']
+const BENCH_CASES = [   // same job as the real verdict: same prompt, same schema, same size
+  ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],
+  ['Сподіваюся, ти прийдеш.', ['Spero che tu venga.'], 'Spero che tu veni.'],
+  ['Я дуже голодний.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho una gran fame.'],
+  ['Якби в мене був час, я б прийшов.', ['Se avessi tempo, verrei.'], 'Se avrei tempo, verrei.'],
+  ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato una nuova macchina.'],
+  ['Я бачив Марію.', ['Ho visto Maria.'], 'Ho visto a Maria.']
 ];
 
 function benchStart() {
@@ -473,11 +479,8 @@ function benchTick() {
       try {
         const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
           method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { 'x-goog-api-key': key },
-          payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text:
-            'A learner of Italian had to say this sentence in Italian.\nPrompt: ' + c[0] + '\nAccepted: ' + c[1] + '\nSaid: ' + c[2] +
-            '\nIs it grammatically correct and the same meaning? Answer with ok and a one-sentence explanation in Italian.' }] }],
-            generationConfig: { temperature: 0, responseMimeType: 'application/json',
-              responseSchema: { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] } } })
+          payload: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: judgePrompt_(c[0], c[1], c[2]) }] }],
+            generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: JUDGE_SCHEMA } })
         });
         code = res.getResponseCode();
         if (code === 200) { try { ok = JSON.parse(JSON.parse(res.getContentText()).candidates[0].content.parts[0].text).ok === true ? 1 : 0; } catch (e) { ok = ''; } }
