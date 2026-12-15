@@ -76,6 +76,6 @@ jobs:
           clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "${GITHUB_SHA::7} ${GITHUB_REPOSITORY}"
           clasp deployments
 
-      - name: Save the refreshed login (log only, no secret)
+      - name: Remove the login file
         if: always()
         run: rm -f "$HOME/.clasprc.json"
