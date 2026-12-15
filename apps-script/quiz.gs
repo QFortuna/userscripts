@@ -431,15 +431,15 @@ function judge_(n, it, said) {
 // text-only test of the verdict (no audio): the page's "Prova verdetto" button runs these cases
 function lampoProva_() {
   const C = [
-    ['Вчера я пошёл в кино.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],
-    ['Вчера я пошёл в кино.', ['Ieri sono andato al cinema.'], 'Ieri sono andato al cinema.'],
-    ['Мне нравятся яблоки.', ['Mi piacciono le mele.'], 'Mi piace le mele.'],
-    ['Надеюсь, ты придёшь.', ['Spero che tu venga.'], 'Spero che tu veni.'],
-    ['Я еду в Италию.', ['Vado in Italia.'], 'Vado a Italia.'],
-    ['У меня есть друзья.', ['Ho degli amici.'], 'Ho dei amici.'],
-    ['Если бы у меня было время, я бы пришёл.', ['Se avessi tempo, verrei.'], 'Se avrei tempo, verrei.'],
-    ['Я очень голоден.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho una gran fame.'],
-    ['Я очень голоден.', ['Ho molta fame.'], 'Grazie a tutti.']
+    ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],
+    ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri sono andato al cinema.'],
+    ['Мені подобаються яблука.', ['Mi piacciono le mele.'], 'Mi piace le mele.'],
+    ['Сподіваюся, ти прийдеш.', ['Spero che tu venga.'], 'Spero che tu veni.'],
+    ['Я їду до Італії.', ['Vado in Italia.'], 'Vado a Italia.'],
+    ['У мене є друзі.', ['Ho degli amici.'], 'Ho dei amici.'],
+    ['Якби в мене був час, я б прийшов.', ['Se avessi tempo, verrei.'], 'Se avrei tempo, verrei.'],
+    ['Я дуже голодний.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho una gran fame.'],
+    ['Я дуже голодний.', ['Ho molta fame.'], 'Grazie a tutti.']
   ];
   return C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
 }
