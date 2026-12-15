@@ -429,6 +429,7 @@ function judge_(n, it, said) {
 }
 
 // text-only test of the verdict (no audio): the page's "Prova verdetto" button runs these cases
+const BUILD = '19:40';   // deploy time (Rome), shown next to the test button
 function lampoProva_() {
   const C = [
     ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.'],
@@ -473,7 +474,8 @@ function lampoProva_() {
     ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Voglio andare a casa mia.'],
     ['Я хочу піти додому.', ['Voglio andare a casa.'], 'Io voglio andare a casa.']
   ];
-  return C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
+  const rs = C.map(c => { const v = judge_(c[0], c[1], c[2]); return { n: c[0], it: c[1][0], said: c[2], ok: v.ok === true, spiegazione: String(v.spiegazione || '') }; });
+  return { build: BUILD, rs: rs };
 }
 
 // run once from the editor after adding GEMINI_KEY: it asks for the "connect to an external service" permission
