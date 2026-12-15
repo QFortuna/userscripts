@@ -94,3 +94,12 @@ On the page: **Ho ragione io** (your answer was right too: accepted from then on
 - Read the questions aloud, to train listening and speaking.
 - Fit the FSRS parameters to you from "Storico" after a few hundred answers.
 - `setup` could create "Catalogo" itself.
+
+## Lampo voice check (Gemini)
+
+In Lampo, 🎤 Parla records you; the audio goes to `quiz.gs`, which asks `gemini-3.1-flash-lite` for a verbatim transcript (mistakes kept), then compares it with the accepted Italian sentences and returns transcript, verdict and a short explanation. "Detto giusto" / "Sbagliato" stay as the manual grade.
+
+One-time setup (works from a phone, in the Apps Script editor):
+1. Project Settings (gear) → Script Properties → Add: `GEMINI_KEY` = your key from Google AI Studio. Optional: `GEMINI_MODEL` to change the model.
+2. The new permission "connect to an external service" must be accepted once: in the editor pick the function `testGemini` → Run → Review permissions → Allow. Without this, the web app answers with a permission error.
+The key is only in Script Properties, never on the public page.

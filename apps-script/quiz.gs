@@ -130,6 +130,7 @@ function api_(d) {
     case 'scartaDomanda': return scarta_(String(d.id || ''));
     case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
     case 'lampoVoto': return withLock_(() => lampoVoto_(Number(d.riga), String(d.n || ''), d.ok === true));
+    case 'lampoVoce': return lampoVoce_(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
       return { lingua: setting_(LANG_KEY) };
@@ -343,6 +344,67 @@ function lampoVoto_(riga, n, ok) {
   const giuste = Number(sh.getRange(riga, 5).getValue()) || 0;
   sh.getRange(riga, 4, 1, 2).setValues([ok ? ['', giuste + 1] : [1, 0]]);   // a miss starts the count again
   return { ok: true };
+}
+
+// ---- Lampo, voice check. The page records you, sends the audio here; the Gemini key stays in Script Properties
+// (GEMINI_KEY, never on the public page). Two calls: 1) a verbatim transcript of the audio alone (the model does not know
+// the target, so it cannot "fix" your grammar), 2) a text-only comparison with the accepted Italian sentences.
+const GEMINI_MODEL_DEFAULT = 'gemini-3.1-flash-lite';
+const VOICE_MAX_B64 = 3000000;   // about 2 MB of audio: far more than a sentence
+
+function gemini_(parts, schema) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('GEMINI_KEY');
+  if (!key) throw new Error('Manca GEMINI_KEY nelle Script Properties.');
+  const model = props.getProperty('GEMINI_MODEL') || GEMINI_MODEL_DEFAULT;
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify({
+      contents: [{ role: 'user', parts: parts }],
+      generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema }
+    })
+  });
+  const code = res.getResponseCode();
+  if (code !== 200) throw new Error('Gemini ' + code + ': ' + res.getContentText().slice(0, 200));
+  const j = JSON.parse(res.getContentText());
+  const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+  if (!t || !t.length) throw new Error('Gemini: risposta vuota');
+  return JSON.parse(t.map(p => p.text || '').join(''));
+}
+
+function lampoVoce_(riga, n, audio, mime) {
+  if (!audio || audio.length > VOICE_MAX_B64) throw new Error('Audio mancante o troppo lungo.');
+  const sh = book_().getSheetByName('Lampo');
+  if (!(riga >= 2 && riga <= sh.getLastRow()) || String(sh.getRange(riga, 2).getValue()) !== n) throw new Error('Frase non trovata: ricarica il Lampo.');
+  let it = [];
+  try { it = JSON.parse(sh.getRange(riga, 3).getValue()); } catch (e) { it = [String(sh.getRange(riga, 3).getValue())]; }
+  const tr = gemini_([
+    { text: 'Transcribe this audio word for word, in the language spoken (it should be Italian, but the speaker may be a learner). ' +
+            'Do NOT correct anything: keep every grammar mistake, wrong word, wrong ending, hesitation word and repetition exactly as said. ' +
+            'Do not translate, do not add punctuation to fix meaning. If there is no speech, return an empty string.' },
+    { inline_data: { mime_type: mime, data: audio } }
+  ], { type: 'OBJECT', properties: { trascrizione: { type: 'STRING' } }, required: ['trascrizione'] });
+  const said = String(tr.trascrizione || '').trim();
+  if (!said) return { trascrizione: '', ok: false, spiegazione: 'Non ho sentito niente.' };
+  const lingua = setting_(LANG_KEY) || 'italiano';
+  const v = gemini_([{ text:
+    'A learner of Italian had to say this sentence aloud in Italian.\n' +
+    'Prompt (' + lingua + '): ' + n + '\n' +
+    'Accepted Italian versions:\n- ' + it.join('\n- ') + '\n' +
+    'What the learner actually said (verbatim transcript, mistakes kept on purpose): ' + said + '\n\n' +
+    'Decide if it is correct: the same meaning as the prompt, and grammatically correct natural Italian. ' +
+    'A different but correct wording is fine; ignore capitalisation, punctuation and tiny transcription noise. ' +
+    'Any real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) makes it wrong. ' +
+    'Write "spiegazione" in ' + lingua + ': if wrong, one short sentence naming the exact mistake and the right form; if right, an empty string.' }],
+    { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] });
+  return { trascrizione: said, ok: v.ok === true, spiegazione: String(v.spiegazione || '') };
+}
+
+// run once from the editor after adding GEMINI_KEY: it asks for the "connect to an external service" permission
+function testGemini() {
+  Logger.log(JSON.stringify(gemini_([{ text: 'Reply with ok=true and spiegazione="ciao".' }],
+    { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } } })));
 }
 
 // keeps only well formed questions
