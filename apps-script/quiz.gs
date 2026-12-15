@@ -349,23 +349,27 @@ function lampoVoto_(riga, n, ok) {
 // ---- Lampo, voice check. The page records you, sends the audio here; the Gemini key stays in Script Properties
 // (GEMINI_KEY, never on the public page). Two calls: 1) a verbatim transcript of the audio alone (the model does not know
 // the target, so it cannot "fix" your grammar), 2) a text-only comparison with the accepted Italian sentences.
-const GEMINI_MODEL_DEFAULT = 'gemini-3.1-flash-lite';
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];   // the second one only if the first is unavailable or out of quota
 const VOICE_MAX_B64 = 3000000;   // about 2 MB of audio: far more than a sentence
 
 function gemini_(parts, schema) {
   const props = PropertiesService.getScriptProperties();
   const key = props.getProperty('GEMINI_KEY');
   if (!key) throw new Error('Manca GEMINI_KEY nelle Script Properties.');
-  const model = props.getProperty('GEMINI_MODEL') || GEMINI_MODEL_DEFAULT;
-  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-    headers: { 'x-goog-api-key': key },
-    payload: JSON.stringify({
-      contents: [{ role: 'user', parts: parts }],
-      generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema }
-    })
-  });
-  const code = res.getResponseCode();
+  const models = props.getProperty('GEMINI_MODEL') ? [props.getProperty('GEMINI_MODEL')] : GEMINI_MODELS;
+  let res, code;
+  for (let i = 0; i < models.length; i++) {
+    res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + models[i] + ':generateContent', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify({
+        contents: [{ role: 'user', parts: parts }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: schema }
+      })
+    });
+    code = res.getResponseCode();
+    if (code === 200 || [404, 429, 500, 503].indexOf(code) < 0) break;
+  }
   if (code !== 200) throw new Error('Gemini ' + code + ': ' + res.getContentText().slice(0, 200));
   const j = JSON.parse(res.getContentText());
   const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
