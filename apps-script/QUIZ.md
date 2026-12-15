@@ -53,7 +53,19 @@ Questions use short everyday sentences with common words, so that only the rule 
 7. In Claude: **Scheduled tasks → New task**, daily at night, model Sonnet, connector **Google Sheets** on. Paste the prompt of [quiz-nightly-prompt.md](quiz-nightly-prompt.md) with your spreadsheet id instead of `SPREADSHEET_ID` (the part of its link between `/d/` and `/edit`).
 8. Optional, once: if you have old texts, build the starting card file from them with [quiz-archive-prompt.md](quiz-archive-prompt.md) (a one-off Sonnet chat). It keeps only the errors repeated on several days: your weak spots.
 
-**Updating `quiz.gs`:** paste the new code, then **Deploy → Manage deployments → edit → Version: New version → Deploy**. The URL stays the same.
+**Updating `quiz.gs`:** automatic. Every push to `main` that changes `apps-script/quiz.gs` is published by the GitHub Action [deploy-apps-script.yml](../.github/workflows/deploy-apps-script.yml) (clasp) to the same web-app deployment: the `/exec` URL stays the same. Nothing to paste. (By hand, if ever: paste the code, then **Deploy → Manage deployments → edit → Version: New version → Deploy**.)
+
+### Automatic deploy: one-time setup
+
+1. Open [script.google.com/home/usersettings](https://script.google.com/home/usersettings) and switch **Google Apps Script API** on.
+2. On your computer: `npm i -g @google/clasp`, then `clasp login`. A browser opens: allow access. This writes the file `~/.clasprc.json`.
+3. In the repository: **Settings → Secrets and variables → Actions → New repository secret**. Create three:
+   - `CLASPRC_JSON`: the whole content of `~/.clasprc.json` (it is a login: keep it secret).
+   - `SCRIPT_ID`: Apps Script → Project Settings → **Script ID**.
+   - `DEPLOYMENT_ID`: Apps Script → Deploy → Manage deployments → the **Deployment ID** of your web app (starts with `AKfycb…`; it is inside the `/exec` URL: `…/macros/s/<DEPLOYMENT_ID>/exec`).
+4. Run it once: **Actions → Deploy Apps Script → Run workflow**.
+
+The Action keeps the manifest (`appsscript.json`) that is already in your project and pushes only `quiz.gs`. `errors-doc.gs` is a separate project and is not touched.
 
 ## Lampo ⚡ (speaking)
 
