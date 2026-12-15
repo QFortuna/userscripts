@@ -363,42 +363,72 @@ function lampoShow() {
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
-  var shown = false, rec = null, voice = el('div');
-  var reveal = function () {
-    if (shown) return; shown = true; clearTimeout(LZ.t);
+  var state = 'idle', rec = null, mic = null;
+  // the sheet remembers the first-try misses; a miss comes back at the end of the run
+  var record = function (ok) {
+    if (LZ.back.indexOf(f) < 0 && f.riga) call('apiLampoVoto', [f.riga, f.n, ok], null, function () {});
+    if (ok && LZ.back.indexOf(f) < 0) LZ.ok++;
+    if (!ok && LZ.list.indexOf(f, LZ.i + 1) < 0) { LZ.list.push(f); if (LZ.back.indexOf(f) < 0) LZ.back.push(f); }
+  };
+  var advance = function () { LZ.i++; lampoShow(); };
+  // manual way (no microphone, or the check failed): show the Italian and grade yourself
+  var manual = function () {
+    if (state === 'manual') return; state = 'manual';
     if (rec) { rec.stop(); rec = null; }
-    box.appendChild(voice);
+    box.innerHTML = '';
     box.appendChild(el('div', { class: 'lampo-it', text: f.it[0] }));
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' · ') }));
     say(f.it[0]);
     actions.innerHTML = '';
-    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { grade(true); } }));
-    actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { grade(false); } }));
+    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { record(true); advance(); } }));
+    actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { record(false); advance(); } }));
     actions.appendChild(el('button', { class: 'link', text: 'Riascolta', on: function () { say(f.it[0]); } }));
   };
-  var grade = function (ok) {
-    if (LZ.back.indexOf(f) < 0 && f.riga) call('apiLampoVoto', [f.riga, f.n, ok], null, function () {});   // first try only: the sheet remembers the misses
-    if (ok && LZ.back.indexOf(f) < 0) LZ.ok++;
-    if (!ok && LZ.list.indexOf(f, LZ.i + 1) < 0) { LZ.list.push(f); if (LZ.back.indexOf(f) < 0) LZ.back.push(f); }
-    LZ.i++; lampoShow();
-  };
-  actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: reveal }));
-  if (f.riga && navigator.mediaDevices && window.MediaRecorder) {
-    var mic = el('button', { class: 'btn ghost mic', text: '\ud83c\udfa4 Parla' });
-    mic.onclick = function () {
-      if (rec) { rec.stop(); rec = null; reveal(); return; }   // second tap: stop, send, show the answer
-      mic.disabled = true; mic.textContent = '\u2026';
-      recStart(function (r) { rec = r; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '\u23f9 Fatto'; },
-        function (blob) { voice.textContent = 'Controllo\u2026'; voiceCheck(f, blob, voice); },
-        function (msg) { mic.disabled = false; mic.textContent = '\ud83c\udfa4 Parla'; banner(msg); });
-    };
+  var showMic = function () {
+    actions.innerHTML = '';
+    mic = el('button', { class: 'btn mic', text: '🎤 Parla', on: toggle });
     actions.appendChild(mic);
-  }
+    actions.appendChild(el('button', { class: 'link', text: 'Mostra', on: manual }));
+  };
+  var toggle = function () {
+    if (state === 'rec') { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec.stop(); rec = null; return; }
+    if (state !== 'idle') return;
+    state = 'starting'; mic.disabled = true; mic.textContent = '…';
+    recStart(function (r) { rec = r; state = 'rec'; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '⏹ Fatto'; },
+      function (blob) {
+        box.textContent = 'Controllo…';
+        voiceCheck(f, blob, function (r) {
+          if (!r.trascrizione) { box.textContent = 'Non ho sentito niente. Riprova.'; state = 'idle'; showMic(); return; }
+          state = 'done'; record(r.ok === true);
+          box.innerHTML = '';
+          box.appendChild(el('div', { class: 'verdict' }, [
+            el('div', { class: 'dim', text: 'Ho sentito:' }),
+            el('div', { text: '“' + r.trascrizione + '”' }),
+            el('div', { style: 'margin-top:6px;font-weight:bold', text: r.ok ? '✓ Giusto' : '✗ Sbagliato' }),
+            r.spiegazione ? el('div', { text: r.spiegazione }) : null]));
+          actions.innerHTML = '';
+          actions.appendChild(el('button', { class: 'btn', text: 'Avanti ›', on: advance }));
+        }, function (e) {
+          box.textContent = 'Controllo vocale non riuscito: ' + e.message; state = 'idle'; showMic();
+        });
+      },
+      function (msg) { state = 'idle'; showMic(); banner(msg); });
+  };
+  if (f.riga && navigator.mediaDevices && window.MediaRecorder) showMic();
+  else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
   LZ.keys = function (e) {
-    if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
-    else if (shown && e.key === '1') { e.preventDefault(); grade(true); }
-    else if (shown && e.key === '2') { e.preventDefault(); grade(false); }
-    else if (shown && (e.key === 'r' || e.key === 'R')) { say(f.it[0]); }
+    var go = e.key === ' ' || e.key === 'Enter';
+    if (state === 'manual') {
+      if (e.key === '1') { e.preventDefault(); record(true); advance(); }
+      else if (e.key === '2') { e.preventDefault(); record(false); advance(); }
+      else if (e.key === 'r' || e.key === 'R') say(f.it[0]);
+    } else if (go) {
+      e.preventDefault(); if (e.repeat) return;
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();   // a focused button would also click on Space
+      if (state === 'done') advance();
+      else if (mic) toggle();
+      else manual();
+    }
   };
 }
 // ---- voice: record, turn into 16 kHz mono WAV (Gemini reads wav on every browser), send to quiz.gs, show transcript + verdict
@@ -427,18 +457,10 @@ function toWav(blob) {
     return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1]); }; fr.readAsDataURL(new Blob([out], { type: 'audio/wav' })); });
   });
 }
-function voiceCheck(f, blob, box) {
+function voiceCheck(f, blob, onOk, onErr) {
   toWav(blob).then(function (b64) {
     return api('lampoVoce', { riga: f.riga, n: f.n, audio: b64, mime: 'audio/wav' });
-  }).then(function (r) {
-    box.innerHTML = '';
-    box.appendChild(el('div', { class: 'verdict' }, [
-      el('div', { class: 'dim', text: 'Ho sentito:' }),
-      el('div', { text: r.trascrizione ? '\u201c' + r.trascrizione + '\u201d' : '(niente)' }),
-      el('div', { style: 'margin-top:6px;font-weight:bold', text: r.ok ? '\u2713 Giusto' : '\u2717 Sbagliato' }),
-      r.spiegazione ? el('div', { text: r.spiegazione }) : null,
-      el('div', { class: 'dim', text: 'Il verdetto \u00e8 un suggerimento: decidi tu coi bottoni.' })]));
-  }, function (e) { box.textContent = 'Controllo vocale non riuscito: ' + e.message; });
+  }).then(onOk, onErr);
 }
 function lampoEnd() {
   lampoForget();
