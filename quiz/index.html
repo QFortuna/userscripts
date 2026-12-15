@@ -457,9 +457,12 @@ function showSettings() {
     var u = url.value.trim().replace(/[?#].*$/, ''), k = sec.value.trim(), l = lang.value.trim();
     if (!/^https:\/\/.+\/exec$/.test(u)) { msg.textContent = 'L\'URL deve cominciare con https:// e finire con /exec (non /dev).'; return; }
     if (!k) { msg.textContent = 'Manca il secret.'; return; }
-    localStorage.setItem('quiz.url', u); localStorage.setItem('quiz.secret', k); localStorage.setItem('quiz.lingua', l);
+    // a new device has no local language: do not send the empty field (it would wipe the one saved on the server), read it instead
+    var keep = !l && !CFG.lingua;
+    localStorage.setItem('quiz.url', u); localStorage.setItem('quiz.secret', k);
+    if (!keep) localStorage.setItem('quiz.lingua', l);
     msg.textContent = 'Controllo…'; save.disabled = true;
-    api('impostazioni', { lingua: l }).then(function () { startQuiz(); }, function (e) {
+    api('impostazioni', keep ? {} : { lingua: l }).then(function (d) { if (keep && d && d.lingua) localStorage.setItem('quiz.lingua', d.lingua); startQuiz(); }, function (e) {
       save.disabled = false; msg.textContent = e.message + ' Salvato lo stesso: correggi e riprova.';
     });
   } });
