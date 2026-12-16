@@ -41,8 +41,9 @@ export default {
     if (req.method !== 'POST') return out({ ok: true, service: 'quiz' });
     try {
       const d = JSON.parse(await req.text());
-      if (!env.TOKEN || !safeEq(String(d.token || ''), env.TOKEN)) return out({ ok: false, error: 'bad secret' });
-      const app = new App(env, ctx);
+      const userId = authenticate(env, d);   // the single place where a request is tied to a user
+      if (!userId) return out({ ok: false, error: 'bad secret' });
+      const app = new App(env, ctx, userId);
       if (d.azione) return out({ ok: true, data: await app.api(d) });
       const text = String(d.text || '').trim().slice(0, 20000);
       if (!text) return out({ ok: true, added: 0 });
@@ -58,6 +59,12 @@ export default {
     ctx.waitUntil(app.night().then(r => console.log('night', JSON.stringify(r)), e => console.log('night failed', String(e && e.stack || e))));
   },
 };
+
+// Auth: for now the shared secret (TOKEN) = the single user. Returns the user id, or null. Replace/extend this to add real logins.
+function authenticate(env, d) {
+  if (env.TOKEN && safeEq(String(d.token || ''), env.TOKEN)) return DEFAULT_USER;
+  return null;
+}
 
 function safeEq(a, b) {
   if (a.length !== b.length) return false;
@@ -86,7 +93,7 @@ const str = v => (v === null || v === undefined) ? '' : String(v);
 
 class App {
   // Multi-user ready: every user-owned table has a user_id. For now there is a single user.
-  constructor(env, ctx) { this.env = env; this.ctx = ctx; this.db = env.DB; this.u = DEFAULT_USER; }
+  constructor(env, ctx, userId) { this.env = env; this.ctx = ctx; this.db = env.DB; this.u = userId || DEFAULT_USER; }
 
   async all(sql, ...b) { return (await this.db.prepare(sql).bind(...b).all()).results; }
   async batch(stmts) { for (let i = 0; i < stmts.length; i += 50) await this.db.batch(stmts.slice(i, i + 50)); }
