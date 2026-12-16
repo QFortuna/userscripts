@@ -190,6 +190,7 @@ class App {
       case 'importa': return this.importFromAppsScript(String(d.url || ''));
       case 'notte': return this.night();
       case 'provaChiavi': return this.keyTest();
+      case 'datiNotte': return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
@@ -555,6 +556,26 @@ class App {
   }
 
   // ---------------------------------------------------------------- the night job (Gemini instead of the old Claude task)
+  // Everything the Claude night task needs in one call (replaces reading the tabs of the Sheet)
+  async nightData() {
+    const lampo = {};
+    (await this.all('SELECT regola_id, nativo, giuste FROM lampo WHERE user_id = ?', this.u)).forEach(l => {
+      const o = lampo[l.regola_id] = lampo[l.regola_id] || { attive: 0, frasi: [] };
+      if (num(l.giuste) < LAMPO_RETIRE) o.attive++;
+      o.frasi.push(l.nativo);
+    });
+    const qn = {};
+    (await this.all('SELECT regola_id, COUNT(*) n FROM domande WHERE user_id = ? GROUP BY regola_id', this.u)).forEach(r => { qn[r.regola_id] = r.n; });
+    return {
+      oggi: today(),
+      lingua_madre: await this.setting(LANG_KEY),
+      testi: await this.all('SELECT id, data, testo FROM testi WHERE user_id = ? ORDER BY id', this.u),
+      regole: (await this.all('SELECT id, regola, spiegazione, livello, stato FROM regole WHERE user_id = ?', this.u))
+        .map(r => ({ ...r, domande: qn[r.id] || 0, lampo_attive: (lampo[r.id] || {}).attive || 0, lampo_frasi: (lampo[r.id] || {}).frasi || [] })),
+      catalogo: await this.all('SELECT id, unita, argomento, livello FROM catalogo'),
+    };
+  }
+
   // Lampo sentences in chunks of 10 (a long answer made the big models time out)
   async lampoChunks(f, known, want, nativo, existing) {
     const out = [];

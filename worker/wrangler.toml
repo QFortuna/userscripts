@@ -8,8 +8,8 @@ binding = "DB"
 database_name = "quiz"
 database_id = "__DB_ID__"   # replaced by the deploy workflow
 
-[triggers]
-crons = ["47 2 * * *"]   # every night, about 03:47 in Rome (04:47 in summer)
+# No cron: the night preparation is done by the Claude scheduled task, through the HTTP API (see apps-script/quiz-nightly-prompt.md).
+# The Gemini night job in src/index.js (action 'notte') stays as an unused fallback.
 
 [vars]
 # which Gemini key is used first: FREE1, FREE2 or PAID. The other free key is the fallback; PAID is used only when chosen here.
