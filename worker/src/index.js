@@ -178,6 +178,12 @@ class App {
       case 'lampo': return this.lampo(Array.isArray(d.regole) ? d.regole.map(String) : []);
       case 'lampoVoto': return this.lampoVoto(Number(d.riga), String(d.n || ''), d.ok === true);
       case 'lampoVoce': return this.lampoVoce(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
+      case 'lampoSalva': {   // the day's Lampo run, so another browser can resume it
+        const v = JSON.stringify(d.corsa || null).slice(0, 200000);
+        await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'lampo_corsa', v).run();
+        return true;
+      }
+      case 'lampoLeggi': { const v = await this.setting('lampo_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
       case 'impostazioni':
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
         return { lingua: await this.setting(LANG_KEY) };

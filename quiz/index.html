@@ -334,10 +334,30 @@ function lampoSave() {
   try {
     var u = [], idx = function (f) { var k = u.indexOf(f); if (k < 0) { u.push(f); k = u.length - 1; } return k; };
     var list = LZ.list.map(idx), back = LZ.back.map(idx);
-    localStorage.setItem('quiz.lampo', JSON.stringify({ day: new Date().toDateString(), u: u, list: list, back: back, i: LZ.i, ok: LZ.ok, n: LZ.n, ids: LZ.ids }));
+    var st = { day: new Date().toDateString(), u: u, list: list, back: back, i: LZ.i, ok: LZ.ok, n: LZ.n, ids: LZ.ids };
+    localStorage.setItem('quiz.lampo', JSON.stringify(st));
+    api('lampoSalva', { corsa: st }).catch(function () {});
   } catch (e) {}
 }
-function lampoForget() { try { localStorage.removeItem('quiz.lampo'); } catch (e) {} }
+function lampoForget(done) {
+  try { localStorage.removeItem('quiz.lampo'); } catch (e) {}
+  // the server keeps the day's run too (other browsers resume it); a finished run is marked done so old local copies are ignored
+  api('lampoSalva', { corsa: done ? { day: new Date().toDateString(), done: true } : null }).catch(function () {});
+}
+function lampoRemote() {
+  return api('lampoLeggi', {}).then(function (d) {
+    return d && d.day === new Date().toDateString() ? d : null;
+  }, function () { return null; });
+}
+// the best saved run of today: local or server, whichever is further on; a run finished elsewhere wins over a stale local one
+function lampoBest(cb) {
+  var loc = lampoSaved();
+  lampoRemote().then(function (r) {
+    if (r && r.done) { try { localStorage.removeItem('quiz.lampo'); } catch (e) {} return cb(null); }
+    if (r && r.list && r.i < r.list.length && (!loc || r.i > loc.i)) { try { localStorage.setItem('quiz.lampo', JSON.stringify(r)); } catch (e) {} return cb(r); }
+    cb(loc);
+  });
+}
 function lampoSaved() {
   try {
     var d = JSON.parse(localStorage.getItem('quiz.lampo') || 'null');
@@ -352,8 +372,8 @@ function lampoResume(d) {
 }
 function openLampo() {
   if (LZ) return;
-  var d = lampoSaved();
-  if (d) lampoResume(d); else startLampo([]);
+  main.textContent = 'Carico…'; tab('lampo');
+  lampoBest(function (d) { if (LZ) return; if (d) lampoResume(d); else startLampo([]); });
 }
 function lampoShow() {
   var f = LZ.list[LZ.i];
@@ -468,7 +488,7 @@ function voiceCheck(f, blob, onOk, onErr) {
   }).then(onOk, onErr);
 }
 function lampoEnd() {
-  lampoForget();
+  lampoForget(true);
   clear(); document.getElementById('count').textContent = '';
   main.appendChild(el('div', { class: 'q', text: 'Lampo: ' + LZ.ok + ' su ' + LZ.n + ' giuste al primo colpo.' }));
   if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
@@ -638,5 +658,5 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-if (CFG.url && CFG.secret) { var sv = lampoSaved(); if (sv) lampoResume(sv); else startQuiz(); } else showSettings();
+if (CFG.url && CFG.secret) { lampoBest(function (sv) { if (sv) lampoResume(sv); else startQuiz(); }); } else showSettings();
 </script></body></html>
