@@ -1,0 +1,23 @@
+name: Bench keys
+# Speed test of the Lampo verdict on every available key: one call per minute for DURATION_MIN minutes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-agru2c]
+    paths: [bench/**, .github/workflows/bench-keys.yml]
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bench/bench.mjs
+        env:
+          DURATION_MIN: '5'
+          GEMINI_KEY_FREE1: ${{ secrets.GEMINI_KEY_FREE1 }}
+          GEMINI_KEY_FREE2: ${{ secrets.GEMINI_KEY_FREE2 }}
+          GEMINI_KEY_PAID: ${{ secrets.GEMINI_KEY_PAID }}
+          GROQ_KEY: ${{ secrets.GROQ_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
