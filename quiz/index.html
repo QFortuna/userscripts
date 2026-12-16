@@ -88,6 +88,8 @@ var CFG = {
   get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
 };
 var WORKER_URL = 'https://quiz.qfortuna-quiz.workers.dev';   // the Cloudflare Worker: Google sign-in lives there
+// the quiz moved from Apps Script to the Worker: a saved script.google.com URL is replaced (the saved secret keeps working as user u1)
+if (/script\.google\.com/.test(localStorage.getItem('quiz.url') || '')) localStorage.setItem('quiz.url', WORKER_URL);
 var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto', apiLampoVoce: 'lampoVoce' };
 var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'], apiLampoVoto: ['riga', 'n', 'ok'], apiLampoVoce: ['riga', 'n', 'audio', 'mime'] };
 
