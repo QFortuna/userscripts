@@ -131,12 +131,22 @@ function api_(d) {
     case 'lampo': return lampo_(Array.isArray(d.regole) ? d.regole.map(String) : []);
     case 'lampoVoto': return withLock_(() => lampoVoto_(Number(d.riga), String(d.n || ''), d.ok === true));
     case 'benchReport': return benchReport_();
+    case 'esporta': return esporta_();   // all tabs, for the one-time import into the Cloudflare backend (worker/)
     case 'lampoVoce': return lampoVoce_(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
     case 'impostazioni':
       if (d.lingua !== undefined && d.lingua !== null) withLock_(() => setSetting_(LANG_KEY, d.lingua));
       return { lingua: setting_(LANG_KEY) };
     default: throw new Error('unknown action: ' + d.azione);
   }
+}
+
+// every tab as rows of text (headers left out), for worker/ to import into D1
+function esporta_() {
+  const out = {};
+  book_().getSheets().forEach(sh => {
+    if (['Testi', 'Nuovi', 'Regole', 'Domande', 'Storico', 'Impostazioni', 'Lampo', 'Catalogo'].indexOf(sh.getName()) >= 0) out[sh.getName()] = rows_(sh);
+  });
+  return out;
 }
 
 function doGet(e) {

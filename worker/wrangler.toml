@@ -1,0 +1,16 @@
+name = "quiz"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "quiz"
+database_id = "__DB_ID__"   # replaced by the deploy workflow
+
+[triggers]
+crons = ["47 2 * * *"]   # every night, about 03:47 in Rome (04:47 in summer)
+
+[vars]
+# which Gemini key is used first: FREE1, FREE2 or PAID. The other free key is the fallback; PAID is used only when chosen here.
+GEMINI_ACTIVE = "FREE1"

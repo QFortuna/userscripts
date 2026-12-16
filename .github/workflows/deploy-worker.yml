@@ -1,0 +1,76 @@
+name: Deploy quiz Worker
+
+# Every push to main that touches worker/ deploys the Cloudflare Worker (D1 database, cron, secrets).
+# Needed GitHub secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, QUIZ_TOKEN (the quiz secret), ELEVEN_KEY,
+# GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, GEMINI_KEY_PAID (the last three are optional).
+on:
+  push:
+    branches: [main]
+    paths:
+      - worker/**
+      - .github/workflows/deploy-worker.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        run: |
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Missing GitHub secret $v"; exit 1; fi
+          done
+
+      - name: Install wrangler
+        run: npm install -g wrangler@4
+
+      - name: Find or create the D1 database
+        working-directory: worker
+        run: |
+          ID=$(wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);const x=a.find(d=>d.name==="quiz");console.log(x?x.uuid:"")})')
+          if [ -z "$ID" ]; then
+            wrangler d1 create quiz
+            ID=$(wrangler d1 list --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s);const x=a.find(d=>d.name==="quiz");console.log(x?x.uuid:"")})')
+          fi
+          test -n "$ID"
+          sed -i "s/__DB_ID__/$ID/" wrangler.toml
+          echo "D1 quiz: $ID"
+
+      - name: Create the tables
+        working-directory: worker
+        run: wrangler d1 execute quiz --remote --file=schema.sql
+
+      - name: Deploy
+        working-directory: worker
+        run: wrangler deploy
+
+      - name: Set the secrets
+        working-directory: worker
+        env:
+          S_TOKEN: ${{ secrets.QUIZ_TOKEN }}
+          S_ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
+          S_GEMINI_KEY_FREE1: ${{ secrets.GEMINI_KEY_FREE1 }}
+          S_GEMINI_KEY_FREE2: ${{ secrets.GEMINI_KEY_FREE2 }}
+          S_GEMINI_KEY_PAID: ${{ secrets.GEMINI_KEY_PAID }}
+        run: |
+          node -e 'const o={};for(const k of ["TOKEN","ELEVEN_KEY","GEMINI_KEY_FREE1","GEMINI_KEY_FREE2","GEMINI_KEY_PAID"]){const v=process.env["S_"+k];if(v)o[k]=v;else console.log("not set: "+k)}require("fs").writeFileSync(process.env.RUNNER_TEMP+"/secrets.json",JSON.stringify(o))'
+          wrangler secret bulk "$RUNNER_TEMP/secrets.json"
+          rm -f "$RUNNER_TEMP/secrets.json"
+
+      - name: Show the address
+        run: |
+          SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).result.subdomain)}catch(e){console.log("")}})')
+          echo "Worker: https://quiz.$SUB.workers.dev"
+          echo "Worker: https://quiz.$SUB.workers.dev" >> "$GITHUB_STEP_SUMMARY"
