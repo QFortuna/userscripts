@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.75
+// @version      1.76
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -19,6 +19,7 @@
 // @connect      generativelanguage.googleapis.com
 // @connect      script.google.com
 // @connect      script.googleusercontent.com
+// @connect      workers.dev
 // @sandbox      raw
 // @run-at       document-start
 // ==/UserScript==
@@ -446,7 +447,7 @@
       url,
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text: Apps Script web apps do not answer CORS preflight
       data: JSON.stringify({ token, when: new Date().toISOString(), text: text.slice(0, 20000) }),
-      anonymous: true,                                           // no Google cookies: the web app is open to "Anyone", the secret protects it
+      anonymous: true,                                           // no cookies: the backend is open to anyone, the secret protects it
       timeout: 20000,
       onload: r => {
         let ok = false, why = '';
@@ -560,12 +561,12 @@
       click: () => { quizOn = !quizOn; gmSet('quizOn', quizOn); } },
     { label: 'Quiz URL', value: () => gmGet('quizUrl', '') ? '✓ set' : 'not set',
       click: () => {
-        const k = W.prompt('Web app URL of quiz.gs (ends with /exec, without ?k=…). Empty = remove it.', '');
+        const k = W.prompt('Quiz backend URL (https://….workers.dev, or the old Apps Script /exec, without ?k=…). Empty = remove it.', '');
         if (k !== null) gmSet('quizUrl', k.trim().replace(/\?.*$/, ''));
       } },
     { label: 'Quiz secret', value: () => gmGet('quizToken', '') ? '✓ set' : 'not set',
       click: () => {
-        const k = W.prompt('The secret printed by setup() in quiz.gs (kept only in Tampermonkey). Empty = remove it.', '');
+        const k = W.prompt('The quiz secret (kept only in Tampermonkey). Empty = remove it.', '');
         if (k !== null) gmSet('quizToken', k.trim());
       } },
     { label: 'Gemini key', value: () => gmGet('geminiKey', '') ? '✓ set' : 'not set',

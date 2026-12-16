@@ -2,6 +2,11 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Claude Lab (claude-talk-and-listen.user.js)
+
+### 1.76 — 2026-12-16
+- The quiz backend can now be a Cloudflare Worker (workers.dev): added to @connect, menu texts updated.
+
 ## Claude Insert Chat Link
 
 ### 1.1 — 2026-12-10
