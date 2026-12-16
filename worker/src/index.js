@@ -197,6 +197,7 @@ class App {
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
       case 'controllaLessico': return this.vocabReport();
+      case 'leggiNuovi': return this.all('SELECT * FROM nuovi WHERE user_id = ? ORDER BY id', this.u);   // read-only, for checking the night output
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;
