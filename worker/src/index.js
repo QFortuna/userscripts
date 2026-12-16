@@ -212,7 +212,8 @@ class App {
     const scan = (txt, where) => {
       for (const m of String(txt || '').matchAll(/[A-Za-zÀ-ÿ]+/g)) {
         const w = m[0];
-        if (/['’]/.test(String(txt)[m.index + w.length] || '')) continue;   // elision: dell', l', un', c'...
+        const t = String(txt), nx = t[m.index + w.length] || '', pv = t[m.index - 1] || '';
+        if (/['’_]/.test(nx) || pv === '_') continue;   // elision (dell', l') or glued to a gap (ne___)   // elision: dell', l', un', c'...
         if (w.length < 2 || w[0] !== w[0].toLowerCase() || ok.has(w.toLowerCase())) continue;
         bad.push(where + ': ' + w);
       }

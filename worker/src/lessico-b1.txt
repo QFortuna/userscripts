@@ -11,6 +11,7 @@ abbandonarmi
 abbandonarti
 abbandonata
 abbandonate
+abbandonati
 abbandonato
 abbandonerai
 abbandoneranno
@@ -18,6 +19,7 @@ abbandonerebbe
 abbandoneremo
 abbandonerà
 abbandonerò
+abbandoni
 abbandoniamo
 abbandono
 abbandonò
@@ -49,6 +51,7 @@ abitano
 abitante
 abitanti
 abitare
+abitata
 abitate
 abitato
 abitava
@@ -67,7 +70,10 @@ abituarmici
 abituarsi
 abituarti
 abituartici
+abituata
 abituate
+abituati
+abituatici
 abituato
 abitudine
 abitudini
@@ -86,6 +92,9 @@ accadono
 accadranno
 accadrebbe
 accadrà
+accaduta
+accadute
+accaduti
 accaduto
 accanto
 accenda
@@ -105,6 +114,8 @@ accendo
 accendono
 accenti
 accento
+accesa
+accese
 accesi
 acceso
 accessi
@@ -220,7 +231,9 @@ addormentare
 addormentarmi
 addormentarsi
 addormentarti
+addormentata
 addormentate
+addormentati
 addormentato
 addormenti
 addormento
@@ -233,6 +246,7 @@ adorano
 adorare
 adorata
 adorate
+adorati
 adorato
 adorava
 adoravano
@@ -285,7 +299,9 @@ affrontarle
 affrontarli
 affrontarlo
 affrontarmi
+affrontata
 affrontate
+affrontati
 affrontato
 affronterai
 affronteranno
@@ -293,6 +309,7 @@ affronteremo
 affronterete
 affronterà
 affronterò
+affronti
 affrontiamo
 affronto
 agendo
@@ -300,6 +317,7 @@ agente
 agenti
 agenzia
 agenzie
+aggettivo
 aggiunga
 aggiunge
 aggiungendo
@@ -401,8 +419,10 @@ aliene
 alieni
 alieno
 all
+alla
 allarme
 allarmi
+alle
 allenamenti
 allenamento
 allenatore
@@ -440,8 +460,10 @@ alzarmi
 alzarsi
 alzarti
 alzarvi
+alzata
 alzate
 alzatevi
+alzati
 alzato
 alzava
 alzavo
@@ -683,7 +705,9 @@ apprezza
 apprezzano
 apprezzare
 apprezzarlo
+apprezzata
 apprezzate
+apprezzati
 apprezzato
 apprezzava
 apprezzerai
@@ -771,10 +795,12 @@ arrestarmi
 arrestarono
 arrestarti
 arrestarvi
+arrestata
 arrestate
 arrestateli
 arrestatelo
 arrestatemi
+arrestati
 arrestato
 arresteranno
 arresteremo
@@ -1008,7 +1034,9 @@ attaccarmi
 attaccarono
 attaccarsi
 attaccarti
+attaccata
 attaccate
+attaccati
 attaccato
 attaccava
 attaccheranno
@@ -1036,6 +1064,9 @@ attento
 attenzione
 attenzioni
 atterraggio
+attesa
+attese
+attesi
 atteso
 atti
 attila
@@ -1064,7 +1095,10 @@ attraversiamo
 attraverso
 attraversò
 attrezzare
+attrezzata
+attrezzati
 attrezzato
+attrezzi
 attrezzo
 attrice
 attrici
@@ -1150,6 +1184,7 @@ avuta
 avute
 avuti
 avuto
+avverbio
 avverta
 avverte
 avvertendo
@@ -1338,6 +1373,9 @@ batti
 battiamo
 batto
 battono
+battuta
+battute
+battuti
 battuto
 becca
 beccano
@@ -1370,6 +1408,7 @@ bellissima
 bello
 ben
 bene
+benedetti
 benedetto
 benedica
 benedici
@@ -1415,6 +1454,7 @@ beviti
 bevo
 bevono
 bevuta
+bevute
 bevuti
 bevuto
 bevve
@@ -1477,6 +1517,7 @@ braccio
 branchi
 branco
 brava
+brave
 bravi
 bravo
 breve
@@ -1503,7 +1544,9 @@ bruciarmi
 bruciarono
 bruciarti
 bruciasse
+bruciata
 bruciate
+bruciati
 bruciato
 bruciava
 bruciavano
@@ -1532,6 +1575,7 @@ bugiardo
 bugie
 bui
 buia
+buie
 buio
 buon
 buona
@@ -1630,6 +1674,7 @@ cadrebbe
 cadremo
 cadrà
 caduta
+cadute
 caduti
 caduto
 caffè
@@ -1825,6 +1870,7 @@ capitale
 capitali
 capitan
 capitando
+capitani
 capitano
 capitare
 capitarmi
@@ -2034,6 +2080,7 @@ cessare
 cessate
 cessato
 cesserà
+cessi
 cesso
 champagne
 che
@@ -2162,6 +2209,9 @@ chiesa
 chiese
 chiesero
 chiesi
+chiesta
+chieste
+chiesti
 chiesto
 chili
 chilo
@@ -2215,6 +2265,7 @@ ciascuno
 cibi
 cibo
 cieca
+cieche
 ciechi
 cieco
 ciel
@@ -2272,6 +2323,7 @@ codice
 codici
 cognome
 cognomi
+coi
 coincidenza
 coincidenze
 coinvolga
@@ -2288,6 +2340,7 @@ coinvolta
 coinvolte
 coinvolti
 coinvolto
+col
 colazione
 colazioni
 collegamenti
@@ -2317,7 +2370,9 @@ colloquio
 colonnello
 color
 colorare
+colorata
 colorate
+colorati
 colorato
 colore
 colori
@@ -2365,6 +2420,7 @@ comandano
 comandante
 comandanti
 comandare
+comandata
 comandate
 comandato
 comandava
@@ -2399,7 +2455,9 @@ combina
 combinando
 combinano
 combinare
+combinata
 combinate
+combinati
 combinato
 combini
 combino
@@ -2561,6 +2619,9 @@ compreremo
 compreresti
 comprerà
 comprerò
+compresa
+comprese
+compresi
 compreso
 compri
 compriamo
@@ -2577,6 +2638,7 @@ comunicarle
 comunicarlo
 comunicarvi
 comunicate
+comunicati
 comunicato
 comunicazione
 comunicazioni
@@ -2617,7 +2679,9 @@ concetto
 condannano
 condannare
 condannarlo
+condannata
 condannate
+condannati
 condannato
 condanneranno
 condanni
@@ -2634,6 +2698,7 @@ confermare
 confermarlo
 confermata
 confermate
+confermati
 confermato
 confermeranno
 confermerà
@@ -2657,8 +2722,13 @@ confondo
 confondono
 confronti
 confronto
+confusa
+confuse
+confusi
 confusione
 confuso
+conga
+congo
 congratulazione
 congratulazioni
 congressi
@@ -2708,6 +2778,8 @@ conosci
 conosciamo
 conosciate
 conosciuta
+conosciute
+conosciuti
 conosciuto
 conosco
 conoscono
@@ -2786,12 +2858,14 @@ contare
 contarli
 contasse
 contate
+contati
 contato
 contatti
 contatto
 contava
 contavano
 contavo
+conte
 contea
 contee
 contenente
@@ -2807,10 +2881,14 @@ contenta
 contente
 contenti
 contento
+contenuta
+contenute
+contenuti
 contenuto
 conterei
 conterò
 contessa
+conti
 contiamo
 contiene
 contino
@@ -2995,6 +3073,7 @@ corrine
 corro
 corrono
 corsa
+corse
 corsi
 corso
 corta
@@ -3214,7 +3293,9 @@ curarlo
 curarmi
 curarsi
 curarti
+curata
 curate
+curati
 curato
 curava
 cure
@@ -3230,7 +3311,13 @@ curo
 custodia
 d
 da
+dagli
+dai
+dal
 dall
+dalla
+dalle
+dallo
 dammi
 dan
 dando
@@ -3240,7 +3327,9 @@ dandole
 dandomi
 dandoti
 dannare
+dannata
 dannate
+dannati
 dannato
 dannazione
 danni
@@ -3336,6 +3425,8 @@ deliziose
 deliziosi
 delizioso
 dell
+della
+delle
 dello
 deluda
 delude
@@ -3352,6 +3443,9 @@ deludervi
 deluderò
 deludi
 deludono
+delusa
+deluse
+delusi
 deluso
 demone
 demoni
@@ -3404,10 +3498,13 @@ detesti
 detesto
 dettagli
 dettagliare
+dettagliata
 dettagliate
+dettagliati
 dettagliato
 dettaglio
 dette
+detto
 deve
 devi
 devo
@@ -3459,7 +3556,9 @@ dichiararlo
 dichiararmi
 dichiararsi
 dichiararti
+dichiarata
 dichiarate
+dichiarati
 dichiarato
 dichiarazione
 dichiarazioni
@@ -3501,6 +3600,7 @@ difendiamo
 difenditi
 difendo
 difendono
+difesi
 difeso
 differenza
 differenze
@@ -3520,10 +3620,12 @@ dimenticarmi
 dimenticarsi
 dimenticarti
 dimenticassi
+dimenticata
 dimenticate
 dimenticatelo
 dimenticatene
 dimenticatevi
+dimenticati
 dimenticato
 dimenticavo
 dimenticherai
@@ -3582,6 +3684,8 @@ dipingi
 dipingo
 dipingono
 dipinta
+dipinte
+dipinti
 dipinto
 dir
 dirai
@@ -3669,6 +3773,8 @@ dispiacerti
 dispiacerà
 dispiacesse
 dispiaceva
+dispiaciuta
+dispiaciuti
 dispiaciuto
 dispone
 dispongo
@@ -3680,6 +3786,9 @@ dispositivi
 dispositivo
 disposizione
 disposizioni
+disposta
+disposte
+disposti
 disposto
 disse
 dissero
@@ -3717,6 +3826,9 @@ distruggilo
 distruggo
 distruggono
 distrusse
+distrutta
+distrutte
+distrutti
 distrutto
 distruzione
 disturbi
@@ -3802,8 +3914,10 @@ divertirti
 divertirvi
 divertirà
 divertirò
+divertita
 divertite
 divertitevi
+divertiti
 divertito
 divertiva
 divertivamo
@@ -3813,6 +3927,7 @@ diverto
 divertono
 diviene
 divisa
+divise
 divisi
 divisione
 divisioni
@@ -3935,6 +4050,8 @@ dovrà
 dovrò
 dovunque
 dovuta
+dovute
+dovuti
 dovuto
 draghi
 drago
@@ -3949,6 +4066,7 @@ drogarsi
 drogarti
 drogata
 drogate
+drogati
 drogato
 drogava
 droghe
@@ -4108,7 +4226,9 @@ errori
 esagera
 esagerando
 esagerare
+esagerata
 esagerate
+esagerati
 esagerato
 esageri
 esageriamo
@@ -4165,6 +4285,9 @@ esplodere
 esploderà
 esplodesse
 esplodono
+esplosa
+esplose
+esplosi
 esplosione
 esplosioni
 esploso
@@ -4434,6 +4557,7 @@ fermatela
 fermateli
 fermatelo
 fermatevi
+fermati
 fermato
 fermava
 ferme
@@ -4476,6 +4600,7 @@ fiati
 fiato
 fichi
 fico
+fida
 fidano
 fidanzata
 fidanzati
@@ -4488,8 +4613,10 @@ fidarti
 fidarvi
 fidasse
 fidassi
+fidata
 fidate
 fidatevi
+fidati
 fidato
 fidava
 fidavamo
@@ -4497,6 +4624,7 @@ fidavano
 fidavi
 fidavo
 fiderei
+fidi
 fidiamo
 fido
 fiducia
@@ -4512,6 +4640,7 @@ figurato
 figure
 fil
 filare
+filata
 filate
 filato
 fili
@@ -4596,7 +4725,9 @@ firmare
 firmarla
 firmarlo
 firmarmi
+firmata
 firmate
+firmati
 firmato
 firmerai
 firmeremo
@@ -4704,6 +4835,7 @@ freghi
 freghiamo
 frego
 fresca
+fresche
 freschi
 fresco
 fretta
@@ -4801,7 +4933,9 @@ gatto
 gela
 gelando
 gelare
+gelata
 gelate
+gelati
 gelato
 gelosa
 gelose
@@ -4953,8 +5087,10 @@ girarmi
 girarsi
 girarti
 girasse
+girata
 girate
 giratevi
+girati
 girato
 girava
 giravamo
@@ -4975,7 +5111,9 @@ giudicarla
 giudicarlo
 giudicarmi
 giudicarti
+giudicata
 giudicate
+giudicati
 giudicato
 giudice
 giudicherà
@@ -4996,6 +5134,7 @@ giungono
 giunse
 giunsero
 giunta
+giunte
 giunti
 giunto
 giura
@@ -5028,6 +5167,12 @@ giusto
 già
 giù
 gli
+glie
+gliela
+gliele
+glieli
+glielo
+gliene
 globale
 globali
 gloria
@@ -5306,6 +5451,7 @@ impegnarsi
 impegnarti
 impegnata
 impegnate
+impegnati
 impegnato
 impegnerò
 impegni
@@ -5318,6 +5464,7 @@ impiegati
 impiegato
 importa
 importano
+importante
 importanza
 importare
 importarmi
@@ -5341,6 +5488,7 @@ improvvisi
 improvviso
 imputare
 imputata
+imputati
 imputato
 in
 incantesimi
@@ -5475,6 +5623,8 @@ infinito
 influenzando
 influenzano
 influenzare
+influenzata
+influenzati
 influenzato
 influenzi
 informata
@@ -5503,6 +5653,7 @@ iniziassi
 iniziassimo
 iniziata
 iniziate
+iniziati
 iniziato
 iniziava
 iniziavano
@@ -5600,7 +5751,9 @@ interessarsi
 interessarti
 interessarvi
 interessasse
+interessata
 interessate
+interessati
 interessato
 interessava
 interessavano
@@ -5640,6 +5793,7 @@ interventi
 intervento
 intervista
 interviste
+intesa
 intesi
 inteso
 intorno
@@ -5656,6 +5810,7 @@ inventarsi
 inventarti
 inventata
 inventate
+inventati
 inventato
 inventeremo
 inventerò
@@ -5665,6 +5820,7 @@ invento
 inventò
 inverni
 inverno
+inversa
 inverso
 investe
 investendo
@@ -5691,13 +5847,16 @@ invitarmi
 invitarti
 invitarvi
 invitassi
+invitata
 invitate
+invitati
 invitato
 invitava
 inviterai
 inviterei
 inviteremo
 inviterò
+inviti
 invitiamo
 invito
 invitò
@@ -5706,7 +5865,9 @@ ione
 isola
 isolando
 isolare
+isolata
 isolate
+isolati
 isolato
 isole
 ispettore
@@ -5762,6 +5923,7 @@ lanciarsi
 lanciarti
 lanciata
 lanciate
+lanciati
 lanciato
 lanciava
 lanciavano
@@ -5924,6 +6086,7 @@ legarti
 legata
 legate
 legatelo
+legati
 legato
 legava
 legga
@@ -5974,8 +6137,11 @@ lenti
 lento
 leone
 leoni
+letta
+lette
 lettera
 lettere
+letti
 letto
 levano
 levare
@@ -6045,7 +6211,9 @@ licenziarlo
 licenziarmi
 licenziarsi
 licenziarti
+licenziata
 licenziate
+licenziati
 licenziato
 licenzieranno
 licenzierà
@@ -6108,6 +6276,7 @@ lottava
 lottavano
 lotteremo
 lotterò
+lotti
 lottiamo
 lotto
 luglio
@@ -6130,7 +6299,9 @@ lì
 m
 ma
 macchiare
+macchiata
 macchiate
+macchiati
 macchiato
 macchina
 macchinare
@@ -6156,6 +6327,7 @@ magie
 maglietta
 magliette
 magnifica
+magnifiche
 magnifici
 magnifico
 mago
@@ -6164,6 +6336,7 @@ maiale
 maiali
 mal
 malata
+malate
 malati
 malato
 malattia
@@ -6247,6 +6420,7 @@ mandate
 mandateli
 mandatelo
 mandatemi
+mandati
 mandato
 mandava
 mandavano
@@ -6333,6 +6507,8 @@ mantenga
 mantengo
 mantengono
 manteniamo
+mantenuta
+mantenute
 mantenuto
 manterrai
 manterremo
@@ -6346,6 +6522,7 @@ mappa
 mappe
 mar
 marceremo
+marci
 marciamo
 marciando
 marciano
@@ -6454,7 +6631,9 @@ meritarsi
 meritarti
 meritasse
 meritassi
+meritata
 meritate
+meritati
 meritato
 meritava
 meritavano
@@ -6613,6 +6792,7 @@ mirai
 mirando
 mirano
 mirare
+mirata
 mirate
 mirato
 mirava
@@ -6706,11 +6886,15 @@ morite
 moriva
 morivano
 morivo
+morsa
 morse
+morsi
 morso
 morta
 mortale
 mortali
+morte
+morti
 morto
 morì
 mosca
@@ -6762,6 +6946,7 @@ motori
 motoria
 motorie
 motorio
+motrici
 move
 movimentare
 movimentata
@@ -6882,6 +7067,7 @@ nasi
 naso
 nastri
 nastro
+nata
 natale
 natali
 nate
@@ -6908,12 +7094,19 @@ negativa
 negative
 negativi
 negativo
+negazione
+negli
 negozi
 negozio
 negra
 negri
 negro
+nei
+nel
 nell
+nella
+nelle
+nello
 nemici
 nemico
 nemmeno
@@ -6930,6 +7123,7 @@ nervose
 nervosi
 nervoso
 nessun
+nessuna
 nessuno
 neve
 nevi
@@ -7103,7 +7297,11 @@ offendervi
 offendi
 offendo
 offendono
+offerti
 offerto
+offesa
+offese
+offesi
 offeso
 offra
 offre
@@ -7152,6 +7350,7 @@ omo
 onda
 onesta
 onestamente
+oneste
 onesti
 onesto
 onor
@@ -7160,6 +7359,7 @@ onori
 opera
 operai
 operaia
+operaie
 operaio
 operazione
 operazioni
@@ -7179,7 +7379,9 @@ ordinando
 ordinano
 ordinare
 ordinarne
+ordinata
 ordinate
+ordinati
 ordinato
 ordinava
 ordine
@@ -7201,7 +7403,9 @@ organizzarlo
 organizzarmi
 organizzarsi
 organizzarti
+organizzata
 organizzate
+organizzati
 organizzato
 organizzava
 organizzazione
@@ -7266,6 +7470,7 @@ ottengo
 ottengono
 otteniamo
 ottenne
+ottenni
 ottenuta
 ottenute
 ottenuti
@@ -7405,9 +7610,11 @@ parlassero
 parlassi
 parlassimo
 parlaste
+parlata
 parlate
 parlatemi
 parlatene
+parlati
 parlato
 parlava
 parlavamo
@@ -7597,6 +7804,7 @@ pelli
 pelo
 pena
 pene
+peni
 penna
 penne
 penny
@@ -7870,9 +8078,12 @@ piantando
 piantare
 piantarla
 piantarmi
+piantata
 piantate
 piantatela
+piantati
 piantato
+pianti
 piantiamo
 pianto
 piatti
@@ -8001,9 +8212,15 @@ porgo
 porno
 porre
 porsi
+porta
+portaci
 portafogli
 portafoglio
+portagli
 portai
+portala
+portalo
+portami
 portammo
 portando
 portandola
@@ -8011,6 +8228,7 @@ portandolo
 portandomi
 portandosi
 portandoti
+portane
 portano
 portar
 portarci
@@ -8031,6 +8249,7 @@ portassero
 portassi
 portassimo
 portasti
+portata
 portate
 portateci
 portatela
@@ -8046,6 +8265,7 @@ portavamo
 portavano
 portavi
 portavo
+porte
 porterai
 porteranno
 porterebbe
@@ -8056,6 +8276,7 @@ porteresti
 porterete
 porterà
 porterò
+porti
 portiamo
 portiamola
 portiamoli
@@ -8098,6 +8319,7 @@ possiedono
 posso
 possono
 posta
+poste
 posteriore
 posteriori
 posti
@@ -8220,6 +8442,7 @@ prego
 premi
 premia
 premiare
+premiata
 premiato
 premilo
 premio
@@ -8345,7 +8568,9 @@ prepariamo
 prepariamoci
 preparino
 preparo
+preposizione
 presa
+prese
 presenta
 presentami
 presentando
@@ -8416,6 +8641,7 @@ prigione
 prigioni
 prigionieri
 prigioniero
+prima
 primavera
 prime
 primi
@@ -8495,12 +8721,15 @@ programmi
 proibire
 proibisce
 proibisco
+proibita
 proibite
+proibiti
 proibito
 proiettile
 proiettili
 promessa
 promesse
+promessi
 promesso
 prometta
 promette
@@ -8523,6 +8752,7 @@ promise
 promisi
 promozione
 promozioni
+pronome
 pronta
 pronte
 pronti
@@ -8539,6 +8769,7 @@ propose
 propositi
 proposito
 proposta
+proposte
 proposto
 propri
 propria
@@ -8582,6 +8813,7 @@ proteggimi
 proteggo
 proteggono
 protetta
+protette
 protetti
 protetto
 protezione
@@ -8684,6 +8916,7 @@ puttana
 puttane
 puzza
 può
+pò
 qua
 quadra
 quadri
@@ -8751,9 +8984,13 @@ raccolga
 raccolgo
 raccolgono
 raccolse
+raccolta
+raccolte
+raccolti
 raccolto
 raccomanda
 raccomandare
+raccomandata
 raccomandato
 raccomanderei
 raccomandiamo
@@ -8861,7 +9098,9 @@ rapirmi
 rapirti
 rapisce
 rapiscono
+rapita
 rapite
+rapiti
 rapito
 rapporti
 rapporto
@@ -9003,6 +9242,7 @@ reparto
 repubblica
 reputazione
 resa
+rese
 resero
 resi
 resista
@@ -9258,7 +9498,9 @@ rientra
 rientrando
 rientrano
 rientrare
+rientrata
 rientrate
+rientrati
 rientrato
 rientrava
 rientriamo
@@ -9279,7 +9521,9 @@ rifiutarsi
 rifiutarti
 rifiutasse
 rifiutassi
+rifiutata
 rifiutate
+rifiutati
 rifiutato
 rifiutava
 rifiuterà
@@ -9411,6 +9655,8 @@ riparano
 riparare
 ripararla
 ripararlo
+riparata
+riparati
 riparato
 ripari
 ripariamo
@@ -9433,6 +9679,9 @@ ripetilo
 ripetimi
 ripeto
 ripetono
+ripetuta
+ripetute
+ripetuti
 ripetuto
 riporta
 riportaci
@@ -9463,6 +9712,7 @@ riporteranno
 riporteremo
 riporterà
 riporterò
+riporti
 riportiamo
 riporto
 riportò
@@ -9475,8 +9725,10 @@ riposarmi
 riposarsi
 riposarti
 riposarvi
+riposata
 riposate
 riposatevi
+riposati
 riposato
 riposi
 riposiamo
@@ -9531,6 +9783,9 @@ rise
 riserva
 riserve
 riso
+risolta
+risolte
+risolti
 risolto
 risolva
 risolve
@@ -9658,7 +9913,9 @@ ritrovarlo
 ritrovarmi
 ritrovarsi
 ritrovarti
+ritrovata
 ritrovate
+ritrovati
 ritrovato
 ritroverai
 ritroveranno
@@ -9765,12 +10022,16 @@ rompi
 rompiamo
 rompo
 rompono
+rosa
+rose
+rosi
 rossa
 rosse
 rossi
 rosso
 rotta
 rotte
+rotti
 rotto
 round
 rovina
@@ -9862,7 +10123,9 @@ saggiare
 sai
 saio
 salare
+salata
 salate
+salati
 salato
 sale
 salendo
@@ -10075,6 +10338,7 @@ scalare
 scalata
 scalato
 scale
+scalini
 scalino
 scambi
 scambio
@@ -10112,9 +10376,11 @@ scava
 scavando
 scavano
 scavare
+scavata
 scavate
 scavato
 scaveremo
+scavi
 scaviamo
 scavo
 scegli
@@ -10239,6 +10505,9 @@ scompariranno
 scomparire
 scomparirà
 scomparisse
+scomparsa
+scomparse
+scomparsi
 scomparso
 scomparve
 scomparvero
@@ -10324,6 +10593,7 @@ scortando
 scortare
 scortate
 scortato
+scorte
 scrisse
 scrissero
 scrissi
@@ -10416,6 +10686,7 @@ sedevo
 sedia
 sedie
 seduta
+sedute
 seduti
 seduto
 sega
@@ -10483,6 +10754,7 @@ seguo
 seguono
 seguì
 sei
+selvagge
 selvaggi
 selvaggia
 selvaggio
@@ -10578,9 +10850,11 @@ sentirò
 sentisse
 sentissero
 sentissi
+sentita
 sentite
 sentitelo
 sentitevi
+sentiti
 sentito
 sentiva
 sentivamo
@@ -10814,6 +11088,9 @@ socio
 soddisfa
 soddisfano
 soddisfare
+soddisfatta
+soddisfatte
+soddisfatti
 soddisfatto
 soddisfi
 sodo
@@ -10865,6 +11142,7 @@ soldo
 sole
 soli
 solita
+solite
 soliti
 solito
 sollievo
@@ -10934,6 +11212,7 @@ sorprendimi
 sorprendo
 sorprendono
 sorpresa
+sorprese
 sorpresi
 sorpreso
 sorrida
@@ -10946,7 +11225,10 @@ sorridi
 sorrido
 sorridono
 sorrise
+sorrisi
 sorriso
+sorta
+sorte
 sorto
 sorveglianza
 sospesa
@@ -10957,6 +11239,7 @@ sospettano
 sospettare
 sospettata
 sospettate
+sospettati
 sospettato
 sospettava
 sospettavamo
@@ -10970,6 +11253,7 @@ sospetto
 sospira
 sospirando
 sospirare
+sospiri
 sospiro
 sostegno
 sotto
@@ -11020,6 +11304,7 @@ sparerei
 spareremo
 sparerà
 sparerò
+spari
 spariamo
 sparino
 sparirai
@@ -11031,6 +11316,9 @@ sparite
 spariti
 spariva
 sparo
+sparsa
+sparse
+sparsi
 sparso
 sparò
 spasso
@@ -11046,10 +11334,13 @@ spaventarmi
 spaventarsi
 spaventarti
 spaventarvi
+spaventata
 spaventate
+spaventati
 spaventato
 spaventava
 spaventerai
+spaventi
 spaventiamo
 spavento
 spaventosa
@@ -11078,7 +11369,9 @@ spedisce
 spedisci
 spedisco
 spediscono
+spedita
 spedite
+spediti
 spedito
 spegne
 spegnendo
@@ -11210,6 +11503,7 @@ spingo
 spingono
 spinse
 spinta
+spinte
 spinti
 spinto
 spiriti
@@ -11275,8 +11569,10 @@ spostarmi
 spostarsi
 spostarti
 spostarvi
+spostata
 spostate
 spostatevi
+spostati
 spostato
 spostava
 sposteranno
@@ -11390,6 +11686,7 @@ stop
 storia
 storie
 storta
+storte
 storti
 storto
 strada
@@ -11485,10 +11782,15 @@ sud
 sue
 sufficiente
 sufficienti
+sugli
 sui
 suicidi
 suicidio
+sul
 sull
+sulla
+sulle
+sullo
 suo
 suoi
 suon
@@ -11500,6 +11802,7 @@ suonarla
 suonarlo
 suonasse
 suonassi
+suonata
 suonate
 suonato
 suonava
@@ -11524,7 +11827,9 @@ superare
 superarla
 superarli
 superarlo
+superata
 superate
+superati
 superato
 supererai
 supereranno
@@ -11669,6 +11974,7 @@ tecnico
 tecnologia
 tecnologie
 tedesca
+tedesche
 tedeschi
 tedesco
 telecamera
@@ -11712,6 +12018,7 @@ tempio
 tempo
 temporale
 temporali
+temuta
 temuto
 tendere
 tendi
@@ -11879,11 +12186,13 @@ tirarti
 tirarvi
 tirasse
 tirassi
+tirata
 tirate
 tiratela
 tirateli
 tiratelo
 tiratemi
+tirati
 tirato
 tirava
 tiravano
@@ -11986,6 +12295,8 @@ tolgo
 tolgono
 tolse
 tolta
+tolte
+tolti
 tolto
 tomba
 tombe
@@ -12039,6 +12350,7 @@ tornò
 torre
 torri
 torta
+torte
 torti
 tortine
 torto
@@ -12049,6 +12361,8 @@ tracce
 traccia
 tracciando
 tracciare
+tracciata
+tracciati
 tracciato
 traccie
 tradendo
@@ -12073,6 +12387,7 @@ tradiscono
 tradisse
 tradita
 tradite
+traditi
 tradito
 traditore
 traditori
@@ -12093,6 +12408,7 @@ tramonta
 tramontando
 tramontare
 tramontato
+tramonti
 tramonto
 tranne
 tranquilla
@@ -12154,6 +12470,7 @@ trattarti
 trattasse
 trattata
 trattate
+trattati
 trattato
 trattava
 trattavano
@@ -12318,6 +12635,7 @@ uccidono
 uccisa
 uccise
 uccisero
+uccisi
 ucciso
 udienza
 udienze
@@ -12350,6 +12668,7 @@ uni
 uniamo
 uniamoci
 unica
+uniche
 unici
 unico
 uniforme
@@ -12377,8 +12696,10 @@ unisco
 uniscono
 unisse
 unissi
+unita
 unite
 unitevi
+uniti
 unito
 unità
 universe
@@ -12427,6 +12748,7 @@ usasse
 usassero
 usassi
 usassimo
+usata
 usate
 usati
 usato
@@ -12495,6 +12817,7 @@ vada
 vadano
 vado
 vaffanculo
+vai
 val
 vale
 valere
@@ -12589,6 +12912,7 @@ vedrete
 vedrà
 vedrò
 veduta
+vedute
 veduto
 veicoli
 veicolo
@@ -12635,6 +12959,9 @@ vendita
 vendite
 vendo
 vendono
+venduta
+vendute
+venduti
 venduto
 venendo
 venerdì
@@ -12674,9 +13001,13 @@ ventimila
 vento
 ventola
 ventole
+venuta
+venute
+venuti
 venuto
 vera
 veramente
+verbo
 verde
 verdi
 vere
@@ -12799,6 +13130,8 @@ vino
 vinse
 vinsi
 vinta
+vinte
+vinti
 vinto
 violenta
 violente
@@ -12829,6 +13162,7 @@ visse
 vissero
 vissuti
 vissuto
+vista
 vistare
 visti
 visto
@@ -12939,6 +13273,8 @@ volte
 volume
 volumi
 voluta
+volute
+voluti
 voluto
 volò
 vomita
@@ -12947,6 +13283,7 @@ vomitano
 vomitare
 vomitato
 vomitava
+vomiti
 vomito
 vorrai
 vorranno
@@ -12968,6 +13305,7 @@ vota
 votan
 votano
 votare
+votata
 votate
 votato
 voteranno
