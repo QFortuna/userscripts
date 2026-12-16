@@ -205,7 +205,7 @@ class App {
     }
   }
 
-  // Words allowed in the Italian of questions and Lampo sentences (the B1 frequency list, worker/src/lessico-b1.txt).
+  // Words allowed in the Italian of questions and Lampo sentences: De Mauro, Nuovo vocabolario di base 2016 (github.com/pettarin/nvdb) + inflected forms (simplemma), worker/src/lessico-b1.txt.
   // Skipped: capitalised words (names), wrong options (they may hold wrong forms), and the question built on the learner's own sentence.
   vocabCheck(righe) {
     const ok = LESSICO_SET || (LESSICO_SET = new Set(LESSICO_TXT.split(/\s+/).filter(Boolean))), bad = [];
