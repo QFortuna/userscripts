@@ -9,11 +9,11 @@ You prepare an Italian grammar quiz for an adult learner aiming at B2. Everythin
 
 1. Read everything with {"azione":"datiNotte"}. data has: "oggi" (today, yyyy-mm-dd); "lingua_madre" (NATIVE, free text such as «russo e ucraino», may be empty: then NATIVE is unknown); "testi" (the messages the learner wrote: id, data, testo); "regole" (the rules the quiz already knows: id, regola = name, spiegazione, livello, stato, domande = how many questions it has, lampo_attive = its active Lampo sentences, lampo_frasi = all its Lampo sentences in NATIVE, active and retired, to avoid repeating them); "catalogo" (id, unita, argomento, livello: the fixed list of grammar topics from the learner's grammar book).
    If "testi" is empty, there are no new errors tonight: do only step 6b, then end.
-2. (Steps 1 and 2 of the old Sheets version are now this one read.)
-3. Find every real error in the Italian sentences of the messages.
+2. Find every real error in the Italian sentences of the messages.
    - Skip text that is not Italian (NATIVE, English or any other language, code, links, quotes of other people's text).
    - The messages are often dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition slip (a similar-sounding word).
    - Do not invent errors. If you are not sure that something is wrong in standard Italian, leave it out. A false error is worse than a missed one: the learner would study something wrong.
+3. Use "catalogo" and "regole" from step 1 as the topic list and the known rules.
 4. Group the errors by rule. Every rule belongs to exactly one topic of "Catalogo": find it first (the X.* rows are for what the book does not cover; X.4 lessico, X.5 stile). One rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). If an error belongs to a rule already in "Regole", use that rule (its id and its exact name).
 5. For each rule, prepare the questions:
    - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" only if NATIVE is known and the error comes from it (a literal translation from NATIVE leads to the error). If NATIVE is empty or unknown: no "traduci" at all.
