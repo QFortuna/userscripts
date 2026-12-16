@@ -215,7 +215,7 @@ class App {
         const w = m[0];
         const t = String(txt), nx = t[m.index + w.length] || '', pv = t[m.index - 1] || '';
         if (/['’_]/.test(nx) || pv === '_') continue;   // elision (dell', l') or glued to a gap (ne___)   // elision: dell', l', un', c'...
-        if (w.length < 2 || w[0] !== w[0].toLowerCase() || ok.has(w.toLowerCase())) continue;
+        if (w.length < 4 || w[0] !== w[0].toLowerCase() || ok.has(w.toLowerCase())) continue;   // 1-3 letters: function words or gap fragments (ne___ -> llo)
         bad.push(where + ': ' + w);
       }
     };
