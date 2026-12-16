@@ -16,7 +16,7 @@ const LANG_KEY = 'lingua_madre';
 const DEFAULT_USER = 'u1';
 const VOICE_MAX_B64 = 3000000;
 const VERDICT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-const NIGHT_MODELS = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+const NIGHT_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const RULE_COLS = ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate', 'errori_in_chat',
                    'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'];
 const Q_COLS = ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'];
@@ -444,17 +444,20 @@ class App {
   }
 
   // models: tried in order; for each model every key (active first). Moves on for 404/429/5xx.
-  async gemini(parts, schema, models, extra) {
+  async gemini(parts, schema, models, extra, timeoutMs) {
     const keys = this.geminiKeys();
     if (!keys.length) throw new Error('Nessuna chiave Gemini impostata.');
     let last = '';
     for (const model of models) {
       for (const k of keys) {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-          method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': k.key },
-          body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: Object.assign({ temperature: 0, responseMimeType: 'application/json', responseSchema: schema }, extra || {}) }),
-        });
-        const txt = await res.text();
+        let res, txt;
+        try {
+          res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+            method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': k.key }, signal: AbortSignal.timeout(timeoutMs || 60000),
+            body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: Object.assign({ temperature: 0, responseMimeType: 'application/json', responseSchema: schema }, extra || {}) }),
+          });
+          txt = await res.text();
+        } catch (e) { last = model + '/' + k.name + ' timeout'; break; }   // too slow: next model, not the other key
         if (res.status === 200) {
           const j = JSON.parse(txt);
           const t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
@@ -462,7 +465,7 @@ class App {
           return { data: JSON.parse(t.map(p => p.text || '').join('')), model, key: k.name };
         }
         last = model + '/' + k.name + ' ' + res.status + ' ' + txt.slice(0, 120);
-        if ([404, 429, 500, 503].indexOf(res.status) < 0) throw new Error('Gemini ' + last);
+        if ([404, 429, 500, 503, 504, 524].indexOf(res.status) < 0) throw new Error('Gemini ' + last);
       }
     }
     throw new Error('Gemini: ' + last);
@@ -552,6 +555,19 @@ class App {
   }
 
   // ---------------------------------------------------------------- the night job (Gemini instead of the old Claude task)
+  // Lampo sentences in chunks of 10 (a long answer made the big models time out)
+  async lampoChunks(f, known, want, nativo, existing) {
+    const out = [];
+    while (out.length < want) {
+      const n = Math.min(10, want - out.length);
+      const g = (await this.gemini([{ text: contentPrompt(f, known, 0, n, nativo, existing.concat(out.map(x => x.n))) }], CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data;
+      const got = (g.lampo || []).filter(x => x && x.n && (x.it || []).length);
+      if (!got.length) break;
+      out.push(...got);
+    }
+    return out;
+  }
+
   async night() {
     const nativo = await this.setting(LANG_KEY);
     const cat = await this.all('SELECT * FROM catalogo');
@@ -581,10 +597,8 @@ class App {
         const nAct = known ? activeL[known.id] || 0 : 0;
         const wantL = nativo ? Math.max(0, 20 - nAct) : 0;
         let domande = [], lampo = [];
-        if (wantQ || wantL) {
-          const g = (await this.gemini([{ text: contentPrompt(f, known, wantQ, wantL, nativo, known ? allL[known.id] || [] : []) }], CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data;
-          domande = g.domande || []; lampo = g.lampo || [];
-        }
+        if (wantQ) domande = (await this.gemini([{ text: contentPrompt(f, known, wantQ, 0, nativo, []) }], CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data.domande || [];
+        if (wantL) lampo = await this.lampoChunks(f, known, wantL, nativo, known ? allL[known.id] || [] : []);
         rows.push({ data: today(), regola_id: id, regola: known ? known.regola : f.regola, spiegazione: f.spiegazione || '', livello: f.livello || '', tipo: f.tipo || 'grammatica',
           sbagliato: f.sbagliato || '', giusto: f.giusto || '', frase: f.frase || '', volte: Math.max(1, num(f.volte)), domande: JSON.stringify(domande), lampo: JSON.stringify(lampo) });
         if (known) written.add(known.id);
@@ -599,9 +613,8 @@ class App {
       const need = rules.filter(r => !written.has(r.id) && ['nuova', 'in corso'].includes(r.stato) && (activeL[r.id] || 0) < 20)
         .sort((a, b) => (activeL[a.id] || 0) - (activeL[b.id] || 0)).slice(0, 8);
       const res = await pool(need, 3, async r => {
-        const g = (await this.gemini([{ text: contentPrompt({ regola: r.regola, spiegazione: r.spiegazione, livello: r.livello, sbagliato: '', giusto: '', frase: '' }, r, 0, 20 - (activeL[r.id] || 0), nativo, allL[r.id] || []) }],
-          CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data;
-        if ((g.lampo || []).length) rows.push({ data: today(), regola_id: r.id, regola: r.regola, volte: 0, domande: '[]', lampo: JSON.stringify(g.lampo), spiegazione: '', livello: '', tipo: '', sbagliato: '', giusto: '', frase: '' });
+        const lampo = await this.lampoChunks({ regola: r.regola, spiegazione: r.spiegazione, livello: r.livello, sbagliato: '', giusto: '', frase: '' }, r, 20 - (activeL[r.id] || 0), nativo, allL[r.id] || []);
+        if (lampo.length) rows.push({ data: today(), regola_id: r.id, regola: r.regola, volte: 0, domande: '[]', lampo: JSON.stringify(lampo), spiegazione: '', livello: '', tipo: '', sbagliato: '', giusto: '', frase: '' });
         report.lampo++;
       });
       res.forEach(r => { if (r instanceof Error) report.errori.push(r.message); });
