@@ -45,7 +45,11 @@ const cf = model => ({ name: 'cloudflare-ai ' + model, key: (E.CLOUDFLARE_AI_TOK
 
 const all = [];
 for (const k of ['GEMINI_KEY_FREE1', 'GEMINI_KEY_FREE2', 'GEMINI_KEY_PAID']) for (const m of ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']) all.push(gem(k, m));
-all.push(oai('groq', 'https://api.groq.com/openai/v1/chat/completions', 'GROQ_KEY', 'llama-3.3-70b-versatile'), oai('groq', 'https://api.groq.com/openai/v1/chat/completions', 'GROQ_KEY', 'openai/gpt-oss-20b'),
+let groqModels = ['openai/gpt-oss-20b'];
+if (E.GROQ_KEY) { try { const r = await fetch('https://api.groq.com/openai/v1/models', { headers: { authorization: 'Bearer ' + E.GROQ_KEY } }); const ids = (await r.json()).data.map(m => m.id); console.log('Groq models:', ids.join(', ')); groqModels = ids.filter(i => /gpt-oss|llama|qwen|kimi/i.test(i) && !/guard|whisper|tts|safeguard/i.test(i)).slice(0, 6); } catch (e) { console.log('Groq list failed', e.message); } }
+if (E.CLOUDFLARE_AI_TOKEN) { try { const r = await fetch('https://api.cloudflare.com/client/v4/user/tokens/verify', { headers: { authorization: 'Bearer ' + E.CLOUDFLARE_AI_TOKEN } }); console.log('CF AI token verify:', r.status, (await r.text()).slice(0, 150)); } catch (e) { console.log('CF verify failed', e.message); } } else console.log('CLOUDFLARE_AI_TOKEN: not set');
+for (const m of groqModels) all.push(oai('groq', 'https://api.groq.com/openai/v1/chat/completions', 'GROQ_KEY', m));
+all.push(
   anth('claude-haiku-5-5'), cf('@cf/meta/llama-3.3-70b-instruct-fp8-fast'));
 const live = all.filter(x => x.key), skipped = all.filter(x => !x.key).map(x => x.name);
 console.log('Contenders:', live.map(x => x.name).join(' | ')); console.log('Skipped (no key):', skipped.join(' | ') || '-');
