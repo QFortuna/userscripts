@@ -1,12 +1,11 @@
 name: Quiz admin
 
-# Runs one admin action on the quiz Worker: importa (copy the data from the Apps Script backend), notte (run the night job now),
-# provaChiavi (compare the Gemini keys), conta (row counts). The result is printed in the log and in the job summary.
+# Runs one admin action on the quiz Worker (conta = row counts of every table). The result is printed in the log and in the job summary.
 on:
   workflow_dispatch:
     inputs:
       azione:
-        description: importa | notte | provaChiavi | conta
+        description: conta
         required: true
         default: conta
 
@@ -19,12 +18,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           QUIZ_TOKEN: ${{ secrets.QUIZ_TOKEN }}
-          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
           AZIONE: ${{ github.event.inputs.azione }}
         run: |
           SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).result.subdomain))')
           URL="https://quiz.$SUB.workers.dev"
-          BODY=$(node -e 'const b={token:process.env.QUIZ_TOKEN,azione:process.env.AZIONE};if(b.azione==="importa")b.url=process.env.APPS_SCRIPT_URL;console.log(JSON.stringify(b))')
+          BODY=$(node -e 'const b={token:process.env.QUIZ_TOKEN,azione:process.env.AZIONE};console.log(JSON.stringify(b))')
           curl -s --max-time 600 -X POST -H 'content-type: text/plain' --data "$BODY" "$URL" > "$RUNNER_TEMP/out.json"
           echo "$AZIONE -> $URL"
           node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/out.json","utf8")),null,1))' | tee -a "$GITHUB_STEP_SUMMARY"

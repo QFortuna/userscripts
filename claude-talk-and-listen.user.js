@@ -379,7 +379,7 @@
   const gmGet = (k, d) => GM_OK ? GM_getValue(k, d) : d;
   const gmSet = (k, v) => { if (GM_OK) GM_setValue(k, v); };
   let grammarOn = gmGet('grammarOn', false);
-  // quiz: the text of every message goes as it is to your quiz (apps-script/quiz.gs); a Claude task finds the errors at night
+  // quiz: the text of every message goes as it is to your quiz (the Cloudflare Worker, worker/); a Claude task finds the errors at night
   let quizOn = gmGet('quizOn', false);
   // cheap and fast models, tried in order: if Google refuses one (retired, not for new users), the next is used
   // the smartest free models first (20 requests a day each), then the Flash-Lite ones (500 a day)
@@ -437,7 +437,7 @@
     setTimeout(() => d.remove(), 10000);
   }
 
-  // --- QUIZ: the whole message, as it is, to the spreadsheet of apps-script/quiz.gs (no Gemini, no analysis here) ---
+  // --- QUIZ: the whole message, as it is, to the quiz Worker (no Gemini, no analysis here) ---
   function sendToQuiz(text) {
     const url = gmGet('quizUrl', ''), token = gmGet('quizToken', '');
     if (!url || !token) return toast('Quiz: set the Quiz URL and the secret in the Tampermonkey menu', 8000);
@@ -445,7 +445,7 @@
     GM_xmlhttpRequest({
       method: 'POST',
       url,
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text: Apps Script web apps do not answer CORS preflight
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text: no CORS preflight
       data: JSON.stringify({ token, when: new Date().toISOString(), text: text.slice(0, 20000) }),
       anonymous: true,                                           // no cookies: the backend is open to anyone, the secret protects it
       timeout: 20000,
@@ -561,7 +561,7 @@
       click: () => { quizOn = !quizOn; gmSet('quizOn', quizOn); } },
     { label: 'Quiz URL', value: () => gmGet('quizUrl', '') ? '✓ set' : 'not set',
       click: () => {
-        const k = W.prompt('Quiz backend URL (https://….workers.dev, or the old Apps Script /exec, without ?k=…). Empty = remove it.', '');
+        const k = W.prompt('Quiz backend URL (https://….workers.dev). Empty = remove it.', '');
         if (k !== null) gmSet('quizUrl', k.trim().replace(/\?.*$/, ''));
       } },
     { label: 'Quiz secret', value: () => gmGet('quizToken', '') ? '✓ set' : 'not set',

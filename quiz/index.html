@@ -69,7 +69,7 @@
 </div>
 <div id="banner" hidden></div>
 <script>
-// Static quiz page. Talks to your own quiz.gs (Google Apps Script web app) with fetch; see apps-script/quiz.gs.
+// Static quiz page. Talks to the quiz Worker (worker/) with fetch.
 
 var S = { items: [], i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [] };
 var main = document.getElementById('main');
@@ -81,7 +81,7 @@ function el(tag, attrs, kids) {
   return e;
 }
 function clear() { main.innerHTML = ''; }
-// ---- config (localStorage) and the JSON API of quiz.gs
+// ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return localStorage.getItem('quiz.url') || ''; },
   get secret() { return localStorage.getItem('quiz.secret') || ''; },
@@ -436,7 +436,7 @@ function lampoShow() {
     }
   };
 }
-// ---- voice: record, turn into 16 kHz mono WAV (Gemini reads wav on every browser), send to quiz.gs, show transcript + verdict
+// ---- voice: record, turn into 16 kHz mono WAV (Gemini reads wav on every browser), send to the Worker, show transcript + verdict
 function recStart(onStart, onBlob, onErr) {
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
     var chunks = [], mr = new MediaRecorder(stream), r = { stop: function () { try { mr.stop(); } catch (e) {} } };
@@ -600,14 +600,14 @@ function googleBox() {
   return box;
 }
 
-// ---- settings: URL of quiz.gs, secret, native language. Kept in localStorage, never in the page address.
+// ---- settings: URL of the Worker, secret, native language. Kept in localStorage, never in the page address.
 function showSettings() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   tab('set'); clear();
   var configured = !!(CFG.url && CFG.secret);
   main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Collega il tuo quiz' }));
   main.appendChild(googleBox());
-  if (!configured) main.appendChild(el('p', { class: 'dim', text: 'Una volta sola: l\'URL del tuo Apps Script (quiz.gs) e il secret. Restano solo in questo browser.' }));
+  if (!configured) main.appendChild(el('p', { class: 'dim', text: 'Una volta sola: l\'URL del Worker e il secret. Restano solo in questo browser.' }));
   var url = el('input', { type: 'url', id: 'sUrl', placeholder: 'https://script.google.com/macros/s/…/exec', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   var sec = el('input', { type: 'password', id: 'sSec', placeholder: 'Secret stampato da setup()', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   var lang = el('input', { type: 'text', id: 'sLang', placeholder: 'es. russo, ucraino, inglese (facoltativa)', autocomplete: 'off', spellcheck: 'false' });
@@ -641,7 +641,7 @@ function showSettings() {
     if (!keep) localStorage.setItem('quiz.lingua', l);
     msg.textContent = 'Controllo…'; save.disabled = true;
     api('impostazioni', keep ? {} : { lingua: l }).then(function (d) {
-      if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni: quiz.gs è una versione vecchia (nessun campo "lingua" nella risposta). Salvato solo in questo browser.'; return; }
+      if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni: il server è una versione vecchia (nessun campo "lingua" nella risposta). Salvato solo in questo browser.'; return; }
       if (!keep && d.lingua !== l) { save.disabled = false; msg.textContent = 'Il server ha risposto «' + d.lingua + '» invece di «' + l + '»: la lingua non è stata scritta nel foglio.'; return; }
       if (keep && d.lingua) localStorage.setItem('quiz.lingua', d.lingua);
       startQuiz();
@@ -653,7 +653,7 @@ function showSettings() {
   if (configured) {   // the language lives in the sheet: show the one from there (it may have been changed from another device)
     api('impostazioni').then(function (d) {
       if (document.getElementById('sLang') !== lang) return;
-      if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua: quiz.gs è una versione vecchia.'; return; }
+      if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua: il server è una versione vecchia.'; return; }
       if (d.lingua === '' && lang.value) { msg.textContent = 'Nel foglio la lingua è vuota: premi Salva per scriverla.'; return; }
       if (lang.value === CFG.lingua) { lang.value = d.lingua; localStorage.setItem('quiz.lingua', lang.value); }
     }, function (e) { msg.textContent = 'Non riesco a leggere la lingua dal server: ' + e.message; });

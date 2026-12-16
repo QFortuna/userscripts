@@ -12,7 +12,10 @@ All notable changes to the scripts in this repository. Newest first.
 ### 1.1 — 2026-12-10
 - New Tampermonkey menu button: Alt+U puts the link in the message box, in the message box and the clipboard, or only in the clipboard.
 
-## Quiz (apps-script/quiz.gs, quiz/)
+## Quiz (worker/, quiz/)
+
+### 2026-12-16
+- The quiz backend moved from Google Apps Script + Google Sheet to a Cloudflare Worker with a D1 database (`worker/`), deployed by GitHub Actions. `quiz.gs`, its deploy workflow and the Sheet are gone. The night preparation is still done by the Claude scheduled task, now over HTTP (prompt: apps-script/quiz-nightly-prompt.md). Gemini is used only for the Lampo voice check. Every user table has a `user_id`; Google sign-in was added.
 
 ### 2026-12-13
 - Lampo rotation: a sentence said right at the first try 3 times in a row retires, and the night task writes a new one in its place. **Redeploy quiz.gs.**

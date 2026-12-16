@@ -1,9 +1,9 @@
 /**
- * Quiz di italiano, backend on Cloudflare Workers + D1. Port of apps-script/quiz.gs: same JSON API, same logic.
+ * Quiz di italiano, backend on Cloudflare Workers + D1.
  * Secrets (set by the deploy workflow): TOKEN, ELEVEN_KEY, GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, GEMINI_KEY_PAID.
  * Var GEMINI_ACTIVE (wrangler.toml): which Gemini key goes first.
- * Night job: Cron Trigger (scheduled()). It reads "testi", finds the errors with Gemini and writes "nuovi";
- * the morning session moves "nuovi" into "regole"/"domande" exactly as before.
+ * The night preparation is done by a Claude scheduled task over HTTP (actions datiNotte, nuovi, cancellaTesti);
+ * the morning session moves "nuovi" into "regole"/"domande". Gemini is used only for the Lampo voice verdict.
  */
 
 const TZ = 'Europe/Rome';
@@ -16,7 +16,6 @@ const LANG_KEY = 'lingua_madre';
 const DEFAULT_USER = 'u1';
 const VOICE_MAX_B64 = 3000000;
 const VERDICT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
-const NIGHT_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const RULE_COLS = ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate', 'errori_in_chat',
                    'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'];
 const Q_COLS = ['id', 'regola_id', 'tipo', 'testo', 'opzioni', 'risposte', 'suggerimento', 'spiegazione', 'usata', 'ultima'];
@@ -55,10 +54,6 @@ export default {
     } catch (err) {
       return out({ ok: false, error: String(err && err.message || err) });
     }
-  },
-  async scheduled(event, env, ctx) {
-    const app = new App(env, ctx);
-    ctx.waitUntil(app.night().then(r => console.log('night', JSON.stringify(r)), e => console.log('night failed', String(e && e.stack || e))));
   },
 };
 
@@ -187,9 +182,6 @@ class App {
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
         return { lingua: await this.setting(LANG_KEY) };
       // --- admin ---
-      case 'importa': return this.importFromAppsScript(String(d.url || ''));
-      case 'notte': return this.night();
-      case 'provaChiavi': return this.keyTest();
       case 'datiNotte': return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
@@ -201,26 +193,6 @@ class App {
       }
       default: throw new Error('unknown action: ' + d.azione);
     }
-  }
-
-  // ---------------------------------------------------------------- one-time import from the Apps Script backend
-  async importFromAppsScript(url) {
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)) throw new Error('bad Apps Script url');
-    const res = await fetch(url, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, redirect: 'follow',
-      body: JSON.stringify({ token: this.env.TOKEN, azione: 'esporta' }) });
-    const j = JSON.parse(await res.text());
-    if (!j.ok) throw new Error('Apps Script: ' + j.error);
-    const data = j.data, report = {};
-    for (const [tab, [table, cols]] of Object.entries(TABLES)) {
-      const rows = (data[tab] || []);
-      const shared = table === 'catalogo';   // the topic list is the same for everybody
-      await this.db.prepare('DELETE FROM ' + table + (shared ? '' : ' WHERE user_id = ?')).bind(...(shared ? [] : [this.u])).run();
-      const sql = 'INSERT INTO ' + table + ' (' + (shared ? '' : 'user_id,') + cols.join(',') + ') VALUES (' + (shared ? '' : '?,') + cols.map(() => '?').join(',') + ')';
-      const stmts = rows.filter(r => r.some(v => String(v).trim() !== '')).map(r => this.db.prepare(sql).bind(...(shared ? [] : [this.u]), ...cols.map((c, i) => str(r[i]))));
-      await this.batch(stmts);
-      report[tab] = stmts.length;
-    }
-    return report;
   }
 
   async addNuovi(righe) {
@@ -516,46 +488,6 @@ class App {
       'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form, with the standard grammar terms (e.g. congiuntivo imperfetto, condizionale, articolo determinativo); if right, an empty string.');
   }
 
-  // Test of the Gemini keys: the same verdict requests on each key (one model only, no fallback), times and correctness.
-  async keyTest() {
-    const cases = [
-      ['Вчора я пішов у кіно.', ['Ieri sono andato al cinema.'], 'Ieri ho andato al cinema.', false],
-      ['Сподіваюся, ти прийдеш.', ['Spero che tu venga.'], 'Spero che tu veni.', false],
-      ['Я дуже голодний.', ['Ho molta fame.', 'Ho tanta fame.'], 'Ho tanta fame.', true],
-      ['Якби в мене був час, я б прийшов.', ['Se avessi tempo, verrei.'], 'Se avessi tempo, verrei.', true],
-      ['Я бачив Марію.', ['Ho visto Maria.'], 'Ho visto a Maria.', false],
-      ['Я купив нову машину.', ['Ho comprato una macchina nuova.'], 'Ho comprato una macchina nuova.', true],
-    ];
-    const names = ['FREE1', 'FREE2', 'PAID'].filter(n => n !== 'PAID' && this.env['GEMINI_KEY_' + n]);
-    const out = [];
-    for (const model of VERDICT_MODELS) {
-      for (const name of names) {
-        const key = this.env['GEMINI_KEY_' + name];
-        const times = [], errors = []; let right = 0;
-        // the two keys are tested one after the other, 2 rounds, to keep the load comparable
-        for (let round = 0; round < 2; round++) for (const c of cases) {
-          const t0 = Date.now();
-          try {
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
-              method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: await this.judgePrompt(c[0], c[1], c[2]) }] }],
-                generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: JUDGE_SCHEMA } }) });
-            if (res.status !== 200) { errors.push(res.status); continue; }
-            times.push(Date.now() - t0);
-            const ok = JSON.parse((await res.json()).candidates[0].content.parts[0].text).ok === true;
-            if (ok === c[3]) right++;
-          } catch (e) { errors.push(String(e.message || e).slice(0, 40)); }
-        }
-        times.sort((a, b) => a - b);
-        out.push({ modello: model, chiave: name, richieste: cases.length * 2, errori: errors.length, esempiErrori: errors.slice(0, 3), giuste: right,
-          mediana: times.length ? times[Math.floor(times.length / 2)] : null, media: times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : null,
-          max: times.length ? times[times.length - 1] : null });
-      }
-    }
-    return out;
-  }
-
-  // ---------------------------------------------------------------- the night job (Gemini instead of the old Claude task)
   // Everything the Claude night task needs in one call (replaces reading the tabs of the Sheet)
   async nightData() {
     const lampo = {};
@@ -575,135 +507,9 @@ class App {
       catalogo: await this.all('SELECT id, unita, argomento, livello FROM catalogo'),
     };
   }
-
-  // Lampo sentences in chunks of 10 (a long answer made the big models time out)
-  async lampoChunks(f, known, want, nativo, existing) {
-    const out = [];
-    while (out.length < want) {
-      const n = Math.min(10, want - out.length);
-      const g = (await this.gemini([{ text: contentPrompt(f, known, 0, n, nativo, existing.concat(out.map(x => x.n))) }], CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data;
-      const got = (g.lampo || []).filter(x => x && x.n && (x.it || []).length);
-      if (!got.length) break;
-      out.push(...got);
-    }
-    return out;
-  }
-
-  async night() {
-    const nativo = await this.setting(LANG_KEY);
-    const cat = await this.all('SELECT * FROM catalogo');
-    const rules = await this.all('SELECT * FROM regole WHERE user_id = ?', this.u);
-    const qCount = {};
-    (await this.all('SELECT regola_id, COUNT(*) n FROM domande WHERE user_id = ? GROUP BY regola_id', this.u)).forEach(r => { qCount[r.regola_id] = r.n; });
-    const lampoAll = await this.all('SELECT regola_id, nativo, giuste FROM lampo WHERE user_id = ?', this.u);
-    const activeL = {}, allL = {};
-    lampoAll.forEach(l => { (allL[l.regola_id] = allL[l.regola_id] || []).push(l.nativo); if (num(l.giuste) < LAMPO_RETIRE) activeL[l.regola_id] = (activeL[l.regola_id] || 0) + 1; });
-    const report = { messaggi: 0, regole: 0, lampo: 0, errori: [] };
-    const written = new Set();
-    const rows = [];
-
-    const testi = await this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
-    report.messaggi = testi.length;
-    let maxTesto = 0;
-    if (testi.length) {
-      let text = '', used = 0;
-      for (const t of testi) { const line = '[' + t.data + '] ' + t.testo + '\n---\n'; if (text.length + line.length > 60000) break; text += line; used++; maxTesto = t.id; }
-      const found = (await this.gemini([{ text: errorPrompt(text, rules, cat, nativo) }], ERRORS_SCHEMA, NIGHT_MODELS, { temperature: 0.2 })).data;
-      let list = (found.regole || []).slice(0, 15);
-      const work = async f => {
-        const known = rules.find(r => r.id === str(f.regola_id).trim()) || rules.find(r => norm(r.regola) === norm(f.regola));
-        const id = known ? known.id : '';
-        const nQ = known ? qCount[known.id] || 0 : 0;
-        const wantQ = known ? Math.max(0, Math.min(2, 10 - nQ)) : 5;
-        const nAct = known ? activeL[known.id] || 0 : 0;
-        const wantL = nativo ? Math.max(0, 20 - nAct) : 0;
-        let domande = [], lampo = [];
-        if (wantQ) domande = (await this.gemini([{ text: contentPrompt(f, known, wantQ, 0, nativo, []) }], CONTENT_SCHEMA, NIGHT_MODELS, { temperature: 0.4 })).data.domande || [];
-        if (wantL) lampo = await this.lampoChunks(f, known, wantL, nativo, known ? allL[known.id] || [] : []);
-        rows.push({ data: today(), regola_id: id, regola: known ? known.regola : f.regola, spiegazione: f.spiegazione || '', livello: f.livello || '', tipo: f.tipo || 'grammatica',
-          sbagliato: f.sbagliato || '', giusto: f.giusto || '', frase: f.frase || '', volte: Math.max(1, num(f.volte)), domande: JSON.stringify(domande), lampo: JSON.stringify(lampo) });
-        if (known) written.add(known.id);
-      };
-      const res = await pool(list, 3, work);
-      res.forEach(r => { if (r instanceof Error) report.errori.push(r.message); });
-      report.regole = rows.length;
-      if (used < testi.length) report.rimasti = testi.length - used;
-    }
-    // 6b: Lampo for the rules still under 20 active sentences
-    if (nativo) {
-      const need = rules.filter(r => !written.has(r.id) && ['nuova', 'in corso'].includes(r.stato) && (activeL[r.id] || 0) < 20)
-        .sort((a, b) => (activeL[a.id] || 0) - (activeL[b.id] || 0)).slice(0, 8);
-      const res = await pool(need, 3, async r => {
-        const lampo = await this.lampoChunks({ regola: r.regola, spiegazione: r.spiegazione, livello: r.livello, sbagliato: '', giusto: '', frase: '' }, r, 20 - (activeL[r.id] || 0), nativo, allL[r.id] || []);
-        if (lampo.length) rows.push({ data: today(), regola_id: r.id, regola: r.regola, volte: 0, domande: '[]', lampo: JSON.stringify(lampo), spiegazione: '', livello: '', tipo: '', sbagliato: '', giusto: '', frase: '' });
-        report.lampo++;
-      });
-      res.forEach(r => { if (r instanceof Error) report.errori.push(r.message); });
-    }
-    if (rows.length) await this.addNuovi(rows);
-    // the texts are cleared only when the rows are safe (and only the ones read)
-    if (testi.length && !report.errori.length && maxTesto) await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, maxTesto).run();
-    return report;
-  }
 }
 
-async function pool(items, size, fn) {
-  const out = []; let i = 0;
-  await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (i < items.length) { const k = i++; try { out[k] = await fn(items[k]); } catch (e) { out[k] = e instanceof Error ? e : new Error(String(e)); } }
-  }));
-  return out;
-}
-
-// ---------------------------------------------------------------- prompts and schemas for the night job
 const JUDGE_SCHEMA = { type: 'OBJECT', properties: { ok: { type: 'BOOLEAN' }, spiegazione: { type: 'STRING' } }, required: ['ok', 'spiegazione'] };
-const ERRORS_SCHEMA = { type: 'OBJECT', properties: { regole: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
-  regola_id: { type: 'STRING' }, regola: { type: 'STRING' }, catalogo_id: { type: 'STRING' }, spiegazione: { type: 'STRING' }, livello: { type: 'STRING' }, tipo: { type: 'STRING' },
-  sbagliato: { type: 'STRING' }, giusto: { type: 'STRING' }, frase: { type: 'STRING' }, volte: { type: 'INTEGER' } },
-  required: ['regola', 'spiegazione', 'livello', 'tipo', 'sbagliato', 'giusto', 'frase', 'volte'] } } }, required: ['regole'] };
-const CONTENT_SCHEMA = { type: 'OBJECT', properties: {
-  domande: { type: 'ARRAY', items: { type: 'OBJECT', properties: { tipo: { type: 'STRING' }, testo: { type: 'STRING' },
-    opzioni: { type: 'ARRAY', items: { type: 'OBJECT', properties: { t: { type: 'STRING' }, ok: { type: 'BOOLEAN' }, perche: { type: 'STRING' } }, required: ['t', 'ok', 'perche'] } },
-    risposte: { type: 'ARRAY', items: { type: 'STRING' } }, suggerimento: { type: 'STRING' }, spiegazione: { type: 'STRING' } }, required: ['tipo', 'testo', 'suggerimento', 'spiegazione'] } },
-  lampo: { type: 'ARRAY', items: { type: 'OBJECT', properties: { n: { type: 'STRING' }, it: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['n', 'it'] } } },
-  required: ['domande', 'lampo'] };
-
-function errorPrompt(text, rules, cat, nativo) {
-  return (
-    'You prepare an Italian grammar quiz for an adult learner aiming at B2. NATIVE language(s) of the learner: ' + (nativo || 'unknown') + '.\n\n' +
-    'Below are messages the learner wrote (each starts with its date, separated by ---). Find every REAL error in the Italian sentences.\n' +
-    '- Skip text that is not Italian (NATIVE, English or any other language, code, links, quotes of other people).\n' +
-    '- The messages are often dictated by voice: ignore punctuation, capital letters, and words that look like a speech-recognition slip (a similar-sounding word).\n' +
-    '- Do not invent errors. If you are not sure that something is wrong in standard Italian, leave it out. A false error is worse than a missed one.\n\n' +
-    'Group the errors by rule. Every rule belongs to exactly one topic of the CATALOGUE (the X.* rows are for what the book does not cover; X.4 lessico, X.5 stile). One rule = one thing to learn, named in plain Italian and specific enough to practise (good: «Preposizione su con sito, giornale, foglio»; too wide: «Preposizioni»). ' +
-    'If an error belongs to a rule already in KNOWN RULES, use that rule: copy its id into regola_id and its exact name into regola. For a new rule leave regola_id empty. ' +
-    '"livello" = the level of the catalogue topic (A1..C2); only if the topic level is empty choose it yourself. "tipo" = grammatica, lessico or stile. "sbagliato"/"giusto" = the wrong words as written and the right words; "frase" = the learner\'s sentence with the error; "volte" = how many times the learner made this error in these messages; "spiegazione" = the rule in one short plain sentence, in Italian. At most 15 rules: keep the errors repeated most and the lowest levels. If there are no errors, return an empty list.\n\n' +
-    'CATALOGUE (id | unit | topic | level):\n' + cat.map(c => [c.id, c.unita, c.argomento, c.livello].join(' | ')).join('\n') + '\n\n' +
-    'KNOWN RULES (id | name):\n' + rules.filter(r => r.stato !== 'scartata').map(r => r.id + ' | ' + r.regola).join('\n') + '\n\n' +
-    'MESSAGES:\n' + text);
-}
-
-function contentPrompt(f, known, wantQ, wantL, nativo, existingLampo) {
-  return (
-    'You write practice material for an Italian grammar rule, for an adult learner aiming at B2. NATIVE language(s) of the learner: ' + (nativo || 'unknown') + '.\n' +
-    'RULE: ' + f.regola + (f.spiegazione ? ' — ' + f.spiegazione : '') + (f.livello ? ' (level ' + f.livello + ')' : '') + '\n' +
-    (f.sbagliato ? 'The learner wrote «' + f.sbagliato + '» instead of «' + f.giusto + '» in: ' + f.frase + '\n' : '') + '\n' +
-    (wantQ ? (
-      'QUESTIONS: write exactly ' + wantQ + ' questions. ' +
-      (known ? 'The rule is already known: write ' + wantQ + ' of different kinds, with sentences different from the ones it may already have. ' :
-        'A new rule: 2 "scelta", 2 "spazio", 1 "correggi"' + (nativo ? '; add 1 "traduci" only if the error comes from NATIVE (a literal translation from NATIVE leads to the error)' : ', and no "traduci" at all') + '. ') +
-      'At most one question uses the learner\'s own sentence; the others use new short sentences of daily life, with common everyday words (A1-B1 vocabulary), so that only the rule is hard. Each question trains only that rule and has exactly one error or one gap.\n' +
-      'Kinds:\n' +
-      '- "scelta": "testo" is the question, "opzioni" has 3 or 4 options {"t","ok","perche"}, exactly one with ok=true. Each wrong option must be wrong in standard Italian for one clear reason, preferably a typical error of speakers of NATIVE (if unknown, of learners in general). Never an option a native speaker could accept in some context. "perche": one short line in Italian saying why it is right or wrong.\n' +
-      '- "spazio": "testo" is a sentence with ___ where the missing words go; use it only where few forms fit. "risposte" lists EVERY form that fits.\n' +
-      '- "correggi": "testo" is a sentence with exactly one error; "risposte" lists every acceptable corrected sentence, whole.\n' +
-      '- "traduci": "testo" is a short sentence in NATIVE (at most 8 words; the first language if several) whose literal translation leads to the error; "risposte" lists the natural Italian translations.\n' +
-      'Every question has "suggerimento" (a hint that does not give the answer away) and "spiegazione" (the right sentence and why, one or two short lines, in Italian). Check every question again: one right answer only, the answers list complete, no second error, Italian that a native speaker would really say. Drop the ones that fail.\n\n') :
-      'QUESTIONS: none; return "domande": [].\n\n') +
-    (wantL && nativo ? (
-      'LAMPO (a speed drill: the learner reads a sentence in NATIVE and says it aloud in Italian in a few seconds): write exactly ' + wantL + ' sentences in NATIVE (the first language if several), each at most 8 words, that can only be said in Italian with this rule. Different from these, already existing: ' + JSON.stringify(existingLampo.slice(-40)) + '. Keep one pattern and turn it like a verb table, covering it evenly: past, present, future; statement, question, negation; all persons (io, tu, lui/lei, noi, voi, loro). Everyday words only. With each, every natural Italian translation: {"n": "sentence in NATIVE", "it": ["translation", "another"]}.\n') :
-      'LAMPO: none; return "lampo": [].\n'));
-}
 
 function cleanQuestion(d) {
   if (!d || typeof d !== 'object') return null;
