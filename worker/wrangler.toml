@@ -12,5 +12,5 @@ database_id = "__DB_ID__"   # replaced by the deploy workflow
 # The Gemini night job in src/index.js (action 'notte') stays as an unused fallback.
 
 [vars]
-# which Gemini key is used first: FREE1, FREE2 or PAID. The other free key is the fallback; PAID is used only when chosen here.
-GEMINI_ACTIVE = "FREE1"
+# which Gemini key is used first: PAID, FREE1 or FREE2. The two free keys (the ones not chosen) are the fallback; PAID is used only when chosen here.
+GEMINI_ACTIVE = "PAID"
