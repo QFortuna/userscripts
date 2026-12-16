@@ -83,13 +83,13 @@ function el(tag, attrs, kids) {
 function clear() { main.innerHTML = ''; }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
-  get url() { return localStorage.getItem('quiz.url') || ''; },
+  get url() { return WORKER_URL; },
   get secret() { return localStorage.getItem('quiz.secret') || ''; },
   get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
 };
 var WORKER_URL = 'https://quiz.qfortuna-quiz.workers.dev';   // the Cloudflare Worker: Google sign-in lives there
-// the quiz moved from Apps Script to the Worker: a saved script.google.com URL is replaced (the saved secret keeps working as user u1)
-if (/script\.google\.com/.test(localStorage.getItem('quiz.url') || '')) localStorage.setItem('quiz.url', WORKER_URL);
+// the quiz lives on the Worker only: the old saved Apps Script URL is dropped; a Google session without a secret gets its token as secret
+try { localStorage.removeItem('quiz.url'); if (!localStorage.getItem('quiz.secret') && localStorage.getItem('quiz.gtoken')) localStorage.setItem('quiz.secret', localStorage.getItem('quiz.gtoken')); } catch (e) {}
 var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto', apiLampoVoce: 'lampoVoce' };
 var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'], apiLampoVoto: ['riga', 'n', 'ok'], apiLampoVoce: ['riga', 'n', 'audio', 'mime'] };
 
@@ -101,7 +101,7 @@ function api(azione, extra) {
     .then(function (r) { return r.text(); })
     .then(function (t) {
       var j;
-      try { j = JSON.parse(t); } catch (e) { throw new Error('Risposta non valida: controlla che il deployment sia "Chiunque" e che l\'URL finisca con /exec.'); }
+      try { j = JSON.parse(t); } catch (e) { throw new Error('Risposta non valida dal server.'); }
       if (!j.ok) throw new Error(j.error === 'bad secret' ? 'Secret sbagliato.' : (j.error || 'Errore'));
       return j.data;
     }, function () { throw new Error('Nessuna connessione, o URL sbagliato.'); });
@@ -565,18 +565,15 @@ function googleBox() {
   box.appendChild(el('b', { text: 'Accesso con Google' }));
   if (tok) {
     var field = el('input', { type: 'text', readonly: 'readonly', value: tok, style: 'margin-top:8px' });
-    box.appendChild(el('div', { class: 'dim', text: 'Entrato come ' + mail + '. Il token personale qui sotto va incollato una volta sola nello userscript (Tampermonkey, «Quiz secret»).' }));
+    box.appendChild(el('div', { class: 'dim', text: 'Entrato come ' + mail + '. Il token qui sotto serve solo per lo userscript: incollalo una volta in Tampermonkey (\u00abQuiz secret\u00bb).' }));
     box.appendChild(field);
     box.appendChild(el('div', { class: 'row' }, [
       el('button', { class: 'btn', text: 'Copia token', on: function () {
         field.select(); field.setSelectionRange(0, tok.length);
         (navigator.clipboard ? navigator.clipboard.writeText(tok) : Promise.reject()).then(function () { msg.textContent = 'Copiato.'; }, function () { try { document.execCommand('copy'); msg.textContent = 'Copiato.'; } catch (e) { msg.textContent = 'Tieni premuto sul testo per copiarlo.'; } });
       } }),
-      el('button', { class: 'btn ghost', text: 'Usa il nuovo server qui', on: function () {
-        localStorage.setItem('quiz.url', WORKER_URL); localStorage.setItem('quiz.secret', tok); startQuiz();
-      } }),
       el('button', { class: 'btn ghost', text: 'Esci', on: function () {
-        localStorage.removeItem('quiz.gtoken'); localStorage.removeItem('quiz.gmail'); showSettings();
+        localStorage.removeItem('quiz.gtoken'); localStorage.removeItem('quiz.gmail'); localStorage.removeItem('quiz.secret'); showSettings();
       } })
     ]));
     box.appendChild(msg);
@@ -591,7 +588,7 @@ function googleBox() {
     google.accounts.id.initialize({ client_id: cid, callback: function (resp) {
       msg.textContent = 'Controllo…';
       postWorker({ azione: 'login', idToken: resp.credential }).then(function (d) {
-        localStorage.setItem('quiz.gtoken', d.token); localStorage.setItem('quiz.gmail', d.email); showSettings();
+        localStorage.setItem('quiz.gtoken', d.token); localStorage.setItem('quiz.gmail', d.email); localStorage.setItem('quiz.secret', d.token); startQuiz();
       }, function (e) { msg.textContent = e.message; });
     } });
     google.accounts.id.renderButton(holder, { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'it' });
@@ -600,64 +597,40 @@ function googleBox() {
   return box;
 }
 
-// ---- settings: URL of the Worker, secret, native language. Kept in localStorage, never in the page address.
+// ---- settings: Google sign-in (token for the userscript) and the native language. Kept in localStorage, never in the page address.
 function showSettings() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   tab('set'); clear();
-  var configured = !!(CFG.url && CFG.secret);
-  main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Collega il tuo quiz' }));
+  var configured = !!CFG.secret;
+  main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Entra nel tuo quiz' }));
   main.appendChild(googleBox());
-  if (!configured) main.appendChild(el('p', { class: 'dim', text: 'Una volta sola: l\'URL del Worker e il secret. Restano solo in questo browser.' }));
-  var url = el('input', { type: 'url', id: 'sUrl', placeholder: 'https://script.google.com/macros/s/…/exec', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
-  var sec = el('input', { type: 'password', id: 'sSec', placeholder: 'Secret stampato da setup()', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  if (!configured) return;
   var lang = el('input', { type: 'text', id: 'sLang', placeholder: 'es. russo, ucraino, inglese (facoltativa)', autocomplete: 'off', spellcheck: 'false' });
-  url.value = CFG.url; sec.value = CFG.secret; lang.value = CFG.lingua;
+  lang.value = CFG.lingua;
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
-  main.appendChild(el('label', { class: 'dim', for: 'sUrl', text: 'URL /exec' })); main.appendChild(url);
-  main.appendChild(el('label', { class: 'dim', for: 'sSec', text: 'Secret' })); main.appendChild(sec);
   main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
   main.appendChild(msg);
-  var bench = el('div');
-  main.appendChild(el('button', { class: 'link', text: '\u23f1 Benchmark Gemini (risultati)', on: function () {
-    bench.textContent = 'Carico\u2026';
-    api('benchReport', {}).then(function (d) {
-      bench.innerHTML = '';
-      bench.appendChild(el('div', { class: 'dim', text: d.righe + ' misure \u00b7 ' + (d.finito ? 'finito' : 'in corso') + ' \u00b7 tempi in ms' }));
-      d.risultati.forEach(function (r) {
-        bench.appendChild(el('div', { class: 'verdict' }, [el('b', { text: r.finestra + ' \u00b7 ' + r.modello }),
-          el('div', { text: 'n ' + r.n + ' \u00b7 errori ' + r.errori + ' \u00b7 media ' + r.media + ' \u00b7 mediana ' + r.mediana + ' \u00b7 p90 ' + r.p90 + ' \u00b7 min ' + r.min + ' \u00b7 max ' + r.max })]));
-      });
-    }, function (e) { bench.textContent = 'Errore: ' + e.message; });
-  } }));
-  main.appendChild(bench);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
-    var u = url.value.trim().replace(/[?#].*$/, ''), k = sec.value.trim(), l = lang.value.trim();
-    if (!/^https:\/\/.+\/exec$/.test(u) && !/^https:\/\/[^\/]+\.workers\.dev$/.test(u)) { msg.textContent = 'L\'URL deve essere quello del Worker (…workers.dev) o di Apps Script (finisce con /exec, non /dev).'; return; }
-    if (!k) { msg.textContent = 'Manca il secret.'; return; }
+    var l = lang.value.trim();
     // a new device has no local language: do not send the empty field (it would wipe the one saved on the server), read it instead
     var keep = !l && !CFG.lingua;
-    localStorage.setItem('quiz.url', u); localStorage.setItem('quiz.secret', k);
     if (!keep) localStorage.setItem('quiz.lingua', l);
     msg.textContent = 'Controllo…'; save.disabled = true;
     api('impostazioni', keep ? {} : { lingua: l }).then(function (d) {
-      if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni: il server è una versione vecchia (nessun campo "lingua" nella risposta). Salvato solo in questo browser.'; return; }
-      if (!keep && d.lingua !== l) { save.disabled = false; msg.textContent = 'Il server ha risposto «' + d.lingua + '» invece di «' + l + '»: la lingua non è stata scritta nel foglio.'; return; }
+      if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni (nessun campo "lingua" nella risposta).'; return; }
+      if (!keep && d.lingua !== l) { save.disabled = false; msg.textContent = 'Il server ha risposto «' + d.lingua + '» invece di «' + l + '»: la lingua non è stata salvata.'; return; }
       if (keep && d.lingua) localStorage.setItem('quiz.lingua', d.lingua);
       startQuiz();
-    }, function (e) {
-      save.disabled = false; msg.textContent = e.message + ' Salvato lo stesso: correggi e riprova.';
-    });
+    }, function (e) { save.disabled = false; msg.textContent = e.message; });
   } });
-  main.appendChild(el('div', { class: 'row' }, [save, configured ? el('button', { class: 'btn ghost', text: 'Annulla', on: startQuiz }) : null]));
-  if (configured) {   // the language lives in the sheet: show the one from there (it may have been changed from another device)
-    api('impostazioni').then(function (d) {
-      if (document.getElementById('sLang') !== lang) return;
-      if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua: il server è una versione vecchia.'; return; }
-      if (d.lingua === '' && lang.value) { msg.textContent = 'Nel foglio la lingua è vuota: premi Salva per scriverla.'; return; }
-      if (lang.value === CFG.lingua) { lang.value = d.lingua; localStorage.setItem('quiz.lingua', lang.value); }
-    }, function (e) { msg.textContent = 'Non riesco a leggere la lingua dal server: ' + e.message; });
-  }
+  main.appendChild(el('div', { class: 'row' }, [save, el('button', { class: 'btn ghost', text: 'Annulla', on: startQuiz })]));
+  api('impostazioni').then(function (d) {   // the language lives on the server: show the one from there (it may have been changed from another device)
+    if (document.getElementById('sLang') !== lang) return;
+    if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua.'; return; }
+    if (d.lingua === '' && lang.value) { msg.textContent = 'Sul server la lingua è vuota: premi Salva per scriverla.'; return; }
+    if (lang.value === CFG.lingua) { lang.value = d.lingua; localStorage.setItem('quiz.lingua', lang.value); }
+  }, function (e) { msg.textContent = 'Non riesco a leggere la lingua dal server: ' + e.message; });
 }
 
 document.getElementById('tQuiz').onclick = startQuiz;
