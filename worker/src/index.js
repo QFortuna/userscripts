@@ -41,7 +41,9 @@ export default {
     if (req.method !== 'POST') return out({ ok: true, service: 'quiz' });
     try {
       const d = JSON.parse(await req.text());
-      const userId = authenticate(env, d);   // the single place where a request is tied to a user
+      if (d.azione === 'config') return out({ ok: true, data: { googleClientId: env.GOOGLE_CLIENT_ID || '' } });
+      if (d.azione === 'login') return out({ ok: true, data: await login(env, d.idToken) });
+      const userId = await authenticate(env, d);   // the single place where a request is tied to a user
       if (!userId) return out({ ok: false, error: 'bad secret' });
       const app = new App(env, ctx, userId);
       if (d.azione) return out({ ok: true, data: await app.api(d) });
@@ -60,10 +62,72 @@ export default {
   },
 };
 
-// Auth: for now the shared secret (TOKEN) = the single user. Returns the user id, or null. Replace/extend this to add real logins.
-function authenticate(env, d) {
-  if (env.TOKEN && safeEq(String(d.token || ''), env.TOKEN)) return DEFAULT_USER;
+// Auth. A request carries d.token, which is either
+//  - the old shared secret (TOKEN) = the first user 'u1' (kept so the userscript and old setups keep working), or
+//  - a personal token "v1.<userId>.<hmac>" printed by the quiz page after Google sign-in (login()).
+// Returns the user id, or null. This is the only place where a request is tied to a user.
+async function authenticate(env, d) {
+  const t = String(d.token || '');
+  if (!env.TOKEN || !t) return null;
+  if (safeEq(t, env.TOKEN)) return DEFAULT_USER;
+  const m = /^v1\.([A-Za-z0-9_-]{1,40})\.([A-Za-z0-9_-]{20,})$/.exec(t);
+  if (m && safeEq(t, await personalToken(env, m[1]))) return m[1];
   return null;
+}
+
+async function personalToken(env, userId) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.TOKEN), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode('quiz-personal-token:' + userId));
+  return 'v1.' + userId + '.' + b64url(new Uint8Array(sig));
+}
+
+function b64url(bytes) {
+  let s = '';
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64url(s) {
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(s + '='.repeat((4 - s.length % 4) % 4));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+
+// Google sign-in: the page sends the Google ID token (a JWT). We check its signature against Google's public keys,
+// the audience (our OAuth Client ID) and expiry, then only emails in ALLOWED_EMAILS get in. The first email of the list is
+// user 'u1' (the existing data); every other one gets its own id derived from the Google account id. No client secret is needed.
+let jwksCache = null;
+async function googleKeys() {
+  if (jwksCache && jwksCache.until > Date.now()) return jwksCache.keys;
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+  const j = await r.json();
+  jwksCache = { keys: j.keys || [], until: Date.now() + 3600e3 };
+  return jwksCache.keys;
+}
+
+async function login(env, idToken) {
+  if (!env.GOOGLE_CLIENT_ID) throw new Error('Google login is not configured (GOOGLE_CLIENT_ID missing)');
+  const parts = String(idToken || '').split('.');
+  if (parts.length !== 3) throw new Error('Token Google non valido');
+  const header = JSON.parse(new TextDecoder().decode(unb64url(parts[0])));
+  const claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1])));
+  if (header.alg !== 'RS256') throw new Error('Token Google non valido');
+  const jwk = (await googleKeys()).find(k => k.kid === header.kid);
+  if (!jwk) throw new Error('Token Google non valido (chiave)');
+  const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const okSig = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, unb64url(parts[2]), new TextEncoder().encode(parts[0] + '.' + parts[1]));
+  const now = Date.now() / 1000;
+  if (!okSig || claims.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(claims.iss || '') || !(claims.exp > now) || !claims.sub)
+    throw new Error('Token Google non valido');
+  const email = String(claims.email || '').toLowerCase();
+  const allowed = String(env.ALLOWED_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  const idx = allowed.indexOf(email);
+  if (!claims.email_verified || idx < 0) throw new Error('Questo account Google (' + email + ') non è autorizzato');
+  let userId = DEFAULT_USER;
+  if (idx > 0) {
+    const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('quiz-user:' + claims.sub));
+    userId = 'g' + Array.from(new Uint8Array(h).slice(0, 8), b => ('0' + b.toString(16)).slice(-2)).join('');
+  }
+  return { token: await personalToken(env, userId), email, user: userId };
 }
 
 function safeEq(a, b) {

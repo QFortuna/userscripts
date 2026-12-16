@@ -87,6 +87,7 @@ var CFG = {
   get secret() { return localStorage.getItem('quiz.secret') || ''; },
   get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
 };
+var WORKER_URL = 'https://quiz.qfortuna-quiz.workers.dev';   // the Cloudflare Worker: Google sign-in lives there
 var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto', apiLampoVoce: 'lampoVoce' };
 var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'], apiLampoVoto: ['riga', 'n', 'ok'], apiLampoVoce: ['riga', 'n', 'audio', 'mime'] };
 
@@ -539,12 +540,71 @@ function tab(which) {
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
 }
 
+// ---- Google sign-in (Google Identity Services). The Worker checks the Google ID token and hands back a personal token.
+// The personal token stays in this browser (so the session is remembered) and is the one to paste into the userscript ("Quiz secret").
+function postWorker(body) {
+  return fetch(WORKER_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'Errore'); return j.data; },
+          function () { throw new Error('Nessuna connessione al server.'); });
+}
+function loadGsi() {
+  return new Promise(function (res, rej) {
+    if (window.google && google.accounts && google.accounts.id) return res();
+    var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = function () { res(); }; sc.onerror = function () { rej(new Error('Non riesco a caricare Google.')); };
+    document.head.appendChild(sc);
+  });
+}
+function googleBox() {
+  var box = el('div', { class: 'verdict', style: 'margin-bottom:14px' });
+  var tok = localStorage.getItem('quiz.gtoken'), mail = localStorage.getItem('quiz.gmail') || '';
+  var msg = el('div', { class: 'dim', style: 'margin-top:8px' });
+  box.appendChild(el('b', { text: 'Accesso con Google' }));
+  if (tok) {
+    var field = el('input', { type: 'text', readonly: 'readonly', value: tok, style: 'margin-top:8px' });
+    box.appendChild(el('div', { class: 'dim', text: 'Entrato come ' + mail + '. Il token personale qui sotto va incollato una volta sola nello userscript (Tampermonkey, «Quiz secret»).' }));
+    box.appendChild(field);
+    box.appendChild(el('div', { class: 'row' }, [
+      el('button', { class: 'btn', text: 'Copia token', on: function () {
+        field.select(); field.setSelectionRange(0, tok.length);
+        (navigator.clipboard ? navigator.clipboard.writeText(tok) : Promise.reject()).then(function () { msg.textContent = 'Copiato.'; }, function () { try { document.execCommand('copy'); msg.textContent = 'Copiato.'; } catch (e) { msg.textContent = 'Tieni premuto sul testo per copiarlo.'; } });
+      } }),
+      el('button', { class: 'btn ghost', text: 'Usa il nuovo server qui', on: function () {
+        localStorage.setItem('quiz.url', WORKER_URL); localStorage.setItem('quiz.secret', tok); startQuiz();
+      } }),
+      el('button', { class: 'btn ghost', text: 'Esci', on: function () {
+        localStorage.removeItem('quiz.gtoken'); localStorage.removeItem('quiz.gmail'); showSettings();
+      } })
+    ]));
+    box.appendChild(msg);
+    return box;
+  }
+  var holder = el('div', { style: 'margin-top:8px' });
+  box.appendChild(holder); box.appendChild(msg);
+  msg.textContent = 'Carico…';
+  Promise.all([postWorker({ azione: 'config' }), loadGsi()]).then(function (r) {
+    var cid = r[0] && r[0].googleClientId;
+    if (!cid) { msg.textContent = 'Il server non ha ancora il Client ID di Google (secret GOOGLE_CLIENT_ID).'; return; }
+    google.accounts.id.initialize({ client_id: cid, callback: function (resp) {
+      msg.textContent = 'Controllo…';
+      postWorker({ azione: 'login', idToken: resp.credential }).then(function (d) {
+        localStorage.setItem('quiz.gtoken', d.token); localStorage.setItem('quiz.gmail', d.email); showSettings();
+      }, function (e) { msg.textContent = e.message; });
+    } });
+    google.accounts.id.renderButton(holder, { theme: 'filled_blue', size: 'large', text: 'signin_with', locale: 'it' });
+    msg.textContent = '';
+  }, function (e) { msg.textContent = e.message; });
+  return box;
+}
+
 // ---- settings: URL of quiz.gs, secret, native language. Kept in localStorage, never in the page address.
 function showSettings() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   tab('set'); clear();
   var configured = !!(CFG.url && CFG.secret);
   main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Collega il tuo quiz' }));
+  main.appendChild(googleBox());
   if (!configured) main.appendChild(el('p', { class: 'dim', text: 'Una volta sola: l\'URL del tuo Apps Script (quiz.gs) e il secret. Restano solo in questo browser.' }));
   var url = el('input', { type: 'url', id: 'sUrl', placeholder: 'https://script.google.com/macros/s/…/exec', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   var sec = el('input', { type: 'password', id: 'sSec', placeholder: 'Secret stampato da setup()', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
@@ -571,7 +631,7 @@ function showSettings() {
   main.appendChild(bench);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
     var u = url.value.trim().replace(/[?#].*$/, ''), k = sec.value.trim(), l = lang.value.trim();
-    if (!/^https:\/\/.+\/exec$/.test(u)) { msg.textContent = 'L\'URL deve cominciare con https:// e finire con /exec (non /dev).'; return; }
+    if (!/^https:\/\/.+\/exec$/.test(u) && !/^https:\/\/[^\/]+\.workers\.dev$/.test(u)) { msg.textContent = 'L\'URL deve essere quello del Worker (…workers.dev) o di Apps Script (finisce con /exec, non /dev).'; return; }
     if (!k) { msg.textContent = 'Manca il secret.'; return; }
     // a new device has no local language: do not send the empty field (it would wipe the one saved on the server), read it instead
     var keep = !l && !CFG.lingua;
