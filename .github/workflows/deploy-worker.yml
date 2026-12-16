@@ -52,6 +52,18 @@ jobs:
         working-directory: worker
         run: wrangler d1 execute quiz --remote --file=schema.sql
 
+      - name: Register the workers.dev subdomain (first time only)
+        run: |
+          API="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain"
+          CUR=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$API" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).result.subdomain||"")}catch(e){console.log("")}})')
+          if [ -z "$CUR" ]; then
+            for N in qfortuna-quiz "qfortuna-quiz-${CLOUDFLARE_ACCOUNT_ID:0:4}" "quiz-${CLOUDFLARE_ACCOUNT_ID:0:8}"; do
+              R=$(curl -s -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data "{\"subdomain\":\"$N\"}" "$API")
+              echo "$R" | head -c 300; echo
+              if echo "$R" | grep -q '"success":true'; then break; fi
+            done
+          else echo "subdomain: $CUR"; fi
+
       - name: Deploy
         working-directory: worker
         run: wrangler deploy
