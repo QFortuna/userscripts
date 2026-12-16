@@ -36,8 +36,8 @@ const anth = model => ({ name: 'anthropic ' + model, key: E.ANTHROPIC_API_KEY, r
   const t = await r.text(); if (r.status !== 200) throw new Error(r.status + ' ' + t.slice(0, 100));
   const s = JSON.parse(t).content[0].text; return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)).ok;
 } });
-const cf = model => ({ name: 'cloudflare-ai ' + model, key: E.CLOUDFLARE_API_TOKEN && E.CLOUDFLARE_ACCOUNT_ID, run: async c => {
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + E.CLOUDFLARE_API_TOKEN }, signal: AbortSignal.timeout(60000),
+const cf = model => ({ name: 'cloudflare-ai ' + model, key: (E.CLOUDFLARE_AI_TOKEN || E.CLOUDFLARE_API_TOKEN) && E.CLOUDFLARE_ACCOUNT_ID, run: async c => {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${E.CLOUDFLARE_ACCOUNT_ID}/ai/run/${model}`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + (E.CLOUDFLARE_AI_TOKEN || E.CLOUDFLARE_API_TOKEN) }, signal: AbortSignal.timeout(60000),
     body: JSON.stringify({ messages: [{ role: 'user', content: prompt(c) + JSONHINT }], max_tokens: 300 }) });
   const t = await r.text(); if (r.status !== 200) throw new Error(r.status + ' ' + t.slice(0, 100));
   const s = JSON.parse(t).result.response; return typeof s === 'object' ? s.ok : JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)).ok;
