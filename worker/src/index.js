@@ -8,6 +8,7 @@
 
 import LESSICO_TXT from './lessico-b1.txt';
 
+let LESSICO_SET = null;
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
@@ -207,7 +208,7 @@ class App {
   // Words allowed in the Italian of questions and Lampo sentences (the B1 frequency list, worker/src/lessico-b1.txt).
   // Skipped: capitalised words (names), wrong options (they may hold wrong forms), and the question built on the learner's own sentence.
   vocabCheck(righe) {
-    const ok = new Set(LESSICO_TXT.split(/\s+/).filter(Boolean)), bad = [];
+    const ok = LESSICO_SET || (LESSICO_SET = new Set(LESSICO_TXT.split(/\s+/).filter(Boolean))), bad = [];
     const scan = (txt, where) => {
       for (const m of String(txt || '').matchAll(/[A-Za-zÀ-ÿ]+/g)) {
         const w = m[0];
