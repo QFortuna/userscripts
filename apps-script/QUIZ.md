@@ -1,5 +1,7 @@
 # Quiz di italiano — how the whole system works
 
+> **Update 2026-12-16: the backend moved to Cloudflare.** The server is now the Worker in [`worker/`](../worker) (https://quiz.qfortuna-quiz.workers.dev, data in D1, deployed by GitHub Actions on every push to `worker/`). The Lampo voice check uses Gemini there; the night preparation is still done by the Claude scheduled task, now over HTTP with [quiz-nightly-prompt-worker.md](quiz-nightly-prompt-worker.md) instead of the Google Sheet. `quiz.gs` and the Sheet stay as the old backend until switched off; the sections below describe it. Admin actions (import, counts, key test): GitHub Actions → "Quiz admin".
+
 A personal Italian grammar quiz built from your own mistakes. You write to Claude in Italian as usual; every night Claude (Sonnet) finds your errors, files them under a fixed list of grammar topics and writes practice questions; every morning you answer 10 questions, chosen by spaced repetition (FSRS) and by level, lowest first. Nothing to look up, no book to open: 10–30 minutes a day.
 
 ## The parts
