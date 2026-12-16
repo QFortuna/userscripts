@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       azione:
-        description: conta
+        description: conta | controllaLessico
         required: true
         default: conta
 

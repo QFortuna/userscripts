@@ -194,6 +194,7 @@ class App {
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
+      case 'controllaLessico': return this.vocabReport();
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;
@@ -228,6 +229,22 @@ class App {
       parse(r.lampo).forEach((l, j) => (l.it || []).forEach(a => scan(a, 'riga ' + i + ' lampo ' + j)));
     });
     return bad;
+  }
+
+  // Read-only: runs the vocabulary check over the questions and Lampo sentences already stored.
+  async vocabReport() {
+    const qs = await this.all('SELECT id, testo, opzioni, risposte FROM domande WHERE user_id = ?', this.u);
+    const lp = await this.all('SELECT id, italiano FROM lampo WHERE user_id = ?', this.u);
+    const pj = v => { try { const x = JSON.parse(v || '[]'); return Array.isArray(x) ? x : [x]; } catch (e) { return v ? [String(v)] : []; } };
+    const dom = qs.map(q => ({ testo: q.testo, opzioni: pj(q.opzioni), risposte: pj(q.risposte) }));
+    const lam = lp.map(l => ({ it: pj(l.italiano).map(String) }));
+    const per = (arr, key) => arr.map((x, i) => ({ i, bad: this.vocabCheck([key === 'd' ? { domande: [x] } : { lampo: [x] }]) })).filter(r => r.bad.length);
+    const bd = per(dom, 'd'), bl = per(lam, 'l');
+    const count = {};
+    [...bd, ...bl].forEach(r => r.bad.forEach(b => { const w = b.split(': ')[1].toLowerCase(); count[w] = (count[w] || 0) + 1; }));
+    const top = Object.entries(count).sort((a, b) => b[1] - a[1]).slice(0, 80).map(([w, n]) => w + ' ' + n);
+    return { domande: dom.length, domande_fuori: bd.length, lampo: lam.length, lampo_fuori: bl.length, parole_fuori_distinte: Object.keys(count).length, top,
+             esempi: bd.slice(0, 6).map(r => qs[r.i].testo + '  <- ' + r.bad.join(',').replace(/riga 0 domanda 0: /g, '')) };
   }
 
   async addNuovi(righe) {
