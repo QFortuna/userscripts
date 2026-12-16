@@ -18,6 +18,7 @@ You prepare an Italian grammar quiz for an adult learner aiming at B2. Everythin
 5. For each rule, prepare the questions:
    - a new rule: 5 questions — 2 "scelta", 2 "spazio", 1 "correggi"; add 1 "traduci" only if NATIVE is known and the error comes from it (a literal translation from NATIVE leads to the error). If NATIVE is empty or unknown: no "traduci" at all.
    - a rule already in "Regole": 2 new questions of different kinds, with sentences different from the ones it may already have. A rule has at most 10 questions in all: with 9 already, add 1; with 10 or more, add none (still write its row in "Nuovi", with K = []: the repeated error counts).
+   - VOCABULARY LIMIT: in every new sentence you write (questions, right options, answers, Lampo "it" translations), use only words from the learner's B1 list (about 10,000 words; inflected forms of those words are fine; names are fine). The server checks this when you send "nuovi": if it answers with «Parole fuori dalla lista B1», rewrite those sentences with simpler words and send the whole batch again; after two failures, drop the questions that still fail. The learner's own sentence in a question is exempt.
    - At most one question per rule uses the learner's own sentence; the others use new short sentences of daily life, with common everyday words (A1–B1 vocabulary), so that only the rule is hard.
    - Each question trains only that rule and has exactly one error or one gap.
    Kinds:

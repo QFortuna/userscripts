@@ -6,6 +6,8 @@
  * the morning session moves "nuovi" into "regole"/"domande". Gemini is used only for the Lampo voice verdict.
  */
 
+import LESSICO_TXT from './lessico-b1.txt';
+
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
@@ -201,7 +203,36 @@ class App {
     }
   }
 
+  // Words allowed in the Italian of questions and Lampo sentences (the B1 frequency list, worker/src/lessico-b1.txt).
+  // Skipped: capitalised words (names), wrong options (they may hold wrong forms), and the question built on the learner's own sentence.
+  vocabCheck(righe) {
+    const ok = new Set(LESSICO_TXT.split(/\s+/).filter(Boolean)), bad = [];
+    const scan = (txt, where) => {
+      for (const m of String(txt || '').matchAll(/[A-Za-zÀ-ÿ]+/g)) {
+        const w = m[0];
+        if (/['’]/.test(String(txt)[m.index + w.length] || '')) continue;   // elision: dell', l', un', c'...
+        if (w.length < 2 || w[0] !== w[0].toLowerCase() || ok.has(w.toLowerCase())) continue;
+        bad.push(where + ': ' + w);
+      }
+    };
+    const parse = v => { if (Array.isArray(v)) return v; try { return JSON.parse(v || '[]'); } catch (e) { return []; } };
+    righe.forEach((r, i) => {
+      const frase = str(r.frase).trim().toLowerCase();
+      parse(r.domande).forEach((q, j) => {
+        if (frase && str(q.testo).toLowerCase().includes(frase)) return;
+        const where = 'riga ' + i + ' domanda ' + j;
+        scan(q.testo, where);
+        (q.opzioni || []).filter(o => o && o.ok).forEach(o => scan(o.t, where));
+        (q.risposte || []).forEach(a => scan(a, where));
+      });
+      parse(r.lampo).forEach((l, j) => (l.it || []).forEach(a => scan(a, 'riga ' + i + ' lampo ' + j)));
+    });
+    return bad;
+  }
+
   async addNuovi(righe) {
+    const bad = this.vocabCheck(righe);
+    if (bad.length) throw new Error('Parole fuori dalla lista B1, niente è stato salvato. Riscrivi le frasi con parole della lista e rimanda tutto: ' + bad.slice(0, 40).join('; '));
     const sql = 'INSERT INTO nuovi (user_id,' + NUOVI_COLS.join(',') + ') VALUES (?,' + NUOVI_COLS.map(() => '?').join(',') + ')';
     await this.batch(righe.map(r => this.db.prepare(sql).bind(this.u, ...NUOVI_COLS.map(c => str(typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : r[c])))));
     return righe.length;
