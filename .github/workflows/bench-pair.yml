@@ -1,0 +1,16 @@
+name: Bench pair
+# Gemini 3.5 vs 3.1 flash-lite on the paid key, a request every 30 s for 5 minutes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-agru2c]
+    paths: [bench/pair.mjs, .github/workflows/bench-pair.yml]
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bench/pair.mjs
+        env:
+          GEMINI_KEY_PAID: ${{ secrets.GEMINI_KEY_PAID }}
