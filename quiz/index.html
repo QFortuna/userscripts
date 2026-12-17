@@ -250,8 +250,9 @@ function show() {
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
   var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
-  main.append(body, fbBox, actions);
-  document.getElementById('below').appendChild(actions2);   // the two small links sit under the white card
+  main.append(body, fbBox, actions, actions2);
+  main.style.position = 'relative'; main.style.paddingBottom = '46px';   // room for the two small links pinned to the bottom corners of the card
+  actions2.style.cssText = 'position:absolute;left:16px;right:16px;bottom:10px;margin:0;justify-content:space-between;flex-wrap:nowrap';
   var fixNext = null, fixEasy = null;
   if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
@@ -945,7 +946,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 72, QUIZ_AT = '15:59';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 73, QUIZ_AT = '16:02';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
