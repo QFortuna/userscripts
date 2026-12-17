@@ -244,7 +244,7 @@ function show() {
     });
   })();
   var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
-    el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]);   // level + state chips sit at the bottom, under the buttons
+  ]);   // only the level chip: the state (new / again / review) is already the underlined coloured count
   var answered = false, given = null, picked = null, hinted = false;
   var body = el('div');
   var fbBox = el('div');
@@ -937,7 +937,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 57, QUIZ_AT = '15:10';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 58, QUIZ_AT = '15:36';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
