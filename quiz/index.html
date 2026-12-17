@@ -25,6 +25,8 @@
   nav button.on { color:var(--text); border-color:var(--accent); }
   #tSet { position:absolute; right:16px; top:10px; }
   #tQuiz, #tLampo { padding:6px 11px; }
+  #modeBtn { position:absolute; right:66px; top:10px; }
+  nav.lampo .ver { right:116px; }
   nav .ver { position:absolute; right:66px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
   #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
   #top .count { color:var(--dim); font-size:15px; }
@@ -453,11 +455,11 @@ function lampoShow() {
   if (!f) return lampoEnd();
   lampoSave();
   clear(); main.classList.add('lampo');
-  // the mode switch (🎤 voice / 👁 no voice) sits in the top row, centred
+  // the mode switch (🎤 voice / 👁 no voice) is in the bottom bar, next to the gear
   var cnt = document.getElementById('count'); cnt.textContent = '';
-  var top = document.getElementById('top'), mb = document.getElementById('modeBtn');
-  if (!mb) { mb = el('button', { id: 'modeBtn', class: 'link', title: 'Cambia modo: voce / senza voce' }); top.appendChild(mb); }
-  mb.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;text-decoration:none;padding:0 2px;line-height:1';
+  var mb = document.getElementById('modeBtn');
+  if (!mb) { mb = el('button', { id: 'modeBtn', title: 'Cambia modo: voce / senza voce' }); document.querySelector('nav').appendChild(mb); }
+  mb.style.display = '';
   mb.textContent = CFG.senzaVoce ? MODO_TESTO : MODO_VOCE;
   mb.onclick = function () {
     try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
@@ -775,6 +777,7 @@ function tab(which) {
   document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
   var mbx = document.getElementById('modeBtn'); if (mbx) mbx.style.display = which === 'lampo' ? '' : 'none';
+  document.querySelector('nav').classList.toggle('lampo', which === 'lampo');
 }
 
 // ---- Google sign-in (Google Identity Services). The Worker checks the Google ID token and hands back a personal token.
@@ -895,7 +898,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 47, QUIZ_AT = '14:22';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 48, QUIZ_AT = '14:24';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
