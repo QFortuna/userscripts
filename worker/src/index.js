@@ -198,6 +198,7 @@ class App {
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
       case 'controllaLessico': return this.vocabReport();
       case 'leggiNuovi': return this.all('SELECT * FROM nuovi WHERE user_id = ? ORDER BY id', this.u);   // read-only, for checking the night output
+      case 'elenca': return this.all('SELECT id, regola, livello, tipo, stato, giuste, sbagliate, errori_in_chat, esempio, spiegazione FROM regole WHERE user_id = ? ORDER BY errori_in_chat DESC, sbagliate DESC', this.u);   // read-only list of the rules
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;
