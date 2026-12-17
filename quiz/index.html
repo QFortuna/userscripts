@@ -431,7 +431,9 @@ function lampoShow() {
     if (ok && LZ.back.indexOf(f) < 0) LZ.ok++;
     if (!ok && LZ.list.indexOf(f, LZ.i + 1) < 0) { LZ.list.push(f); if (LZ.back.indexOf(f) < 0) LZ.back.push(f); }
   };
-  var advance = function () { LZ.i++; lampoShow(); };
+  var gone = false, nextT = null;
+  var advance = function () { gone = true; clearTimeout(nextT); if (LZ && LZ.list[LZ.i] === f) { LZ.i++; lampoShow(); } };
+  var onLampo = function () { return !gone && LZ && LZ.list[LZ.i] === f && document.getElementById('tLampo').className === 'on'; };
   // manual way (no microphone, or the check failed): show the Italian and grade yourself
   var manual = function () {
     if (state === 'manual') return; state = 'manual';
@@ -455,8 +457,10 @@ function lampoShow() {
     if (state === 'rec') { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec.stop(); rec = null; return; }
     if (state !== 'idle') return;
     state = 'starting'; mic.disabled = true; mic.textContent = '…';
-    recStart(function (r) { rec = r; state = 'rec'; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '⏹ Fatto'; },
-      function (blob) {
+    recStart(function (r) { rec = r; state = 'rec'; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '⏹ Fatto'; r.onAuto = function () { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec = null; }; },
+      function (blob, heard) {
+        if (gone) return;
+        if (heard === false) { box.textContent = 'Non ho sentito niente. Riprova.'; state = 'idle'; showMic(); return; }
         box.textContent = 'Controllo…';
         voiceCheck(f, blob, function (r) {
           if (!r.trascrizione) { box.textContent = 'Non ho sentito niente. Riprova.'; state = 'idle'; showMic(); return; }
@@ -471,13 +475,15 @@ function lampoShow() {
             r.ok || f.it.length < 2 ? null : el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' \u00b7 ') })]));
           actions.innerHTML = '';
           actions.appendChild(el('button', { class: 'btn', text: 'Avanti ›', on: advance }));
+          // hands-free: ✓ stays 1 s, ✗ 2 s, then the next sentence (the mic starts by itself)
+          nextT = setTimeout(function () { if (onLampo()) advance(); }, r.ok ? 1000 : 2000);
         }, function (e) {
           box.textContent = 'Controllo vocale non riuscito: ' + e.message; state = 'idle'; showMic();
         });
       },
-      function (msg) { state = 'idle'; showMic(); banner(msg); });
+      function (msg) { LZ.noAuto = true; state = 'idle'; showMic(); banner(msg); });
   };
-  if (f.riga && navigator.mediaDevices && window.MediaRecorder) showMic();
+  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
   else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
   LZ.keys = function (e) {
     var go = e.key === ' ' || e.key === 'Enter';
@@ -497,9 +503,27 @@ function lampoShow() {
 // ---- voice: record, turn into 16 kHz mono WAV (Gemini reads wav on every browser), send to the Worker, show transcript + verdict
 function recStart(onStart, onBlob, onErr) {
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-    var chunks = [], mr = new MediaRecorder(stream), r = { stop: function () { try { mr.stop(); } catch (e) {} } };
+    var chunks = [], mr = new MediaRecorder(stream), heard = false, timer = null, ctx = null;
+    var r = { stop: function () { try { mr.stop(); } catch (e) {} } };
     mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
-    mr.onstop = function () { stream.getTracks().forEach(function (t) { t.stop(); }); onBlob(new Blob(chunks, { type: mr.mimeType || 'audio/webm' })); };
+    mr.onstop = function () {
+      clearInterval(timer); try { ctx && ctx.close(); } catch (e) {}
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      onBlob(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), heard);
+    };
+    // stops by itself after SILENCE_MS without voice (or MAX_MS in all)
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
+      var an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
+      var buf = new Uint8Array(an.fftSize), t0 = Date.now(), last = t0;
+      timer = setInterval(function () {
+        an.getByteTimeDomainData(buf);
+        var mx = 0; for (var i = 0; i < buf.length; i++) mx = Math.max(mx, Math.abs(buf[i] - 128));
+        var now = Date.now();
+        if (mx > 6) { heard = true; last = now; }
+        if (now - last > 5000 || now - t0 > 25000) { clearInterval(timer); r.stop(); if (r.onAuto) r.onAuto(); }
+      }, 100);
+    } catch (e) { heard = true; }   // no analyser: manual stop only, always send
     mr.start(); onStart(r);
   }, function () { onErr('Microfono non disponibile: controlla il permesso del browser.'); });
 }
