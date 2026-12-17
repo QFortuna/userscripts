@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.82
+// @version      1.83
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -364,19 +364,24 @@
     if (origGUM) md.getUserMedia = function (c) {
       const p = origGUM.apply(this, arguments);
       if (c && c.audio && typeof W.MediaRecorder === 'function') p.then(stream => {
-        try {
-          const copy = stream.clone(), chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 510000 });
-          recorders++;
-          const st = (stream.getAudioTracks()[0] || { getSettings: () => ({}) }).getSettings();
-          const info = (st.sampleRate ? Math.round(st.sampleRate / 100) / 10 + ' kHz' : '? kHz') + ' · ' + (rec.audioBitsPerSecond ? Math.round(rec.audioBitsPerSecond / 1000) : '?') + ' kbps · noise ' + (st.noiseSuppression ? 'on' : 'off') + ' · echo-canc ' + (st.echoCancellation ? 'on' : 'off') + (st.channelCount ? ' · ' + st.channelCount + 'ch' : '');
-          voice = null;
-          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-          rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; };
-          const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
-          stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
-          stream.addEventListener('inactive', end);
-          rec.start();
-        } catch (e) {}
+        recorders++;
+        // our own microphone, raw: no echo cancellation, no noise filter, no auto gain; if refused, a copy of the site's stream
+        const rawWanted = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+        const opened = typeof c.audio === 'object' && c.audio.deviceId ? { audio: Object.assign({}, rawWanted.audio, { deviceId: c.audio.deviceId }) } : rawWanted;
+        origGUM.call(md, opened).catch(() => stream.clone()).then(copy => {
+          try {
+            const chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 510000 });
+            const st = (copy.getAudioTracks()[0] || { getSettings: () => ({}) }).getSettings();
+            const info = (st.sampleRate ? Math.round(st.sampleRate / 100) / 10 + ' kHz' : '? kHz') + ' · ' + (rec.audioBitsPerSecond ? Math.round(rec.audioBitsPerSecond / 1000) : '?') + ' kbps · noise ' + (st.noiseSuppression ? 'on' : 'off') + ' · echo-canc ' + (st.echoCancellation ? 'on' : 'off') + ' · agc ' + (st.autoGainControl ? 'on' : 'off');
+            voice = null;
+            rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+            rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; };
+            const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
+            stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
+            stream.addEventListener('inactive', end);
+            if (!stream.active) end(); else rec.start();
+          } catch (e) { recorders--; }
+        });
       }, () => {});
       return p;
     };
