@@ -275,7 +275,7 @@ function show() {
         qEl.textContent = ''; qEl.appendChild(document.createTextNode(pp[0]));
         qEl.appendChild(el('span', { style: 'color:var(--ok)', text: okO.t }));
         qEl.appendChild(document.createTextNode(pp.slice(1).join(okO.t)));
-        if (spieg && norm(spieg) === norm(qEl.textContent)) spieg = '';
+        if (spieg && norm(qEl.textContent).indexOf(norm(spieg)) >= 0) spieg = '';   // also when it is only a part of the question («Ceniamo da Marta.» inside «Stasera ceniamo da Marta.»)
       }
     }
     if (spieg) fb.appendChild(el('div', { style: 'margin-top:8px', text: spieg }));
@@ -937,7 +937,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 66, QUIZ_AT = '15:53';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 67, QUIZ_AT = '15:47';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
