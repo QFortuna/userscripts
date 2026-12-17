@@ -89,6 +89,7 @@ function clear() { main.innerHTML = ''; }
 var CFG = {
   get url() { return WORKER_URL; },
   get secret() { return localStorage.getItem('quiz.secret') || ''; },
+  get senzaVoce() { return localStorage.getItem('quiz.modo') === 'testo'; },
   get lingua() { return localStorage.getItem('quiz.lingua') || ''; }
 };
 var WORKER_URL = 'https://quiz.qfortuna-quiz.workers.dev';   // the Cloudflare Worker: Google sign-in lives there
@@ -457,7 +458,6 @@ function lampoShow() {
     box.innerHTML = '';
     box.appendChild(el('div', { class: 'lampo-it', text: f.it[0] }));
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: f.it.slice(1).join(' \u00b7 ') }));
-    say(f.it[0]);
     actions.innerHTML = '';
     actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { LZ.skipAuto = false; record(true); advance(); } }));
     actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { LZ.skipAuto = true; record(false); advance(); } }));
@@ -497,7 +497,7 @@ function lampoShow() {
       },
       function (msg) { LZ.noAuto = true; state = 'idle'; showMic(); banner(msg); });
   };
-  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
+  if (f.riga && !CFG.senzaVoce && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
   else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
   LZ.keys = function (e) {
     var go = e.key === ' ' || e.key === 'Enter';
@@ -817,6 +817,10 @@ function showSettings() {
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
   main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
+  var modo = el('select', { id: 'sModo' }, [el('option', { value: 'voce', text: 'Con la voce (microfono)' }), el('option', { value: 'testo', text: 'Senza voce (Mostra e giudichi tu)' })]);
+  modo.value = CFG.senzaVoce ? 'testo' : 'voce';
+  modo.onchange = function () { localStorage.setItem('quiz.modo', modo.value); };
+  main.appendChild(el('label', { class: 'dim', for: 'sModo', style: 'display:block;margin-top:14px', text: 'Lampo: modo di lavoro' })); main.appendChild(modo);
   main.appendChild(msg);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
     var l = lang.value.trim();
@@ -845,7 +849,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 12, QUIZ_AT = '11:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 13, QUIZ_AT = '11:17';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
