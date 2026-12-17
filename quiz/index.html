@@ -590,7 +590,7 @@ function schemaSvg(sp, liv) {
     return L;
   }
   var lh = function (b) { return 2 + (b ? 46 : 34); };
-  var GO = [{ c: 'g', t: 'Giusto\n' + sp.g.join('\n') }, { c: 'o', t: 'Sbagliato\n' + sp.s.join('\n') }];
+  var GO = [{ c: 'g', t: '#\u2713\n' + sp.g.join('\n') }, { c: 'o', t: '#\u2717\n' + sp.s.join('\n') }];
   var br = function (h, t, lab) { return { c: 'b', t: '#' + h + '\n' + t, lab: lab || '' }; };
   var rows = sp.k === 'scelta'
     ? [[[{ c: 'p', t: sp.q, k: 'dia' }], 0], [[br(sp.a.h, sp.a.t, sp.la || 'Sì'), br(sp.b.h, sp.b.t, sp.lb || 'No')], 1], [GO, 0]]
