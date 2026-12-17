@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.80
+// @version      1.81
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -365,7 +365,7 @@
       const p = origGUM.apply(this, arguments);
       if (c && c.audio && typeof W.MediaRecorder === 'function') p.then(stream => {
         try {
-          const copy = stream.clone(), chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 256000 });
+          const copy = stream.clone(), chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 510000 });
           recorders++;
           voice = null;
           rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
