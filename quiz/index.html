@@ -660,10 +660,11 @@ function schemaSvg(sp, liv) {
   var lh = function (b) { return 2 + (b ? 46 : 34); };
   var GO = [{ c: 'g', t: '#\u2713\n' + sp.g.join('\n') }, { c: 'o', t: '#\u2717\n' + sp.s.join('\n') }];
   var br = function (h, t, lab) { return { c: 'b', t: '#' + h + '\n' + t, lab: lab || '' }; };
+  // two-branch schemes: each branch box ends the branch (its own example goes in its text); the right/wrong pair is not tied to a branch, so it sits below as two full-width boxes, no arrows
   var rows = sp.k === 'scelta'
-    ? [[[{ c: 'p', t: sp.q, k: 'dia' }], 0], [[br(sp.a.h, sp.a.t, sp.la || 'Sì'), br(sp.b.h, sp.b.t, sp.lb || 'No')], 1], [GO, 0]]
+    ? [[[{ c: 'p', t: sp.q, k: 'dia' }], 0], [[br(sp.a.h, sp.a.t, sp.la || 'Sì'), br(sp.b.h, sp.b.t, sp.lb || 'No')], 1], [[GO[0]], 0], [[GO[1]], 0]]
     : sp.k === 'due'
-      ? [[[br(sp.a.h, sp.a.t, sp.q ? sp.la || 'Sì' : ''), br(sp.b.h, sp.b.t, sp.q ? sp.lb || 'No' : '')], 0], [GO, 0]]
+      ? [[[br(sp.a.h, sp.a.t, sp.q ? sp.la || 'Sì' : ''), br(sp.b.h, sp.b.t, sp.q ? sp.lb || 'No' : '')], 0], [[GO[0]], 0], [[GO[1]], 0]]
       : [[[{ c: 'b', t: sp.r }], 0], [GO, 1]];
   if (sp.q && sp.k !== 'scelta') { rows[0][1] = 1; rows.unshift([[{ c: 'p', t: sp.q, k: 'dia' }], 0]); }   // optional purple question above a plain or two-box scheme
   if (sp.x) rows.push([[{ c: 'b', t: sp.x }], 0]);
@@ -900,7 +901,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 51, QUIZ_AT = '14:30';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 52, QUIZ_AT = '14:50';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
