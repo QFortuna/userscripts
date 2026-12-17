@@ -467,7 +467,7 @@ function lampoShow() {
     actions.innerHTML = '';
     mic = el('button', { class: 'btn mic', text: '🎤 Parla', on: toggle });
     actions.appendChild(mic);
-    actions.appendChild(el('button', { class: 'link', text: 'Mostra', on: manual }));
+    actions.appendChild(el('button', { class: 'link', style: 'flex-basis:100%', text: 'Mostra', on: manual }));
   };
   var toggle = function () {
     if (state === 'rec') { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec.stop(); rec = null; return; }
@@ -845,7 +845,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 11, QUIZ_AT = '11:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 12, QUIZ_AT = '11:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
