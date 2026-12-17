@@ -221,7 +221,8 @@ function show() {
   var body = el('div');
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
-  main.append(body, fbBox, actions, chips);
+  var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
+  main.append(body, fbBox, actions, actions2, chips);
 
   function verdict(ok, givenText) {
     answered = true; given = givenText;
@@ -244,11 +245,11 @@ function show() {
     if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
       on: function () { it.voto = 4; advance(false); } }));
     if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
-    actions.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
+    actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
       call('apiScartaDomanda', [q.id]); advance(false);
     } }));
-    actions.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () {
+    actions2.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () {
       if (!confirm('Togliere per sempre questa regola dal quiz?')) return;
       call('apiStato', [it.regola.id, 'scartata']); it.skip = true; advance(false);
     } }));
@@ -834,7 +835,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 5, QUIZ_AT = '05:00';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 6, QUIZ_AT = '04:59';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
