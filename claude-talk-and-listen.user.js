@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.89
+// @version      1.90
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -180,7 +180,7 @@
     if (autoMode === 2) {                        // RSVP: no need for the read-aloud button, the reply's own text is used
       const beforeList = replies(), beforeKey = replyKey(beforeList[beforeList.length - 1]), before = beforeList.length;   // the list can be virtualized: the last reply's key tells a new one
       let lastLen = -1, still = 0, ticks = 0;
-      const waitToast = toast('RSVP: waiting for the reply…', 900000);   // stays until the RSVP starts or the wait ends
+      const waitToast = null;
       const dropWait = () => { if (waitToast) waitToast.remove(); };
       if (watchTimer) clearInterval(watchTimer);
       watchPath = location.pathname;
@@ -189,13 +189,13 @@
         if (autoMode !== 2 || !waitingReply || Date.now() > watchUntil) { dropWait(); return stopWatch(); }
         const list = replies();
         const isNew = list.length > before || (list.length && replyKey(list[list.length - 1]) !== beforeKey);
-        if (++ticks === 30 && !isNew) { dropWait(); toast('RSVP: no new reply found on the page (' + list.length + ')', 6000); }
+        if (++ticks === 30 && !isNew) dropWait();
         if (!isNew) return;                      // the reply has not started
         const t = elementText(list[list.length - 1]);
         if (!t) return;
         still = t.length === lastLen && !isGenerating() ? still + 1 : 0;   // finished = no change for ~2 s and no Stop button
         lastLen = t.length;
-        if (still >= 3) { dropWait(); stopWatch(); toast('RSVP: ' + t.split(/\s+/).length + ' words', 1500); startRsvp(t); }
+        if (still >= 3) { dropWait(); stopWatch(); startRsvp(t); }
       }, 700);
       return;
     }
