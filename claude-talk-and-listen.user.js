@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.76
+// @version      1.77
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -42,6 +42,8 @@
   let autoMode = parseInt(load('claude-tts-auto', '0'), 10) || 0;   // 0 off (default), 1 voice, 2 RSVP
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, never random), off by default
+
+  let echoOn = load('claude-tts-echo', '0') === '1';   // when you send a message, your own text is read back to you (browser voice), off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -107,7 +109,7 @@
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
     const text = ed ? (ed.innerText || ed.value || '').trim() : '';
-    if (text) { armWait(); showEmoji(text); checkGrammar(text); }
+    if (text) { armWait(); showEmoji(text); checkGrammar(text); echo(text); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
@@ -119,6 +121,7 @@
       const msg = texts.sort((x, y) => y.length - x.length)[0] || '';
       showEmoji(msg);
       checkGrammar(msg);
+      echo(msg);
     }
   }, true);
 
@@ -353,6 +356,24 @@
     ask(0, 0);
   }
 
+  // --- ECHO: the text you just sent is read back with the browser's own voice ---
+  let lastEcho = 0;
+  function echo(text) {
+    if (!echoOn || !W.speechSynthesis) return;
+    text = (text || '').trim();
+    if (!text || Date.now() - lastEcho < 3000) return;   // Enter and click of the same send
+    lastEcho = Date.now();
+    // language from the letters: Ukrainian, Russian, otherwise Italian
+    const lang = /[іїєґ]/i.test(text) ? 'uk-UA' : /[\u0400-\u04FF]/.test(text) ? 'ru-RU' : 'it-IT';
+    try {
+      W.speechSynthesis.cancel();
+      const u = new W.SpeechSynthesisUtterance(text);
+      u.lang = lang; u.rate = speed;
+      W.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && W.speechSynthesis) { try { W.speechSynthesis.cancel(); } catch (x) {} } }, true);
+
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
 
   // the microphone must not hear Claude's voice
@@ -555,6 +576,8 @@
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Emoji on send', value: () => onOff(emojiOn),
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
+    { label: 'Echo (hear your message)', value: () => onOff(echoOn),
+      click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn && W.speechSynthesis) W.speechSynthesis.cancel(); } },
     { label: 'Grammar check', value: () => onOff(grammarOn),
       click: () => { grammarOn = !grammarOn; gmSet('grammarOn', grammarOn); } },
     { label: 'Send text to quiz', value: () => onOff(quizOn),
