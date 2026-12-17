@@ -831,10 +831,10 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 0;   // bumped by +1 on every change to this page (by Claude, in the same commit)
+var QUIZ_VER = 1;   // bumped by +1 on every change to this page (by Claude, in the same commit)
 function verFmt(d) {
   var g = {}; new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
-  return g.day + '.' + g.month + ' ' + g.hour + ':' + g.minute;
+  return g.hour + ':' + g.minute;
 }
 (function () {
   var v = document.getElementById('ver'), mine = new Date(document.lastModified);
