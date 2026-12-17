@@ -214,7 +214,7 @@ function show() {
   var q = repeat && it.riserva ? it.riserva : it.domanda;
   it.shown = q;
   clear();
-  document.getElementById('count').textContent = (S.i + 1) + ' / ' + total();
+  document.getElementById('count').textContent = S.i < S.items.length ? (S.i + 1) + ' / ' + S.items.length : '↻ ' + (S.i - S.items.length + 1) + ' / ' + S.again.length;   // fixed total; retries counted apart
   var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
     el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]);   // level + state chips sit at the bottom, under the buttons
   var answered = false, given = null, picked = null, hinted = false;
@@ -436,7 +436,7 @@ function lampoShow() {
   if (!f) return lampoEnd();
   lampoSave();
   clear(); main.classList.add('lampo');
-  document.getElementById('count').textContent = '⚡ ' + (LZ.i + 1) + ' / ' + LZ.list.length;
+  document.getElementById('count').textContent = LZ.i < LZ.n ? '⚡ ' + (LZ.i + 1) + ' / ' + LZ.n : '⚡ ↻ ' + (LZ.i - LZ.n + 1) + ' / ' + (LZ.list.length - LZ.n);   // fixed total; retries counted apart
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
@@ -845,7 +845,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 9, QUIZ_AT = '10:01';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 10, QUIZ_AT = '10:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
