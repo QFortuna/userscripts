@@ -437,7 +437,13 @@ function lampoShow() {
   if (!f) return lampoEnd();
   lampoSave();
   clear(); main.classList.add('lampo');
-  document.getElementById('count').textContent = LZ.i < LZ.n ? '⚡ ' + (LZ.i + 1) + ' / ' + LZ.n : '⚡ ↻ ' + (LZ.i - LZ.n + 1) + ' / ' + (LZ.list.length - LZ.n);   // fixed total; retries counted apart
+  // the icon next to the counter is the mode switch: tap = voice (mic) <-> no voice (eye)
+  var cnt = document.getElementById('count'); cnt.textContent = '';
+  cnt.appendChild(el('button', { class: 'link', style: 'font-size:20px;text-decoration:none;padding:0 4px', title: 'Cambia modo: voce / senza voce', text: CFG.senzaVoce ? MODO_TESTO : MODO_VOCE, on: function () {
+    try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
+    LZ.noAuto = false; lampoShow();
+  } }));
+  cnt.appendChild(document.createTextNode(' ' + (LZ.i < LZ.n ? (LZ.i + 1) + ' / ' + LZ.n : '↻ ' + (LZ.i - LZ.n + 1) + ' / ' + (LZ.list.length - LZ.n))));   // fixed total; retries counted apart
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
@@ -816,10 +822,6 @@ function showSettings() {
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
   main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
-  var modo = el('select', { id: 'sModo' }, [el('option', { value: 'voce', text: 'Con la voce (microfono)' }), el('option', { value: 'testo', text: 'Senza voce (Mostra e giudichi tu)' })]);
-  modo.value = CFG.senzaVoce ? 'testo' : 'voce';
-  modo.onchange = function () { localStorage.setItem('quiz.modo', modo.value); };
-  main.appendChild(el('label', { class: 'dim', for: 'sModo', style: 'display:block;margin-top:14px', text: 'Lampo: modo di lavoro' })); main.appendChild(modo);
   main.appendChild(msg);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
     var l = lang.value.trim();
@@ -848,7 +850,8 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 15, QUIZ_AT = '11:28';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
+var QUIZ_VER = 16, QUIZ_AT = '11:31';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
