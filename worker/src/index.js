@@ -217,6 +217,13 @@ class App {
         const tot = (await this.all('SELECT n, COUNT(*) c, SUM(lunga) lunga FROM pos_log WHERE user_id = ? GROUP BY n', this.u));
         return { mostrate: await by('pos'), salvate: await by('orig'), totali: tot };
       }
+      case 'oggi': {   // read-only: today's reviews by source + the saved Quiz/Lampo runs
+        const day = today();
+        const st = await this.all('SELECT fonte, voto, COUNT(*) n FROM storico WHERE user_id = ? AND data = ? GROUP BY fonte, voto', this.u, day);
+        const ult = await this.all('SELECT data, fonte, COUNT(*) n FROM storico WHERE user_id = ? GROUP BY data, fonte ORDER BY data DESC LIMIT 8', this.u);
+        const cut = o => { try { const j = JSON.parse(o || 'null'); return j && { day: j.day, done: j.done, i: j.i, tot: j.items ? j.items.length : (j.list ? j.list.length : undefined), ts: j.ts }; } catch (e) { return 'unreadable'; } };
+        return { day, storicoOggi: st, ultimiGiorni: ult, quiz_corsa: cut(await this.setting('quiz_corsa')), lampo_corsa: cut(await this.setting('lampo_corsa')) };
+      }
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;
