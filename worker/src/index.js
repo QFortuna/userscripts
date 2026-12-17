@@ -429,8 +429,11 @@ class App {
     const isNew = r => r.stato === 'nuova';
     const ordered = due.slice().sort((a, b) => (rank(a) - rank(b)) || ((isNew(a) ? 1 : 0) - (isNew(b) ? 1 : 0))
       || (isNew(a) ? num(b.errori_in_chat) - num(a.errori_in_chat) : (a.prossima < b.prossima ? -1 : 1)));
-    let newCount = 0;
-    let revCount = 0;
+    // the daily limits count what was already answered today (first reviews = new cards), not just this session
+    const done = await this.all("SELECT stabilita_prima sp, COUNT(*) n FROM storico WHERE user_id = ? AND data = ? AND fonte = 'quiz' GROUP BY (stabilita_prima = '')", this.u, day);
+    let newCount = 0, revCount = 0;
+    done.forEach(x => { if (str(x.sp) === '') newCount += x.n; else revCount += x.n; });
+    const newDone = newCount, revDone = revCount;
     const chosen = ordered.filter(r => isNew(r) ? newCount++ < MAX_NEW : revCount++ < MAX_REVIEWS);
     const items = chosen.map(r => {
       const box = Math.min(num(r.casella), KINDS_BY_BOX.length - 1);
@@ -449,7 +452,7 @@ class App {
     });
     shuffle(items);
     const later = rules.filter(r => active(r) && r.prossima > day).map(r => r.prossima).sort();
-    return { items, prossima: later[0] || '', quante: later.filter(d => d === later[0]).length, inAttesa: due.length - chosen.length };
+    return { items, prossima: later[0] || '', quante: later.filter(d => d === later[0]).length, inAttesa: due.length - chosen.length, nuoveFatte: newDone, ripassiFatti: revDone };
   }
 
   async rispondi(r) {
