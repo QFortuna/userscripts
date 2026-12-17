@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.86
+// @version      1.87
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -179,19 +179,21 @@
     if (!autoMode) return;                       // auto read is off: nothing to watch
     if (autoMode === 2) {                        // RSVP: no need for the read-aloud button, the reply's own text is used
       const before = replies().length;
-      let lastLen = -1, still = 0;
+      let lastLen = -1, still = 0, ticks = 0;
+      toast('RSVP: waiting for the reply (' + before + ' replies on the page)', 2500);
       if (watchTimer) clearInterval(watchTimer);
       watchPath = location.pathname;
       watchUntil = Date.now() + 15 * 60 * 1000;
       watchTimer = setInterval(() => {
         if (autoMode !== 2 || !waitingReply || Date.now() > watchUntil) return stopWatch();
         const list = replies();
+        if (++ticks === 30 && list.length <= before) toast('RSVP: no new reply found on the page (' + list.length + ')', 6000);
         if (list.length <= before) return;       // the reply has not started
         const t = elementText(list[list.length - 1]);
         if (!t) return;
         still = t.length === lastLen && !isGenerating() ? still + 1 : 0;   // finished = no change for ~2 s and no Stop button
         lastLen = t.length;
-        if (still >= 3) { stopWatch(); startRsvp(t); }
+        if (still >= 3) { stopWatch(); toast('RSVP: ' + t.split(/\s+/).length + ' words', 1500); startRsvp(t); }
       }, 700);
       return;
     }
@@ -250,7 +252,7 @@
     return out.trim();
   }
   // Claude's replies in the page (the site changes its markup now and then: several guesses)
-  const REPLY_SEL = '[data-testid="assistant-message"], .font-claude-response, .font-claude-message';
+  const REPLY_SEL = '[data-testid="assistant-message"], .font-claude-response, .font-claude-message, [data-is-streaming], [class*="font-claude"]';
   const replies = () => {
     const all = [...document.querySelectorAll(REPLY_SEL)];
     return all.filter(e => !all.some(o => o !== e && o.contains(e)));   // outermost only
