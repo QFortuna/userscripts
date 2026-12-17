@@ -28,6 +28,17 @@
   nav button.on { color:var(--text); border-color:var(--accent); }
   #tSet { position:absolute; right:16px; top:10px; }
   #tQuiz[hidden] { display:none; }
+  /* mappa: one square per grammar structure of the A0–B2 programme, coloured by how far the linked rules are */
+  .sq { width:30px; height:30px; border-radius:7px; border:1px solid var(--line); padding:0; cursor:pointer; font-size:13px; line-height:1; color:#fff; font-weight:700; }
+  .sq[data-s=w] { background:#f4f5f8; border-color:#aab0bd; } .sq[data-s=n] { background:#3b82f6; } .sq[data-s=r] { background:#e05252; } .sq[data-s=l] { background:#8fd18f; } .sq[data-s=d] { background:#1f8f4e; }
+  .sq.sel { outline:3px solid var(--text); outline-offset:1px; }
+  .mgrid { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 14px; }
+  .mcap { width:100%; font-size:13px; color:var(--dim); margin-top:6px; }
+  .mleg { display:flex; flex-wrap:wrap; gap:10px; font-size:14px; color:var(--dim); margin:8px 0 4px; } .mleg i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:4px; border:1px solid var(--line); }
+  #mapInfo { position:fixed; left:0; right:0; bottom:calc(56px + env(safe-area-inset-bottom)); z-index:2; max-height:40vh; overflow:auto; background:var(--card); border-top:2px solid var(--accent); padding:12px 16px; box-shadow:0 -6px 18px rgba(0,0,0,.25); }
+  #mapInfo .in { max-width:720px; margin:0 auto; }
+  html.eink .sq[data-s=n]::after { content:'n'; } html.eink .sq[data-s=r]::after { content:'!'; } html.eink .sq[data-s=l]::after { content:'\b7'; } html.eink .sq[data-s=d]::after { content:'\2713'; }
+  html.eink .sq[data-s=n], html.eink .sq[data-s=r], html.eink .sq[data-s=l], html.eink .sq[data-s=d] { background:#fff; color:#000; border:2px solid #000; } html.eink .sq[data-s=d] { background:#ddd; }
   #modeBtn { position:absolute; right:66px; top:10px; }
   nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 12px; background:none; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }   /* a real button: no text selection / Google search on tap */
   #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
@@ -110,7 +121,7 @@
 })();   // e-ink mode: auto (monochrome / slow screen), on, off; kept on this device only (localStorage quiz.eink), never synced to the account
 </script>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
+  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tMap" title="Mappa della grammatica">mappa</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
   <div id="below"></div>
@@ -128,7 +139,7 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
   return e;
 }
-function clear() { main.innerHTML = ''; main.style.paddingBottom = ''; var bl = document.getElementById('below'); if (bl) { bl.innerHTML = ''; bl.style.paddingBottom = ''; } var te = document.getElementById('tEdit'); if (te) te.remove(); }
+function clear() { main.innerHTML = ''; main.style.paddingBottom = ''; var bl = document.getElementById('below'); if (bl) { bl.innerHTML = ''; bl.style.paddingBottom = ''; } var te = document.getElementById('tEdit'); if (te) te.remove(); var mi = document.getElementById('mapInfo'); if (mi) mi.remove(); }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return WORKER_URL; },
@@ -846,10 +857,83 @@ function showRules() {
   }, fail); });
 }
 
+// ---- Mappa: the whole A0–B2 programme (programma.json) as coloured squares; a tap shows the structure and its rules
+var PROG = null;
+function mapState(rs) {   // the weakest of the linked rules decides: red < blue < light green < dark green; no rule = white
+  if (!rs.length) return 'w';
+  var rank = { r: 0, n: 1, l: 2, d: 3 }, worst = 'd';
+  rs.forEach(function (r) {
+    var s = r.stato === 'nuova' ? 'n' : (r.stato === 'padroneggiata' || r.stato === 'la so già' || r.stabilita >= 21) ? 'd' : r.stabilita < 3 ? 'r' : 'l';
+    if (rank[s] < rank[worst]) worst = s;
+  });
+  return worst;
+}
+function showMap() {
+  KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
+  if (!CFG.url || !CFG.secret) return showSettings();
+  tab('map'); clear(); main.textContent = 'Carico…';
+  loadSchemi(function () {
+    var go = function () { call('apiRegole', [], drawMap, fail); };
+    if (PROG) return go();
+    fetch('programma.json').then(function (x) { if (!x.ok) throw new Error('programma.json'); return x.json(); }).then(function (p) { PROG = p; go(); }, function () { fail(new Error('Non trovo programma.json')); });
+  });
+}
+function drawMap(list) {
+  clear();
+  var byId = {}; list.forEach(function (r) { if (r.stato !== 'scartata') byId[r.id] = r; });
+  var linked = {}, cnt = { w: 0, n: 0, r: 0, l: 0, d: 0 }, lv = {};
+  PROG.forEach(function (it) {
+    it.rs = (it.r || []).map(function (id) { linked[id] = 1; return byId[id]; }).filter(Boolean);
+    it.s = mapState(it.rs); cnt[it.s]++;
+    var L = lv[it.l] = lv[it.l] || { all: 0, on: 0, items: [] }; L.all++; if (it.s !== 'w') L.on++; L.items.push(it);
+  });
+  var orphans = Object.keys(byId).filter(function (id) { return !linked[id]; }).length;
+  main.appendChild(el('div', {}, [el('b', { text: 'Mappa della grammatica' }), el('span', { class: 'dim', text: '  ' + (PROG.length - cnt.w) + ' su ' + PROG.length + ' iniziate' })]));
+  var leg = el('div', { class: 'mleg' });
+  [['w', 'non iniziata', cnt.w], ['n', 'nuova', cnt.n], ['r', 'ti inciampa (memoria sotto 3 giorni)', cnt.r], ['l', 'in studio', cnt.l], ['d', 'ben salda (21 giorni o più)', cnt.d]].forEach(function (x) {
+    var i = el('i'); i.style.background = { w: '#f4f5f8', n: '#3b82f6', r: '#e05252', l: '#8fd18f', d: '#1f8f4e' }[x[0]]; leg.appendChild(el('span', {}, [i, x[1] + ' ' + x[2]]));
+  });
+  main.appendChild(leg);
+  if (orphans) main.appendChild(el('p', { class: 'dim', style: 'font-size:14px', text: orphans + (orphans === 1 ? ' regola tua non è ancora collegata' : ' regole tue non sono ancora collegate') + ' a un quadrato: non si vedono qui, ma si studiano come sempre.' }));
+  var sel = null;
+  ['A0', 'A1', 'A2', 'B1', 'B2', '—'].forEach(function (k) {
+    var L = lv[k]; if (!L) return;
+    main.appendChild(el('h2', { text: (k === '—' ? 'Altro' : k) + ' · ' + L.on + ' su ' + L.all }));
+    var grid = el('div', { class: 'mgrid' }), cat = null;
+    L.items.forEach(function (it) {
+      if (it.c !== cat) { cat = it.c; grid.appendChild(el('div', { class: 'mcap', text: cat })); }
+      var b = el('button', { class: 'sq', title: it.n, 'aria-label': it.n });
+      b.setAttribute('data-s', it.s);
+      b.onclick = function () { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); mapInfo(it); };
+      grid.appendChild(b);
+    });
+    main.appendChild(grid);
+  });
+  main.style.paddingBottom = '120px';
+}
+function mapInfo(it) {
+  var old = document.getElementById('mapInfo'); if (old) old.remove();
+  var inn = el('div', { class: 'in' }, [
+    el('div', {}, [el('span', { class: 'chip', text: it.l === '—' ? 'altro' : it.l }), el('span', { class: 'chip', text: it.c }),
+      el('button', { class: 'link', style: 'float:right', text: 'chiudi', on: function () { document.getElementById('mapInfo').remove(); } })]),
+    el('div', { style: 'margin:6px 0' }, [el('b', { text: it.n })])]);
+  if (it.e) inn.appendChild(el('div', { class: 'dim', style: 'font-size:15px', text: 'Esempio: ' + it.e }));
+  if (!it.rs.length) inn.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola su questo punto. Compare quando sbagli qui nei tuoi testi, oppure la mettiamo in programma noi.' }));
+  it.rs.forEach(function (r) {
+    var info = r.stato === 'nuova' ? 'nuova' : r.stato === 'la so già' ? 'la so già' : 'prossima ' + fmt(r.prossima) + ' · memoria ' + (r.stabilita < 1 ? 'meno di un giorno' : Math.round(r.stabilita) + (Math.round(r.stabilita) === 1 ? ' giorno' : ' giorni'));
+    var box = el('div', { class: 'rule' }, [el('div', {}, [el('b', { text: r.nome })]), el('div', { class: 'dim', text: info + ' · giuste ' + r.giuste + ' · sbagliate ' + r.sbagliate })]);
+    if (hasScheme(r.id, r.nome)) box.appendChild(schemaView(r.id, r.nome, false, r.livello));
+    inn.appendChild(box);
+  });
+  var p = el('div'); p.id = 'mapInfo'; p.appendChild(inn);
+  document.body.appendChild(p);
+}
+
 function tab(which) {
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
     document.getElementById('tSet').className = which === 'set' ? 'on' : '';
+  document.getElementById('tMap').className = which === 'map' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
   var mbx = document.getElementById('modeBtn'); if (mbx) mbx.style.display = which === 'lampo' ? '' : 'none';
   document.querySelector('nav').classList.toggle('lampo', which === 'lampo');
@@ -977,10 +1061,11 @@ function showSettings() {
 }
 
 document.getElementById('tQuiz').onclick = openQuiz;
+document.getElementById('tMap').onclick = function () { if (document.getElementById('tMap').className === 'on') openQuiz(); else showMap(); };
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 80, QUIZ_AT = '16:37';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 81, QUIZ_AT = '20:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
