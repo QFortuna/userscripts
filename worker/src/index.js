@@ -276,16 +276,46 @@ class App {
 
   // Scheme of a rule, drawn by the quiz page: {t: title, r: the rule in one sentence, g: 1-3 right examples, s: 1-3 wrong ones, x: optional note}.
   checkSchema(sp) {
-    if (!sp || typeof sp !== 'object' || Array.isArray(sp)) return { ok: false, error: 'deve essere un oggetto {t, r, g, s, x}' };
-    const one = (k, max) => { const v = str(sp[k]).replace(/\s+/g, ' ').trim(); return v && v.length <= max ? v : null; };
-    const many = k => Array.isArray(sp[k]) && sp[k].length >= 1 && sp[k].length <= 3 ? sp[k].map(x => str(x).replace(/\s+/g, ' ').trim()).filter(x => x && x.length <= 45) : null;
-    const t = one('t', 40), r = one('r', 200), g = many('g'), s = many('s'), x = sp.x ? one('x', 160) : '';
+    if (!sp || typeof sp !== 'object' || Array.isArray(sp)) return { ok: false, error: 'deve essere un oggetto {t, g, s, ...}' };
+    const clean = v => str(v).replace(/[ \t\r]+/g, ' ').trim();
+    const one = (v, max) => { const x = clean(v); return x && x.length <= max ? x : null; };
+    const many = k => Array.isArray(sp[k]) && sp[k].length >= 1 && sp[k].length <= 3 ? sp[k].map(x => clean(x)).filter(x => x && x.length <= 45) : null;
+    const branch = (k, label) => {   // {h: heading, t: up to 2 lines of text}
+      const v = sp[k];
+      if (!v || typeof v !== 'object') return label + ' (' + k + ') manca: deve essere {h, t}';
+      const h = one(v.h, 30), t = str(v.t).split('\n').map(clean).filter(Boolean).slice(0, 3).join('\n');
+      if (!h) return k + '.h manca o supera 30 caratteri';
+      if (!t || t.length > 90) return k + '.t manca o supera 90 caratteri';
+      return { h, t };
+    };
+    const kind = sp.k === undefined || sp.k === '' || sp.k === 'std' ? 'std' : sp.k;
+    if (['std', 'scelta', 'due'].indexOf(kind) < 0) return { ok: false, error: 'k deve essere std, scelta o due' };
+    const t = one(sp.t, 40), g = many('g'), s = many('s'), x = sp.x ? one(sp.x, 160) : '';
     if (!t) return { ok: false, error: 't (titolo) manca o supera 40 caratteri' };
-    if (!r) return { ok: false, error: 'r (la regola in una frase) manca o supera 200 caratteri' };
     if (!g || g.length !== sp.g.length) return { ok: false, error: 'g: da 1 a 3 esempi giusti, ognuno al massimo 45 caratteri' };
     if (!s || s.length !== sp.s.length) return { ok: false, error: 's: da 1 a 3 esempi sbagliati, ognuno al massimo 45 caratteri' };
     if (x === null) return { ok: false, error: 'x supera 160 caratteri' };
-    return { ok: true, spec: x ? { t, r, g, s, x } : { t, r, g, s } };
+    const out = { t };
+    if (kind === 'std') {
+      const r = one(sp.r, 200);
+      if (!r) return { ok: false, error: 'r (la regola in una frase) manca o supera 200 caratteri' };
+      out.r = r;
+    } else {
+      out.k = kind;
+      if (kind === 'scelta') {
+        const q = one(sp.q, 90);
+        if (!q) return { ok: false, error: 'q (la domanda del rombo) manca o supera 90 caratteri' };
+        out.q = q;
+      }
+      const a = branch('a', 'primo ramo'), b = branch('b', 'secondo ramo');
+      if (typeof a === 'string') return { ok: false, error: a };
+      if (typeof b === 'string') return { ok: false, error: b };
+      out.a = a; out.b = b;
+      if (kind === 'scelta') { out.la = one(sp.la, 8) || 'Sì'; out.lb = one(sp.lb, 8) || 'No'; }
+    }
+    out.g = g; out.s = s;
+    if (x) out.x = x;
+    return { ok: true, spec: out };
   }
   async schemi() {
     const o = {};

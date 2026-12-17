@@ -568,7 +568,7 @@ function loadSchemi(cb) {
 function hasScheme(id, nome) { return !!((SCH && SCH[id]) || (SPEC && SPEC[normName(nome)])); }
 // ---- draws a scheme from {t, r, g, s, x}: same boxes and look as the ready-made ones (quiz/schemi)
 function schemaSvg(sp, liv) {
-  var W = 560, GAP = 20, COL = { b: '#cfe0f7', p: '#ddd0f2', g: '#cdebc3', o: '#fbd9b0' }, LEG = { b: 'Regola', g: 'Esempio', o: 'Attenzione' };
+  var W = 560, GAP = 20, COL = { b: '#cfe0f7', p: '#ddd0f2', g: '#cdebc3', o: '#fbd9b0' }, LEG = { p: 'Domanda', b: 'Regola', g: 'Esempio', o: 'Attenzione' };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#x27;'); };
   var num = function (v) { return String(Math.round(v * 100) / 100); };
   function wrap(t, w, fs) {
@@ -589,7 +589,13 @@ function schemaSvg(sp, liv) {
     return L;
   }
   var lh = function (b) { return 2 + (b ? 46 : 34); };
-  var rows = [[[{ c: 'b', t: sp.r }], 0], [[{ c: 'g', t: 'Giusto\n' + sp.g.join('\n') }, { c: 'o', t: 'Sbagliato\n' + sp.s.join('\n') }], 1]];
+  var GO = [{ c: 'g', t: 'Giusto\n' + sp.g.join('\n') }, { c: 'o', t: 'Sbagliato\n' + sp.s.join('\n') }];
+  var br = function (h, t, lab) { return { c: 'b', t: '#' + h + '\n' + t, lab: lab || '' }; };
+  var rows = sp.k === 'scelta'
+    ? [[[{ c: 'p', t: sp.q, k: 'dia' }], 0], [[br(sp.a.h, sp.a.t, sp.la || 'Sì'), br(sp.b.h, sp.b.t, sp.lb || 'No')], 1], [GO, 0]]
+    : sp.k === 'due'
+      ? [[[br(sp.a.h, sp.a.t), br(sp.b.h, sp.b.t)], 0], [GO, 0]]
+      : [[[{ c: 'b', t: sp.r }], 0], [GO, 1]];
   if (sp.x) rows.push([[{ c: 'b', t: sp.x }], 0]);
   var o = '', y = 20, prev = null, used = {};
   [[sp.t, 40], [liv || '', 26]].forEach(function (a) {
@@ -603,28 +609,30 @@ function schemaSvg(sp, liv) {
     cells.forEach(function (c) { tw += 1; });
     var avail = W - GAP * (cells.length - 1);
     cells.forEach(function (c) {
-      c.cw = avail / tw; c.L = lines(c.t, c.cw - 24);
-      hs.push(c.L.reduce(function (a, l) { return a + lh(l[2]); }, 0) + 30);
+      c.cw = avail / tw; c.L = lines(c.t, c.k === 'dia' ? c.cw * 0.62 : c.cw - 24);
+      hs.push(c.L.reduce(function (a, l) { return a + lh(l[2]); }, 0) + (c.k === 'dia' ? 70 : 30));
     });
     var H = Math.max.apply(null, hs), gap = arrows && prev ? 64 : 26;
     if (prev) y += gap;
     var x = 20, cur = [];
     cells.forEach(function (c) {
       var w = c.cw; used[c.c] = 1;
-      o += "<rect x='" + num(x) + "' y='" + y + "' width='" + num(w) + "' height='" + H + "' rx='16' fill='" + COL[c.c] + "' stroke='#444' stroke-width='2'/>";
+      if (c.k === 'dia') o += "<polygon points='" + num(x + w / 2) + ',' + y + ' ' + num(x + w) + ',' + num(y + H / 2) + ' ' + num(x + w / 2) + ',' + (y + H) + ' ' + num(x) + ',' + num(y + H / 2) + "' fill='" + COL[c.c] + "' stroke='#444' stroke-width='2'/>";
+      else o += "<rect x='" + num(x) + "' y='" + y + "' width='" + num(w) + "' height='" + H + "' rx='16' fill='" + COL[c.c] + "' stroke='#444' stroke-width='2'/>";
       var th = c.L.reduce(function (a, l) { return a + lh(l[2]); }, 0), ty = y + (H - th) / 2;
       c.L.forEach(function (l) { o += "<text x='" + num(x + w / 2) + "' y='" + num(ty + l[1]) + "' font-size='" + l[1] + "' text-anchor='middle' font-weight='" + (l[2] ? 700 : 400) + "' fill='#222'>" + esc(l[0]) + '</text>'; ty += lh(l[2]); });
-      cur.push([x + w / 2, y, y + H]); x += w + GAP;
+      cur.push([x + w / 2, y, y + H, c.lab]); x += w + GAP;
     });
     if (arrows && prev) cur.forEach(function (c) {
       var p = prev[0], my = c[1] - gap / 2;
       o += "<polyline points='" + num(p[0]) + ',' + num(p[2]) + ' ' + num(p[0]) + ',' + num(my) + ' ' + num(c[0]) + ',' + num(my) + ' ' + num(c[0]) + ',' + num(c[1] - 2) + "' fill='none' stroke='#222' stroke-width='3' marker-end='url(#h)'/>";
+      if (c[3]) o += "<text x='" + num((p[0] + c[0]) / 2 + (p[0] === c[0] ? 8 : 0)) + "' y='" + num(p[0] !== c[0] ? my - 6 : my + 8) + "' font-size='24' font-weight='700' text-anchor='" + (p[0] === c[0] ? 'start' : 'middle') + "' fill='#222'>" + esc(c[3]) + '</text>';
     });
     prev = cur; y += H;
   });
   y += 36;
   var lx = 20;
-  ['b', 'g', 'o'].forEach(function (k) {
+  ['p', 'b', 'g', 'o'].forEach(function (k) {
     if (!used[k]) return;
     o += "<rect x='" + lx + "' y='" + y + "' width='22' height='22' rx='4' fill='" + COL[k] + "' stroke='#444'/><text x='" + (lx + 30) + "' y='" + (y + 19) + "' font-size='22' fill='#222'>" + LEG[k] + '</text>'; lx += 140;
   });
