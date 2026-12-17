@@ -191,6 +191,7 @@ function quizBest(cb) {
     var best = loc;
     if (r && (!best || (r.ts || 0) > (best.ts || 0))) best = r;
     if (!best || best.day !== today || best.done || !best.items || best.i >= best.items.length + best.again.length) return cb(null);
+    if (!best.i) return cb(null);   // nothing answered yet: take a fresh run from the server (it may have new limits or new rules)
     try { localStorage.setItem('quiz.corsa', JSON.stringify(best)); } catch (e) {}
     cb(best);
   });
@@ -885,7 +886,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 42, QUIZ_AT = '13:07';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 43, QUIZ_AT = '13:11';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
