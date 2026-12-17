@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.83
+// @version      1.84
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -379,7 +379,7 @@
             const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
             stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
             stream.addEventListener('inactive', end);
-            if (!stream.active) end(); else rec.start();
+            if (!stream.active) { recorders--; copy.getTracks().forEach(t => t.stop()); } else rec.start();
           } catch (e) { recorders--; }
         });
       }, () => {});
