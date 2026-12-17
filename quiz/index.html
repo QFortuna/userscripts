@@ -58,7 +58,7 @@
   .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
   .link { background:none; border:0; color:var(--dim); text-decoration:underline; font-size:14px; cursor:pointer; padding:4px; }
   .fixbar { position:fixed; left:0; right:0; bottom:calc(56px + env(safe-area-inset-bottom)); z-index:2; background:var(--bg); padding:8px 16px; display:flex; justify-content:center; }
-  .fixbar .btn { width:100%; max-width:688px; }
+  .fixbar { gap:10px; } .fixbar .btn { flex:1; max-width:340px; }
   .fixbar .btn:disabled { opacity:.35; cursor:default; }
   .lbl { display:block; font-weight:600; font-size:15px; margin-top:6px; } .lbl.ok { color:var(--ok); } .lbl.bad { color:var(--bad); }
   .fb { margin-top:16px; padding:14px; border-radius:12px; border:1px solid var(--line); }
@@ -250,11 +250,13 @@ function show() {
   var actions = el('div', { class: 'row' });
   var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
   main.append(body, fbBox, actions, actions2);
-  var fixNext = null;
+  var fixNext = null, fixEasy = null;
   if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
     fixNext.disabled = true;
-    main.appendChild(el('div', { class: 'fixbar' }, [fixNext]));
+    fixEasy = el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi', on: function () { it.voto = 4; advance(false); } });
+    fixEasy.disabled = true;   // «facile» (left) and «avanti» (right) share one fixed line
+    main.appendChild(el('div', { class: 'fixbar' }, [fixEasy, fixNext]));
     main.style.paddingBottom = '70px';
   }
 
@@ -296,7 +298,8 @@ function show() {
     var next;
     if (fixNext) { next = fixNext; next.disabled = false; }   // choices: «Avanti» is fixed in place, only enabled now
     else { next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } }); actions.appendChild(next); }
-    if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
+    if (fixEasy) { if (ok && !repeat && !hinted) fixEasy.disabled = false; }
+    else if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
       on: function () { it.voto = 4; advance(false); } }));
     if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
     actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
@@ -937,7 +940,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 70, QUIZ_AT = '15:54';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 71, QUIZ_AT = '15:56';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
