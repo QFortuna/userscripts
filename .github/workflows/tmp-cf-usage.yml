@@ -1,5 +1,7 @@
 name: tmp-cf-usage
-on: workflow_dispatch
+on:
+  push:
+    branches: [claude/project-thread-tz7x7g]
 jobs:
   usage:
     runs-on: ubuntu-latest
