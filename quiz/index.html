@@ -513,7 +513,7 @@ function recStart(onStart, onBlob, onErr) {
       stream.getTracks().forEach(function (t) { t.stop(); });
       onBlob(new Blob(chunks, { type: mr.mimeType || 'audio/webm' }), heard);
     };
-    // stops by itself after SILENCE_MS without voice (or MAX_MS in all)
+    // stops by itself after 10 s without voice (or 30 s in all)
     try {
       var AC = window.AudioContext || window.webkitAudioContext; ctx = new AC();
       var an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(an);
@@ -523,7 +523,7 @@ function recStart(onStart, onBlob, onErr) {
         var mx = 0; for (var i = 0; i < buf.length; i++) mx = Math.max(mx, Math.abs(buf[i] - 128));
         var now = Date.now();
         if (mx > 6) { heard = true; last = now; }
-        if (now - last > 5000 || now - t0 > 25000) { clearInterval(timer); r.stop(); if (r.onAuto) r.onAuto(); }
+        if (now - last > 10000 || now - t0 > 30000) { clearInterval(timer); r.stop(); if (r.onAuto) r.onAuto(); }
       }, 100);
     } catch (e) { heard = true; }   // no analyser: manual stop only, always send
     mr.start(); onStart(r);
