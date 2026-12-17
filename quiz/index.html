@@ -22,10 +22,11 @@
   nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
   nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
   nav button.on { color:var(--text); border-color:var(--accent); }
-  nav { flex-wrap:wrap; }
+  nav { flex-wrap:wrap; justify-content:center; }   /* row 1: Quiz + Lampo centred; row 2: version; row 3: counter left, gear right */
   nav .count:empty { display:none; }
-  nav .count { flex-basis:100%; text-align:right; margin-left:0; color:var(--dim); font-size:15px; }
-  nav .ver { margin-left:0; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
+  nav .count { order:2; flex:1; text-align:left; color:var(--dim); font-size:15px; }
+  #tSet { order:3; margin-left:auto; }
+  nav .ver { order:1; flex-basis:100%; text-align:left; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
   .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
@@ -861,7 +862,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 27, QUIZ_AT = '12:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 28, QUIZ_AT = '12:35';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
