@@ -82,7 +82,7 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span></nav>
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
 </div>
@@ -412,6 +412,7 @@ document.addEventListener('keydown', function (e) {
 
 function finish() {
   KEYS = null; quizSave(true);
+  return openLampo();   // quiz done: Lampo starts by itself
   clear(); document.getElementById('count').textContent = '';
   var n = S.items.length;
   main.appendChild(el('div', { class: 'q', text: 'Fatto: ' + S.first + ' su ' + n + ' al primo colpo.' }));
@@ -520,7 +521,7 @@ function lampoShow() {
   };
   var gone = false, nextT = null;
   var advance = function () { gone = true; clearTimeout(nextT); if (LZ && LZ.list[LZ.i] === f) { LZ.i++; lampoShow(); } };
-  var onLampo = function () { return !gone && LZ && LZ.list[LZ.i] === f && document.getElementById('tLampo').className === 'on'; };
+  var onLampo = function () { return !gone && LZ && LZ.list[LZ.i] === f && LZ && document.getElementById('tQuiz').className !== 'on' && document.getElementById('tSet').className !== 'on'; };
   // manual way (no microphone, or the check failed): show the Italian and grade yourself
   var manual = function () {
     if (state === 'manual') return; state = 'manual';
@@ -812,8 +813,7 @@ function showRules() {
 function tab(which) {
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
-  document.getElementById('tLampo').className = which === 'lampo' ? 'on' : '';
-  document.getElementById('tSet').className = which === 'set' ? 'on' : '';
+    document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
   var mbx = document.getElementById('modeBtn'); if (mbx) mbx.style.display = which === 'lampo' ? '' : 'none';
   document.querySelector('nav').classList.toggle('lampo', which === 'lampo');
@@ -933,11 +933,10 @@ function showSettings() {
 }
 
 document.getElementById('tQuiz').onclick = openQuiz;
-document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 58, QUIZ_AT = '15:36';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 59, QUIZ_AT = '15:36';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
