@@ -228,10 +228,11 @@ function show() {
     if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
     if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
     if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
-    fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
+    // the rule is shown as a scheme only: open after a wrong answer, behind the 📐 / ✏️ buttons after a right one. Without a scheme: its name and text.
+    if (hasScheme(it.regola.id, it.regola.nome)) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
+    else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
       el('b', { text: it.regola.nome }),
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
-    if (hasScheme(it.regola.id, it.regola.nome)) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));   // wrong: scheme open at once
     fbBox.appendChild(fb);
     actions.innerHTML = '';
     var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
