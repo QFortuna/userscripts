@@ -439,7 +439,7 @@ function lampoShow() {
   clear(); main.classList.add('lampo');
   // the icon next to the counter is the mode switch: tap = voice (mic) <-> no voice (eye)
   var cnt = document.getElementById('count'); cnt.textContent = '';
-  cnt.appendChild(el('button', { class: 'link', style: 'font-size:20px;text-decoration:none;padding:0 4px', title: 'Cambia modo: voce / senza voce', text: CFG.senzaVoce ? MODO_TESTO : MODO_VOCE, on: function () {
+  cnt.appendChild(el('button', { class: 'link', style: 'font-size:inherit;text-decoration:none;padding:0 2px', title: 'Cambia modo: voce / senza voce', text: CFG.senzaVoce ? MODO_TESTO : MODO_VOCE, on: function () {
     try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
     LZ.noAuto = false; lampoShow();
   } }));
@@ -851,7 +851,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 16, QUIZ_AT = '11:31';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 17, QUIZ_AT = '11:33';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
