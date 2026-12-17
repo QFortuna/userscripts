@@ -200,7 +200,8 @@ function quizResume(d) {
 // the Quiz tab: pick up the run in progress (here, or started on another device), else start a fresh one
 function openQuiz() {
   if (!CFG.url || !CFG.secret) return showSettings();
-  if (S && !LZ && S.i < total()) { tab('quiz'); return show(); }
+  if (LZ) { clearTimeout(LZ.t); LZ = null; }   // leaving Lampo (the run is saved): otherwise the Lampo tab stays dead
+  if (S && S.i < total()) { tab('quiz'); return show(); }
   tab('quiz'); clear(); main.textContent = 'Carico…';
   quizBest(function (d) { if (d) quizResume(d); else startQuiz(); });
 }
@@ -853,7 +854,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 22, QUIZ_AT = '11:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 23, QUIZ_AT = '12:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
