@@ -284,8 +284,9 @@ function show() {
     if (hasScheme(it.regola.id, it.regola.nome)) {
       if (q.tipo === 'scelta') {   // choices: «schema ✏️» sits on the right of the line with the two small links
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
-        sv.style.cssText = 'margin:0 0 0 auto;order:9';
-        actions2.appendChild(sv);
+        sv.style.cssText = 'margin:0 0 0 auto';
+        var schRow = el('div', { class: 'row', style: 'margin-top:6px' }, [sv]);
+        main.insertBefore(schRow, actions2);   // «schema ✏️» line first, then the two small links, then the chips
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
@@ -936,7 +937,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 56, QUIZ_AT = '15:06';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 57, QUIZ_AT = '15:10';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
