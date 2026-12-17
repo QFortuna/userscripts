@@ -71,7 +71,7 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tRegole">Regole</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span><span class="count" id="count"></span></nav>
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span><span class="count" id="count"></span></nav>
   <div id="main" class="card">Carico…</div>
 </div>
 <div id="banner" hidden></div>
@@ -219,7 +219,17 @@ function show() {
   var q = repeat && it.riserva ? it.riserva : it.domanda;
   it.shown = q;
   clear();
-  document.getElementById('count').textContent = S.i < S.items.length ? (S.i + 1) + ' / ' + S.items.length : '↻ ' + (S.i - S.items.length + 1) + ' / ' + S.again.length;   // fixed total; retries counted apart
+  // Anki-style counts of what is left (the current card underlined): new (blue), in repetition = wrong ones coming back (red), due today (green)
+  (function () {
+    var nu = 0, du = 0, ag = 0, n = S.items.length;
+    for (var k = S.i; k < n; k++) { var x = S.items[k]; if (x.skip) continue; if (x.regola.stato === 'nuova') nu++; else du++; }
+    for (var k2 = Math.max(0, S.i - n); k2 < S.again.length; k2++) ag++;
+    var cur = S.i >= n ? 'r' : (it.regola.stato === 'nuova' ? 'n' : 'd');
+    var c = document.getElementById('count'); c.textContent = '';
+    [['n', nu, '#4a90e2', 'nuove'], ['r', ag, '#d9534f', 'in ripetizione'], ['d', du, '#2fa76a', 'da ripassare']].forEach(function (t, j) {
+      c.appendChild(el('span', { style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
+    });
+  })();
   var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
     el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]);   // level + state chips sit at the bottom, under the buttons
   var answered = false, given = null, picked = null, hinted = false;
@@ -368,8 +378,7 @@ function finish() {
   }, 1500);
   if (S.info && S.info.inAttesa) main.appendChild(el('p', { class: 'dim', text: 'Altre ' + S.info.inAttesa + ' regole aspettano: arrivano nei prossimi giorni.' }));
   main.appendChild(el('div', { class: 'row' }, [
-    el('button', { class: 'btn', text: '\u26a1 Lampo', title: 'Dillo ad alta voce, veloce', on: function () { startLampo(S.items.map(function (x) { return x.regola.id; })); } }),
-    el('button', { class: 'btn ghost', text: 'Le mie regole', on: showRules })]));
+    el('button', { class: 'btn', text: '\u26a1 Lampo', title: 'Dillo ad alta voce, veloce', on: function () { startLampo(S.items.map(function (x) { return x.regola.id; })); } })]));
 }
 
 // ---- Lampo: the speed drill (after Petrov). A sentence in your language: say it aloud in Italian before the bar runs out,
@@ -579,8 +588,7 @@ function lampoEnd() {
   if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
   var ids = LZ.ids; LZ = null;
   main.appendChild(el('div', { class: 'row' }, [
-    el('button', { class: 'btn', text: '⚡ Ancora', on: function () { startLampo(ids); } }),
-    el('button', { class: 'btn ghost', text: 'Le mie regole', on: showRules })]));
+    el('button', { class: 'btn', text: '⚡ Ancora', on: function () { startLampo(ids); } })]));
 }
 // reads the Italian aloud with the voice of the browser (an Italian one if there is)
 function say(text) {
@@ -753,7 +761,6 @@ function tab(which) {
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
   document.getElementById('tLampo').className = which === 'lampo' ? 'on' : '';
-  document.getElementById('tRegole').className = which === 'regole' ? 'on' : '';
   document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
 }
@@ -851,11 +858,10 @@ function showSettings() {
 
 document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tLampo').onclick = openLampo;
-document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 26, QUIZ_AT = '12:20';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 27, QUIZ_AT = '12:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
