@@ -844,7 +844,7 @@ function showSettings() {
     if (run && (S || run.day === new Date().toDateString()) && run.items) learn = Math.max(0, run.again.length - Math.max(0, run.i - run.items.length));
     var rev = Math.min(100, due.length - nuoveDue);
     var rows = [['Nuove', Math.min(nuoveDue, 20), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
-      ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole padroneggiate', list.filter(function (r) { return r.stato === 'padroneggiata'; }).length, ''], ['Regole totali', list.length, '']];
+      ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole totali', list.length, '']];
     info.appendChild(el('div', { class: 'dim', style: 'margin-bottom:4px', text: 'Oggi' }));
     var t = el('table', { style: 'border-collapse:collapse;font-size:17px' });
     rows.forEach(function (r) { t.appendChild(el('tr', {}, [el('td', { style: 'padding:2px 24px 2px 0', text: r[0] }), el('td', { style: 'text-align:right;font-weight:600;color:' + (r[2] || 'inherit'), text: String(r[1]) })])); });
@@ -883,7 +883,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 40, QUIZ_AT = '13:04';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 41, QUIZ_AT = '13:07';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
