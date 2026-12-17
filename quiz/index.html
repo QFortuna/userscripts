@@ -29,10 +29,10 @@
   #tSet { position:absolute; right:16px; top:10px; }
   #tQuiz[hidden] { display:none; }
   /* mappa: one square per grammar structure of the A0–B2 programme, coloured by how far the linked rules are */
-  .sq { width:30px; height:30px; border-radius:7px; border:1px solid var(--line); padding:0; cursor:pointer; font-size:13px; line-height:1; color:#fff; font-weight:700; }
+  .sq { width:100%; aspect-ratio:1; border-radius:4px; border:1px solid var(--line); padding:0; cursor:pointer; font-size:13px; line-height:1; color:#fff; font-weight:700; }
   .sq[data-s=w] { background:#f4f5f8; border-color:#aab0bd; } .sq[data-s=n] { background:#3b82f6; } .sq[data-s=r] { background:#e05252; } .sq[data-s=l] { background:#8fd18f; } .sq[data-s=d] { background:#1f8f4e; }
   .sq.sel { outline:3px solid var(--text); outline-offset:1px; }
-  .mgrid { display:flex; flex-wrap:wrap; gap:5px; margin:4px 0 14px; }
+  .mgrid { display:grid; grid-template-columns:repeat(14, 1fr); gap:3px; margin:14px 0 4px; }   /* one continuous field, 14 squares per row on every screen */
   .mcap { width:100%; font-size:13px; color:var(--dim); margin-top:6px; }
   .mleg { display:flex; flex-wrap:wrap; gap:10px; font-size:14px; color:var(--dim); margin:8px 0 4px; } .mleg i { display:inline-block; width:14px; height:14px; border-radius:4px; vertical-align:-2px; margin-right:4px; border:1px solid var(--line); }
   #mapInfo { position:fixed; left:0; right:0; bottom:calc(56px + env(safe-area-inset-bottom)); z-index:2; max-height:40vh; overflow:auto; background:var(--card); border-top:2px solid var(--accent); padding:12px 16px; box-shadow:0 -6px 18px rgba(0,0,0,.25); }
@@ -896,19 +896,17 @@ function drawMap(list) {
   main.appendChild(leg);
   if (orphans) main.appendChild(el('p', { class: 'dim', style: 'font-size:14px', text: orphans + (orphans === 1 ? ' regola tua non è ancora collegata' : ' regole tue non sono ancora collegate') + ' a un quadrato: non si vedono qui, ma si studiano come sempre.' }));
   var sel = null;
+  var grid = el('div', { class: 'mgrid' });
   ['A0', 'A1', 'A2', 'B1', 'B2', '—'].forEach(function (k) {
     var L = lv[k]; if (!L) return;
-    main.appendChild(el('h2', { text: (k === '—' ? 'Altro' : k) + ' · ' + L.on + ' su ' + L.all }));
-    var grid = el('div', { class: 'mgrid' }), cat = null;
     L.items.forEach(function (it) {
-      if (it.c !== cat) { cat = it.c; grid.appendChild(el('div', { class: 'mcap', text: cat })); }
       var b = el('button', { class: 'sq', title: it.n, 'aria-label': it.n });
       b.setAttribute('data-s', it.s);
       b.onclick = function () { if (sel) sel.classList.remove('sel'); sel = b; b.classList.add('sel'); mapInfo(it); };
       grid.appendChild(b);
     });
-    main.appendChild(grid);
   });
+  main.appendChild(grid);
   main.style.paddingBottom = '120px';
 }
 function mapInfo(it) {
@@ -1170,7 +1168,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 85, QUIZ_AT = '21:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 86, QUIZ_AT = '21:23';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
