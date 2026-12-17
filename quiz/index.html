@@ -463,11 +463,11 @@ function lampoShow() {
     actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { LZ.skipAuto = true; record(false); advance(); } }));
     actions.appendChild(el('button', { class: 'link', text: 'Riascolta', on: function () { say(f.it[0]); } }));
   };
-  var showMic = function () {
+  var showMic = function (fallback) {
     actions.innerHTML = '';
     mic = el('button', { class: 'btn mic', text: '🎤 Parla', on: toggle });
     actions.appendChild(mic);
-    actions.appendChild(el('button', { class: 'link', style: 'flex-basis:100%', text: 'Mostra', on: manual }));
+    if (fallback === true) actions.appendChild(el('button', { class: 'link', style: 'flex-basis:100%', text: 'Mostra', on: manual }));   // voice mode: only the mic button, Mostra just if the mic fails
   };
   var toggle = function () {
     if (state === 'rec') { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec.stop(); rec = null; return; }
@@ -492,10 +492,10 @@ function lampoShow() {
           // hands-free: ✓ stays 1 s, ✗ 2 s, then the next sentence (the mic starts by itself)
           if (r.ok) nextT = setTimeout(function () { if (onLampo()) advance(); }, 1000);   // a miss waits for you: Avanti / Enter / Space
         }, function (e) {
-          box.textContent = 'Controllo vocale non riuscito: ' + e.message; state = 'idle'; showMic();
+          box.textContent = 'Controllo vocale non riuscito: ' + e.message; state = 'idle'; showMic(true);
         });
       },
-      function (msg) { LZ.noAuto = true; state = 'idle'; showMic(); banner(msg); });
+      function (msg) { LZ.noAuto = true; state = 'idle'; showMic(true); banner(msg); });
   };
   if (f.riga && !CFG.senzaVoce && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
   else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
@@ -849,7 +849,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 13, QUIZ_AT = '11:17';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 14, QUIZ_AT = '11:22';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
