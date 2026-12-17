@@ -937,10 +937,10 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 68, QUIZ_AT = '15:56';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 69, QUIZ_AT = '15:52';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
-  v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
+  v.textContent = '\u26f6 v. ' + QUIZ_VER + ' · ' + QUIZ_AT;   // ⛶ = tap for full screen
   v.onclick = function () {
     if (/↻/.test(v.textContent)) { location.reload(); return; }   // new version available: reload
     var d = document, el = d.documentElement;
