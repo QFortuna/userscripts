@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.91
+// @version      1.92
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -417,16 +417,16 @@
       if (c && c.audio) p.then(stream => {
         recorders++;
         // our own microphone, raw: no echo cancellation, no noise filter, no auto gain; if refused, a copy of the site's stream
-        const rawWanted = { audio: { echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
+        const rawWanted = { audio: { channelCount: { ideal: 2 }, echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
         const opened = typeof c.audio === 'object' && c.audio.deviceId ? { audio: Object.assign({}, rawWanted.audio, { deviceId: c.audio.deviceId }) } : rawWanted;
         origGUM.call(md, opened).catch(() => stream.clone()).then(copy => {
           try {
             // raw PCM (no compression): the samples are collected here and written as a WAV file on playback
             const AC = W.AudioContext || W.webkitAudioContext, ac = new AC();
             ac.resume().catch(() => {});
-            const src = ac.createMediaStreamSource(copy), proc = ac.createScriptProcessor(4096, 1, 1), chunks = [];
+            const src = ac.createMediaStreamSource(copy), proc = ac.createScriptProcessor(4096, 2, 2), chunks = [];   // each chunk: [left, right] (right = left when the microphone is mono)
             voice = null;
-            proc.onaudioprocess = e => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+            proc.onaudioprocess = e => { const ib = e.inputBuffer, l = new Float32Array(ib.getChannelData(0)); chunks.push([l, ib.numberOfChannels > 1 ? new Float32Array(ib.getChannelData(1)) : l]); };
             src.connect(proc); proc.connect(ac.destination);   // the output stays silent (nothing is written to it)
             let done = false;
             const end = () => {
@@ -460,22 +460,23 @@
       stopEcho();
       // the start and end beeps of the dictation are picked up by the microphone: cut the first 0.4 s and the last 0.5 s
       const HEAD = 0.4, TAIL = 0.5, sr = voice.sr;
-      let total = 0; voice.chunks.forEach(c => { total += c.length; });
+      let total = 0; voice.chunks.forEach(c => { total += c[0].length; });
       let from = Math.round(HEAD * sr), to = total - Math.round(TAIL * sr);
       if (to - from < sr * 0.3) { from = 0; to = total; }   // too short to cut
       const n = to - from;
       if (n <= 0) return;
-      const out = new DataView(new ArrayBuffer(44 + n * 2));
+      const out = new DataView(new ArrayBuffer(44 + n * 4));   // 16 bit stereo
       const str = (o, t) => [...t].forEach((ch, i) => out.setUint8(o + i, ch.charCodeAt(0)));
-      str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
-      out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
-      out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
+      str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+      out.setUint16(20, 1, true); out.setUint16(22, 2, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 4, true);
+      out.setUint16(32, 4, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 4, true);
+      const s16 = v => Math.max(-1, Math.min(1, v)) * 32767;
       let pos = 0, w = 0;
       for (const c of voice.chunks) {
-        for (let i = 0; i < c.length; i++, pos++) {
+        for (let i = 0; i < c[0].length; i++, pos++) {
           if (pos < from) continue;
           if (pos >= to) break;
-          out.setInt16(44 + w * 2, Math.max(-1, Math.min(1, c[i])) * 32767, true); w++;
+          out.setInt16(44 + w * 4, s16(c[0][i]), true); out.setInt16(46 + w * 4, s16(c[1][i]), true); w++;
         }
       }
       echoAudio = new W.Audio(URL.createObjectURL(new Blob([out], { type: 'audio/wav' })));
