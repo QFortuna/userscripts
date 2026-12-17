@@ -29,7 +29,7 @@
   #tSet { position:absolute; right:16px; top:10px; }
   #tQuiz[hidden] { display:none; }
   #modeBtn { position:absolute; right:66px; top:10px; }
-  nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
+  nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; border:1px solid var(--line); border-radius:999px; padding:0 12px; background:none; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }   /* a real button: no text selection / Google search on tap */
   #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
   #top .count { color:var(--dim); font-size:15px; }   /* top right, its right edge on the card's edge */
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
@@ -82,7 +82,7 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span></nav>
+  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
 </div>
@@ -937,7 +937,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 67, QUIZ_AT = '15:47';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 68, QUIZ_AT = '15:56';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
