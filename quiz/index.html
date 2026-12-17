@@ -833,18 +833,15 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 2;   // bumped by +1 on every change to this page (by Claude, in the same commit)
-function verFmt(d) {
-  var g = {}; new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
-  return g.hour + ':' + g.minute;
-}
+var QUIZ_VER = 3, QUIZ_AT = '04:51';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
-  var v = document.getElementById('ver'), mine = new Date(document.lastModified);
-  v.textContent = 'v' + QUIZ_VER + (isNaN(mine) ? '' : ' · ' + verFmt(mine));
+  var v = document.getElementById('ver');
+  v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
   v.onclick = function () { location.reload(); };
-  fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + 'v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-    var d = new Date(r.headers.get('last-modified'));
-    if (!isNaN(d) && !isNaN(mine) && d - mine > 1500) v.textContent += ' ↻ nuova';
+  // a newer version already published? (reads the page source from the server, no cache)
+  fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /var QUIZ_VER = (\d+)/.exec(t);
+    if (m && +m[1] > QUIZ_VER) v.textContent += ' ↻ nuova v' + m[1];
   }).catch(function () {});
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
