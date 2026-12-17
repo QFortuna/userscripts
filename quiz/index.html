@@ -900,15 +900,15 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 50, QUIZ_AT = '14:29';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 51, QUIZ_AT = '14:30';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
-  v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
+  v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
   v.onclick = function () { location.reload(); };
   // a newer version already published? (reads the page source from the server, no cache)
   fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = /var QUIZ_VER = (\d+)/.exec(t);
-    if (m && +m[1] > QUIZ_VER) v.textContent += ' ↻ nuova v' + m[1];
+    if (m && +m[1] > QUIZ_VER) v.textContent += ' ↻ nuova v. ' + m[1];
   }).catch(function () {});
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
