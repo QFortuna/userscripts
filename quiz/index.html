@@ -934,11 +934,16 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 63, QUIZ_AT = '15:47';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 64, QUIZ_AT = '15:43';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
-  v.onclick = function () { location.reload(); };
+  v.onclick = function () {
+    if (/↻/.test(v.textContent)) { location.reload(); return; }   // new version available: reload
+    var d = document, el = d.documentElement;
+    if (d.fullscreenElement || d.webkitFullscreenElement) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); }
+    else { var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) f.call(el); }
+  };
   // a newer version already published? (reads the page source from the server, no cache)
   fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + 'v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
     var m = /var QUIZ_VER = (\d+)/.exec(t);
