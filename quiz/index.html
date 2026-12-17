@@ -1032,6 +1032,7 @@ function ascShow(b) {
 }
 
 function tab(which) {
+  try { sessionStorage.setItem('quiz.tab', which === 'map' || which === 'set' ? which : ''); } catch (e) {}   // remembered for a reload of this browser tab (map / settings)
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
   if (which !== 'asc') { try { ascAudio(true); } catch (e) {} }
@@ -1168,7 +1169,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 87, QUIZ_AT = '21:26';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 88, QUIZ_AT = '21:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
@@ -1187,7 +1188,10 @@ var QUIZ_VER = 87, QUIZ_AT = '21:26';   // Claude bumps both on every change to 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadSchemi(function () {});
 // on load: finish the quiz first (resume or fresh run); Lampo only when there is nothing left to review
-if (CFG.url && CFG.secret) {
+var SAVED_TAB = ''; try { SAVED_TAB = sessionStorage.getItem('quiz.tab') || ''; } catch (e) {}
+if (CFG.url && CFG.secret && SAVED_TAB === 'map') showMap();
+else if (CFG.url && CFG.secret && SAVED_TAB === 'set') showSettings();
+else if (CFG.url && CFG.secret) {
   quizBest(function (qz) {   // the quiz always comes first: Lampo only when there is nothing left to review
     if (qz) quizResume(qz);
     else startQuiz('auto');
