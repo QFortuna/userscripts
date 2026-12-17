@@ -21,7 +21,8 @@
   nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
   nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
   nav button.on { color:var(--text); border-color:var(--accent); }
-  nav .count { margin-left:auto; color:var(--dim); font-size:15px; }
+  nav .count { margin-left:8px; color:var(--dim); font-size:15px; }
+  nav .ver { margin-left:auto; color:var(--dim); font-size:12px; opacity:.8; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
   .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
@@ -67,7 +68,7 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tRegole">Regole</button><button id="tSet">Impostazioni</button><span class="count" id="count"></span></nav>
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tRegole">Regole</button><button id="tSet">Impostazioni</button><span class="ver" id="ver"></span><span class="count" id="count"></span></nav>
   <div id="main" class="card">Carico…</div>
 </div>
 <div id="banner" hidden></div>
@@ -831,6 +832,14 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
+// version = when GitHub Pages last published this page (Last-Modified of the page itself), Rome time
+fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+  var d = new Date(r.headers.get('last-modified'));
+  if (isNaN(d)) return;
+  var p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d), g = {};
+  p.forEach(function (x) { g[x.type] = x.value; });
+  document.getElementById('ver').textContent = 'v' + g.day + '.' + g.month + ' ' + g.hour + ':' + g.minute;
+}).catch(function () {});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadSchemi(function () {});
 // on load: reopen whatever was left half-done most recently (Quiz or Lampo); neither -> a fresh Quiz, or Lampo when there is nothing to review
