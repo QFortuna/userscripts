@@ -16,6 +16,7 @@
   :root { --bg:#1f2229; --card:#2a2e37; --line:#3a3f4a; --text:#eceff4; --dim:#9aa3b2; --accent:#5b6cff; --ok:#2fa76a; --bad:#d9534f; }
   @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --card:#fff; --line:#d8dbe2; --text:#1d2027; --dim:#5f6775; } }
   * { box-sizing:border-box; }
+  button { text-transform:lowercase; }   /* all button labels in lower case */
   body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
   .wrap { max-width:720px; margin:0 auto; padding:16px; }
   nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
@@ -854,7 +855,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 24, QUIZ_AT = '12:18';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 25, QUIZ_AT = '12:19';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
