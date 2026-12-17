@@ -469,8 +469,8 @@ function lampoShow() {
     box.appendChild(el('div', { class: 'lampo-it', text: f.it[0] }));
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: f.it.slice(1).join(' \u00b7 ') }));
     actions.innerHTML = '';
-    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { LZ.skipAuto = false; record(true); advance(); } }));
     actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { LZ.skipAuto = true; record(false); advance(); } }));
+    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { LZ.skipAuto = false; record(true); advance(); } }));
   };
   var showMic = function (fallback) {
     actions.innerHTML = '';
@@ -855,7 +855,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 25, QUIZ_AT = '12:19';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 26, QUIZ_AT = '12:20';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
