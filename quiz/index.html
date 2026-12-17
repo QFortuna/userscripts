@@ -980,7 +980,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 78, QUIZ_AT = '16:14';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 79, QUIZ_AT = '16:36';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
@@ -998,12 +998,11 @@ var QUIZ_VER = 78, QUIZ_AT = '16:14';   // Claude bumps both on every change to 
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadSchemi(function () {});
-// on load: reopen whatever was left half-done most recently (Quiz or Lampo); neither -> a fresh Quiz, or Lampo when there is nothing to review
+// on load: finish the quiz first (resume or fresh run); Lampo only when there is nothing left to review
 if (CFG.url && CFG.secret) {
-  lampoBest(function (lz) { quizBest(function (qz) {
-    if (lz && (!qz || (lz.ts || 0) > (qz.ts || 0))) lampoResume(lz);
-    else if (qz) quizResume(qz);
+  quizBest(function (qz) {   // the quiz always comes first: Lampo only when there is nothing left to review
+    if (qz) quizResume(qz);
     else startQuiz('auto');
-  }); });
+  });
 } else showSettings();
 </script></body></html>
