@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.78
+// @version      1.79
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -390,8 +390,28 @@
       if (!voice || voice.played || Date.now() - voice.at > 120000) return;   // typed message, or an old recording: nothing to play
       voice.played = true;
       stopEcho();
-      echoAudio = new W.Audio(URL.createObjectURL(voice.blob));
-      echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
+      const play = blob => {
+        echoAudio = new W.Audio(URL.createObjectURL(blob));
+        echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
+      };
+      // the start and end beeps of the dictation are picked up by the microphone: cut the first 0.4 s and the last 0.5 s
+      const HEAD = 0.4, TAIL = 0.5;
+      voice.blob.arrayBuffer().then(buf => {
+        const AC = W.AudioContext || W.webkitAudioContext, c = new AC();
+        return c.decodeAudioData(buf).then(a => {
+          c.close();
+          const sr = a.sampleRate, from = Math.round(HEAD * sr), to = a.length - Math.round(TAIL * sr);
+          if (to - from < sr * 0.3) return play(voice.blob);   // too short to cut
+          const n = to - from, d = a.getChannelData(0).subarray(from, to);
+          const out = new DataView(new ArrayBuffer(44 + n * 2));
+          const str = (o, t) => [...t].forEach((ch, i) => out.setUint8(o + i, ch.charCodeAt(0)));
+          str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+          out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
+          out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
+          for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
+          play(new Blob([out], { type: 'audio/wav' }));
+        });
+      }).catch(() => play(voice.blob));
     };
     go();
   }
