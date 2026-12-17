@@ -253,7 +253,7 @@ function show() {
   main.append(body, fbBox, actions, actions2);
   main.style.position = 'relative'; main.style.paddingBottom = '46px';   // room for the two small links pinned to the bottom corners of the card
   actions2.style.cssText = 'position:absolute;left:16px;right:16px;bottom:10px;margin:0;justify-content:space-between;flex-wrap:nowrap';
-  var fixNext = null, fixEasy = null;
+  var fixNext = null, fixEasy = null, schemaBtn = null;
   if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
     fixNext.disabled = true;
@@ -288,10 +288,10 @@ function show() {
     if (hasScheme(it.regola.id, it.regola.nome)) {
       if (q.tipo === 'scelta') {   // choices: «schema ✏️» sits on the right of the line with the two small links
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
-        // «schema» takes the left slot of the fixed line (facile moves back among the normal buttons); the pencil sits next to the gear
+        // «schema» is a normal centred button; the pencil sits next to the gear
         var tg = sv.children[0], pen = sv.children[1];
         tg.className = 'btn ghost'; tg.textContent = '\ud83d\udcd0 schema';
-        fixEasy.replaceWith(tg); fixEasy.disabled = true; fixEasy = null;
+        schemaBtn = tg;   // goes among the normal buttons, centred
         pen.id = 'tEdit'; pen.className = ''; pen.style.cssText = 'position:absolute;right:66px;top:10px;height:32px;background:none;border:1px solid var(--line);border-radius:999px;padding:0 11px;font-size:15px;cursor:pointer';
         document.querySelector('nav').appendChild(pen);
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
@@ -301,6 +301,7 @@ function show() {
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
     fbBox.appendChild(fb);
     actions.innerHTML = '';
+    if (schemaBtn) actions.appendChild(schemaBtn);
     var next;
     if (fixNext) { next = fixNext; next.disabled = false; }   // choices: «Avanti» is fixed in place, only enabled now
     else { next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } }); actions.appendChild(next); }
@@ -946,7 +947,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 73, QUIZ_AT = '16:02';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 74, QUIZ_AT = '16:05';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
