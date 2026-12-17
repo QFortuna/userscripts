@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.92
+// @version      1.93
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -417,9 +417,11 @@
       if (c && c.audio) p.then(stream => {
         recorders++;
         // our own microphone, raw: no echo cancellation, no noise filter, no auto gain; if refused, a copy of the site's stream
-        const rawWanted = { audio: { channelCount: { ideal: 2 }, echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
+        const rawWanted = { audio: { echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
         const opened = typeof c.audio === 'object' && c.audio.deviceId ? { audio: Object.assign({}, rawWanted.audio, { deviceId: c.audio.deviceId }) } : rawWanted;
-        origGUM.call(md, opened).catch(() => stream.clone()).then(copy => {
+        // stereo is asked as exact first (a browser gives mono for "ideal"), then as ideal, then a copy of the site's stream
+        const withCh = ch => ({ audio: Object.assign({}, opened.audio, { channelCount: ch }) });
+        origGUM.call(md, withCh({ exact: 2 })).catch(() => origGUM.call(md, opened)).catch(() => stream.clone()).then(copy => {
           try {
             // raw PCM (no compression): the samples are collected here and written as a WAV file on playback
             const AC = W.AudioContext || W.webkitAudioContext, ac = new AC();
