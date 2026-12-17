@@ -938,7 +938,7 @@ function ascDay() { return new Date().toDateString(); }
 function ascProg() { try { return JSON.parse(localStorage.getItem('quiz.asc') || '{}'); } catch (e) { return {}; } }
 function ascSaveProg(p) { try { localStorage.setItem('quiz.asc', JSON.stringify(p)); } catch (e) {} }
 function ascUnlocked() { try { return localStorage.getItem('quiz.premio') === ascDay(); } catch (e) { return false; } }
-function ascAudio(stop) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} var a = document.getElementById('ascA'); if (a && stop) a.pause(); }
+function ascAudio(stop) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} var a = document.getElementById('ascA'); if (a && stop) a.pause(); var m = document.getElementById('ascB'); if (m) m.pause(); }
 function openAscolto() {
   if (document.getElementById('tAsc').className === 'on') return openQuiz();   // second tap leaves the tab
   if (LZ) { clearTimeout(LZ.t); LZ = null; }
@@ -979,13 +979,16 @@ function ascShow(b) {
   var answered = 0, right = 0, revealed = false;
   var chips = el('div', {}, [el('span', { class: 'chip', text: b.tradizione }), el('span', { class: 'chip', text: b.liv })]);
   var audio = el('audio', { id: 'ascA', src: 'ascolto/audio/' + b.id + '.mp3', preload: 'auto' });
+  var amb = b.amb ? el('audio', { id: 'ascB', src: 'ascolto/audio/amb-' + b.amb + '.mp3', loop: 'loop', preload: 'auto' }) : null;   // background place sound, if the file exists
+  if (amb) { amb.volume = 0.2; main.appendChild(amb); }
+  audio.onended = function () { if (amb) amb.pause(); };
   ASC.tts = false;
   audio.onerror = function () { ASC.tts = true; };
   var play = el('button', { class: 'btn', text: '▶ ascolta', on: function () {
     ascAudio(true);
     if (ASC.tts) return ascSpeak(b.righe);
     audio.playbackRate = ASC.slow ? 0.8 : 1; audio.currentTime = 0;
-    audio.play().catch(function () { ASC.tts = true; ascSpeak(b.righe); });
+    audio.play().then(function () { if (amb) { amb.currentTime = 0; amb.play().catch(function () {}); } }, function () { ASC.tts = true; ascSpeak(b.righe); });
   } });
   var speed = el('button', { class: 'btn ghost', text: ASC.slow ? 'lento' : 'normale', on: function () { ASC.slow = !ASC.slow; speed.textContent = ASC.slow ? 'lento' : 'normale'; audio.playbackRate = ASC.slow ? 0.8 : 1; } });
   main.appendChild(chips); main.appendChild(audio);
@@ -1172,7 +1175,7 @@ document.getElementById('tAsc').onclick = openAscolto;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 82, QUIZ_AT = '21:12';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 83, QUIZ_AT = '21:25';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;

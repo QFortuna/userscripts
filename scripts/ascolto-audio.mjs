@@ -1,6 +1,7 @@
 // Makes the mp3 of every joke in quiz/ascolto/battute.json that has none (or whose text changed).
-// Engines, in order: ElevenLabs (flash v2.5, Italian voices of the account, else premade), then Gemini TTS (the newest "tts" model the key sees).
-// Env: ELEVEN_KEY, GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, PROVIDER (auto|eleven|gemini), FORCE (1 = redo all). Needs ffmpeg for the Gemini path.
+// Voices: Gemini TTS (the newest "tts" model the key sees). ElevenLabs is NOT used for voices unless PROVIDER=eleven (its quota is kept for transcription);
+// it is used only for the background sounds (ambience loops, AMBIENCE=1, cached in audio/amb-<name>.mp3).
+// Env: GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, ELEVEN_KEY, PROVIDER (gemini|eleven), AMBIENCE (1), FORCE (1 = redo all). Needs ffmpeg.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -9,12 +10,11 @@ const DIR = 'quiz/ascolto', OUT = DIR + '/audio', IDX = OUT + '/index.json';
 const data = JSON.parse(fs.readFileSync(DIR + '/battute.json', 'utf8'));
 fs.mkdirSync(OUT, { recursive: true });
 const idx = fs.existsSync(IDX) ? JSON.parse(fs.readFileSync(IDX, 'utf8')) : {};
-const PROVIDER = process.env.PROVIDER || 'auto', FORCE = process.env.FORCE === '1';
+const PROVIDER = process.env.PROVIDER === 'eleven' ? 'eleven' : 'gemini', FORCE = process.env.FORCE === '1';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hash = b => crypto.createHash('sha1').update(JSON.stringify(b.righe)).digest('hex').slice(0, 12);
 const todo = data.battute.filter(b => FORCE || idx[b.id] !== hash(b) || !fs.existsSync(`${OUT}/${b.id}.mp3`));
 console.log('to make:', todo.map(b => b.id).join(', ') || 'nothing');
-if (!todo.length) process.exit(0);
 
 // ---- ElevenLabs
 const EK = process.env.ELEVEN_KEY;
@@ -74,34 +74,56 @@ async function gInit() {
   }
   return false;
 }
-async function gLine(who, text) {
-  const prompt = `Leggi in italiano, con voce naturale e viva, come chi racconta una barzelletta a tavola. Pause brevi, tono giusto per il personaggio. Testo: ${text}`;
-  for (let attempt = 0; attempt < 6; attempt++) {
+// one request per joke: a single voice, or the multi-speaker mode (max 2 voices; with 3 roles the narrator takes the man's voice)
+async function gJoke(b) {
+  let righe = b.righe.map(r => r.slice());
+  let roles = [...new Set(righe.map(r => r[0]))];
+  if (roles.length > 2) { righe.forEach(r => { if (r[0] === 'N') r[0] = 'U'; }); roles = [...new Set(righe.map(r => r[0]))]; }
+  const style = 'Leggi in italiano, con voce naturale e viva, come chi racconta una barzelletta a tavola: pause brevi, tono giusto per ogni personaggio.\n\n';
+  const name = { N: 'Narratore', U: 'Uomo', D: 'Donna' };
+  const speech = roles.length === 1
+    ? { voiceConfig: { prebuiltVoiceConfig: { voiceName: GV[roles[0]] } } }
+    : { multiSpeakerVoiceConfig: { speakerVoiceConfigs: roles.map(r => ({ speaker: name[r], voiceConfig: { prebuiltVoiceConfig: { voiceName: GV[r] } } })) } };
+  const text = style + (roles.length === 1 ? righe.map(r => r[1]).join(' ') : righe.map(r => name[r[0]] + ': ' + r[1]).join('\n'));
+  for (let attempt = 0; attempt < 8; attempt++) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${GKEYS[gk % GKEYS.length]}`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GV[who] } } } } }) });
-    if (r.status === 429 || r.status >= 500) { gk++; console.log('gemini', r.status, 'retry'); await sleep(15000); continue; }
+      body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: speech } }) });
+    if (r.status === 429 || r.status >= 500) { gk++; console.log(b.id, 'gemini', r.status, 'retry in 30 s'); await sleep(30000); continue; }
     const j = await r.json();
     const part = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts.find(p => p.inlineData);
-    if (!part) throw new Error('gemini: no audio ' + JSON.stringify(j).slice(0, 200));
-    await sleep(4000);
-    return Buffer.from(part.inlineData.data, 'base64');   // PCM s16le 24 kHz mono
+    if (!part) throw new Error('gemini: no audio ' + JSON.stringify(j).slice(0, 300));
+    await sleep(8000);
+    fs.writeFileSync('/tmp/a.pcm', Buffer.from(part.inlineData.data, 'base64'));   // PCM s16le 24 kHz mono
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '/tmp/a.pcm', '-b:a', '64k', '/tmp/a.mp3']);
+    return fs.readFileSync('/tmp/a.mp3');
   }
   throw new Error('gemini: out of retries');
 }
-async function gJoke(b) {
-  const pcm = [];
-  for (const [who, text] of b.righe) { pcm.push(await gLine(who, text)); pcm.push(Buffer.alloc(24000 * 2 * 0.25)); }
-  fs.writeFileSync('/tmp/a.pcm', Buffer.concat(pcm));
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '/tmp/a.pcm', '-b:a', '64k', '/tmp/a.mp3']);
-  return fs.readFileSync('/tmp/a.mp3');
+
+// ---- ambience loops (ElevenLabs sound effects), one short loop per place, reused by every joke of that place
+const AMB = { bar: 'busy Italian bar, people talking quietly, cups and glasses clinking', ristorante: 'restaurant dining room ambience, quiet chatter, cutlery on plates',
+  strada: 'city street at night, distant traffic and footsteps', stazione: 'railway station ambience, announcements far away, trains, footsteps',
+  isola: 'deserted island, waves on the shore, light wind, seagulls', casa: 'quiet home interior, clock ticking, faint street noise outside',
+  piazza: 'Italian town square, people walking, pigeons, distant chatter', mercato: 'open-air market, vendors calling, crowd murmur' };
+if (process.env.AMBIENCE === '1' && EK) {
+  for (const [k, prompt] of Object.entries(AMB)) {
+    const f = `${OUT}/amb-${k}.mp3`;
+    if (fs.existsSync(f) && !FORCE) continue;
+    try {
+      const r = await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_64', { method: 'POST', headers: { 'xi-api-key': EK, 'content-type': 'application/json' },
+        body: JSON.stringify({ text: prompt, duration_seconds: 12, prompt_influence: 0.4, loop: true }) });
+      if (!r.ok) { console.log('ambience', k, 'failed', r.status, (await r.text()).slice(0, 150)); if (r.status === 401 || r.status === 402 || r.status === 429) break; continue; }
+      fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('OK ambience', k);
+    } catch (e) { console.log('ambience', k, e.message); }
+  }
 }
 
 let failed = 0;
 for (const b of todo) {
   let buf = null, how = '';
-  if (PROVIDER !== 'gemini' && (await elInit())) { try { buf = await elJoke(b); how = 'elevenlabs'; } catch (e) { console.log(b.id, 'ElevenLabs failed:', e.message); } }
-  if (!buf && PROVIDER !== 'eleven' && (await gInit())) { try { buf = await gJoke(b); how = 'gemini ' + gModel; } catch (e) { console.log(b.id, 'Gemini failed:', e.message); } }
+  if (PROVIDER === 'eleven' && (await elInit())) { try { buf = await elJoke(b); how = 'elevenlabs'; } catch (e) { console.log(b.id, 'ElevenLabs failed:', e.message); } }
+  if (!buf && PROVIDER === 'gemini' && (await gInit())) { try { buf = await gJoke(b); how = 'gemini ' + gModel; } catch (e) { console.log(b.id, 'Gemini failed:', e.message); } }
   if (!buf) { failed++; continue; }
   fs.writeFileSync(`${OUT}/${b.id}.mp3`, buf); idx[b.id] = hash(b);
   fs.writeFileSync(IDX, JSON.stringify(idx, null, 1));
