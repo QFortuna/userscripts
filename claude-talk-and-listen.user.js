@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.90
+// @version      1.91
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -409,28 +409,38 @@
 
   // --- ECHO: your own recorded voice is played back when you send the message ---
   // While Claude's dictation uses the microphone, a copy of the sound is recorded here; on send it is played (once).
-  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0;   // voice: {blob, at, played}
+  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0;   // voice: {chunks, sr, at, played}
   try {
     const md = W.navigator.mediaDevices, origGUM = md && md.getUserMedia;
     if (origGUM) md.getUserMedia = function (c) {
       const p = origGUM.apply(this, arguments);
-      if (c && c.audio && typeof W.MediaRecorder === 'function') p.then(stream => {
+      if (c && c.audio) p.then(stream => {
         recorders++;
         // our own microphone, raw: no echo cancellation, no noise filter, no auto gain; if refused, a copy of the site's stream
         const rawWanted = { audio: { echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
         const opened = typeof c.audio === 'object' && c.audio.deviceId ? { audio: Object.assign({}, rawWanted.audio, { deviceId: c.audio.deviceId }) } : rawWanted;
         origGUM.call(md, opened).catch(() => stream.clone()).then(copy => {
           try {
-            const chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 510000 });
-            const st = (copy.getAudioTracks()[0] || { getSettings: () => ({}) }).getSettings();
-            const info = (st.sampleRate ? Math.round(st.sampleRate / 100) / 10 + ' kHz' : '? kHz') + ' · ' + (rec.audioBitsPerSecond ? Math.round(rec.audioBitsPerSecond / 1000) : '?') + ' kbps · noise ' + (st.noiseSuppression ? 'on' : 'off') + ' · echo-canc ' + (st.echoCancellation ? 'on' : 'off') + ' · agc ' + (st.autoGainControl ? 'on' : 'off');
+            // raw PCM (no compression): the samples are collected here and written as a WAV file on playback
+            const AC = W.AudioContext || W.webkitAudioContext, ac = new AC();
+            ac.resume().catch(() => {});
+            const src = ac.createMediaStreamSource(copy), proc = ac.createScriptProcessor(4096, 1, 1), chunks = [];
             voice = null;
-            rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-            rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; };
-            const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
+            proc.onaudioprocess = e => { chunks.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+            src.connect(proc); proc.connect(ac.destination);   // the output stays silent (nothing is written to it)
+            let done = false;
+            const end = () => {
+              if (done) return; done = true;
+              recorders--;
+              try { proc.disconnect(); src.disconnect(); } catch (e) {}
+              copy.getTracks().forEach(t => t.stop());
+              const sr = ac.sampleRate;
+              ac.close().catch(() => {});
+              if (chunks.length) voice = { chunks, sr, at: Date.now(), played: false };
+            };
             stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
             stream.addEventListener('inactive', end);
-            if (!stream.active) { recorders--; copy.getTracks().forEach(t => t.stop()); } else rec.start();
+            if (!stream.active) end();
           } catch (e) { recorders--; }
         });
       }, () => {});
@@ -448,28 +458,28 @@
       if (!voice || voice.played || Date.now() - voice.at > 120000) return;   // typed message, or an old recording: nothing to play
       voice.played = true;
       stopEcho();
-      const play = blob => {
-        echoAudio = new W.Audio(URL.createObjectURL(blob));
-        echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
-      };
       // the start and end beeps of the dictation are picked up by the microphone: cut the first 0.4 s and the last 0.5 s
-      const HEAD = 0.4, TAIL = 0.5;
-      voice.blob.arrayBuffer().then(buf => {
-        const AC = W.AudioContext || W.webkitAudioContext, c = new AC();
-        return c.decodeAudioData(buf).then(a => {
-          c.close();
-          const sr = a.sampleRate, from = Math.round(HEAD * sr), to = a.length - Math.round(TAIL * sr);
-          if (to - from < sr * 0.3) return play(voice.blob);   // too short to cut
-          const n = to - from, d = a.getChannelData(0).subarray(from, to);
-          const out = new DataView(new ArrayBuffer(44 + n * 2));
-          const str = (o, t) => [...t].forEach((ch, i) => out.setUint8(o + i, ch.charCodeAt(0)));
-          str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
-          out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
-          out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
-          for (let i = 0; i < n; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i])) * 32767, true);
-          play(new Blob([out], { type: 'audio/wav' }));
-        });
-      }).catch(() => play(voice.blob));
+      const HEAD = 0.4, TAIL = 0.5, sr = voice.sr;
+      let total = 0; voice.chunks.forEach(c => { total += c.length; });
+      let from = Math.round(HEAD * sr), to = total - Math.round(TAIL * sr);
+      if (to - from < sr * 0.3) { from = 0; to = total; }   // too short to cut
+      const n = to - from;
+      if (n <= 0) return;
+      const out = new DataView(new ArrayBuffer(44 + n * 2));
+      const str = (o, t) => [...t].forEach((ch, i) => out.setUint8(o + i, ch.charCodeAt(0)));
+      str(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+      out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
+      out.setUint16(32, 2, true); out.setUint16(34, 16, true); str(36, 'data'); out.setUint32(40, n * 2, true);
+      let pos = 0, w = 0;
+      for (const c of voice.chunks) {
+        for (let i = 0; i < c.length; i++, pos++) {
+          if (pos < from) continue;
+          if (pos >= to) break;
+          out.setInt16(44 + w * 2, Math.max(-1, Math.min(1, c[i])) * 32767, true); w++;
+        }
+      }
+      echoAudio = new W.Audio(URL.createObjectURL(new Blob([out], { type: 'audio/wav' })));
+      echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
     };
     go();
   }
