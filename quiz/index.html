@@ -55,6 +55,10 @@
   .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
   .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
   .link { background:none; border:0; color:var(--dim); text-decoration:underline; font-size:14px; cursor:pointer; padding:4px; }
+  .fixbar { position:fixed; left:0; right:0; bottom:calc(56px + env(safe-area-inset-bottom)); z-index:2; background:var(--bg); padding:8px 16px; display:flex; justify-content:center; }
+  .fixbar .btn { width:100%; max-width:688px; }
+  .fixbar .btn:disabled { opacity:.35; cursor:default; }
+  .lbl { display:block; font-weight:600; font-size:15px; margin-top:6px; } .lbl.ok { color:var(--ok); } .lbl.bad { color:var(--bad); }
   .fb { margin-top:16px; padding:14px; border-radius:12px; border:1px solid var(--line); }
   .fb.ok { border-color:var(--ok); } .fb.bad { border-color:var(--bad); }
   .fb b.ok { color:var(--ok); } .fb b.bad { color:var(--bad); }
@@ -93,7 +97,7 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
   return e;
 }
-function clear() { main.innerHTML = ''; }
+function clear() { main.innerHTML = ''; main.style.paddingBottom = ''; }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return WORKER_URL; },
@@ -245,13 +249,20 @@ function show() {
   var actions = el('div', { class: 'row' });
   var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
   main.append(body, fbBox, actions, actions2, chips);
+  var fixNext = null;
+  if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
+    fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
+    fixNext.disabled = true;
+    main.appendChild(el('div', { class: 'fixbar' }, [fixNext]));
+    main.style.paddingBottom = '70px';
+  }
 
   function verdict(ok, givenText) {
     answered = true; given = givenText;
     if (!repeat) { it.voto = ok ? (hinted ? 2 : 3) : 1; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
     if (!ok && !repeat) S.again.push(it);
     var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
-    fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\u2713 Giusto' : '\u2717 Non è giusto' }));
+    if (q.tipo !== 'scelta') fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\u2713 Giusto' : '\u2717 Non è giusto' }));   // for choices the labels sit on the options themselves
     if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
     if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
     if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
@@ -262,8 +273,9 @@ function show() {
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
     fbBox.appendChild(fb);
     actions.innerHTML = '';
-    var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
-    actions.appendChild(next);
+    var next;
+    if (fixNext) { next = fixNext; next.disabled = false; }   // choices: «Avanti» is fixed in place, only enabled now
+    else { next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } }); actions.appendChild(next); }
     if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
       on: function () { it.voto = 4; advance(false); } }));
     if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
@@ -314,6 +326,8 @@ function show() {
         picked = o;
         Array.prototype.forEach.call(body.querySelectorAll('.opt'), function (x) {
           var opt = x._o; if (opt.ok) x.classList.add('ok'); else if (opt === o) x.classList.add('bad');
+          if (opt.ok) x.appendChild(el('span', { class: 'lbl ok', text: '\u2713 Risposta corretta' }));
+          else if (opt === o) x.appendChild(el('span', { class: 'lbl bad', text: '\u2717 Non è proprio così' }));
           if (opt.perche) x.appendChild(el('small', { text: opt.perche }));
         });
         verdict(o.ok, o.ok ? null : o.t);
@@ -901,7 +915,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 52, QUIZ_AT = '14:50';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 53, QUIZ_AT = '14:54';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
