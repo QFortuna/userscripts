@@ -301,7 +301,6 @@ function show() {
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
     fbBox.appendChild(fb);
     actions.innerHTML = '';
-    if (schemaBtn) actions.appendChild(schemaBtn);
     var next;
     if (fixNext) { next = fixNext; next.disabled = false; }   // choices: «Avanti» is fixed in place, only enabled now
     else { next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } }); actions.appendChild(next); }
@@ -309,6 +308,7 @@ function show() {
     else if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
       on: function () { it.voto = 4; advance(false); } }));
     if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
+    if (schemaBtn) { actions.appendChild(schemaBtn); actions.style.justifyContent = 'space-between'; }   // «ho ragione io» left, «schema» right
     actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
       call('apiScartaDomanda', [q.id]); advance(false);
@@ -947,7 +947,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 74, QUIZ_AT = '16:05';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 75, QUIZ_AT = '16:08';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
