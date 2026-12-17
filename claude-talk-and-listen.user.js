@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.84
+// @version      1.85
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -176,6 +176,24 @@
     waitingReply = true;
     stopRsvp();
     if (!autoMode) return;                       // auto read is off: nothing to watch
+    if (autoMode === 2) {                        // RSVP: no need for the read-aloud button, the reply's own text is used
+      const before = replies().length;
+      let lastLen = -1, still = 0;
+      if (watchTimer) clearInterval(watchTimer);
+      watchPath = location.pathname;
+      watchUntil = Date.now() + 15 * 60 * 1000;
+      watchTimer = setInterval(() => {
+        if (autoMode !== 2 || !waitingReply || Date.now() > watchUntil) return stopWatch();
+        const list = replies();
+        if (list.length <= before) return;       // the reply has not started
+        const t = elementText(list[list.length - 1]);
+        if (!t) return;
+        still = t.length === lastLen && !isGenerating() ? still + 1 : 0;   // finished = no change for ~2 s and no Stop button
+        lastLen = t.length;
+        if (still >= 3) { stopWatch(); startRsvp(t); }
+      }, 700);
+      return;
+    }
     readButtons().forEach(b => seen.add(b));     // buttons that exist now belong to old messages
     watchPath = location.pathname;
     watchUntil = Date.now() + 15 * 60 * 1000;
@@ -215,6 +233,30 @@
     return out;
   }
 
+  // the text of a reply element (code blocks left out)
+  function elementText(el) {
+    const BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,div,td,th,blockquote,tr';
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let out = '', lastBlock = null;
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const p = n.parentElement;
+      if (!p || p.closest('pre,button,svg,style,script,.sr-only')) continue;
+      const blk = p.closest(BLOCK);
+      if (out && blk !== lastBlock) out += ' ';
+      out += n.textContent;
+      lastBlock = blk;
+    }
+    return out.trim();
+  }
+  // Claude's replies in the page (the site changes its markup now and then: several guesses)
+  const REPLY_SEL = '[data-testid="assistant-message"], .font-claude-response, .font-claude-message';
+  const replies = () => {
+    const all = [...document.querySelectorAll(REPLY_SEL)];
+    return all.filter(e => !all.some(o => o !== e && o.contains(e)));   // outermost only
+  };
+  const STOP_LABEL = /stop response|interrompi|stop generating|ferma/i;
+  const isGenerating = () => [...document.querySelectorAll('button[aria-label]')].some(b => STOP_LABEL.test(b.getAttribute('aria-label')));
+
   function stopRsvp() {
     clearTimeout(rsvpTimer);
     if (rsvpBox) { rsvpBox.remove(); rsvpBox = null; }
@@ -222,7 +264,7 @@
 
   function startRsvp(b) {
     stopRsvp();
-    const words = messageText(b).split(/\s+/).filter(Boolean);
+    const words = (typeof b === 'string' ? b : messageText(b)).split(/\s+/).filter(Boolean);
     if (!words.length || !document.body) return;
     // three parts in a grid: the highlighted letter (ORP) is always in the middle of the box, so it never moves
     const box = document.createElement('div');
