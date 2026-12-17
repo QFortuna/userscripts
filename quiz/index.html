@@ -19,15 +19,15 @@
   button { text-transform:lowercase; }   /* all button labels in lower case */
   body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
   .wrap { max-width:720px; margin:0 auto; padding:16px; }
-  nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
+  /* the tab bar lives at the bottom of the page: Quiz + Lampo centred, version and gear on the right; the counts stay on top */
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--bg); border-top:1px solid var(--line); display:flex; justify-content:center; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
   nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
   nav button.on { color:var(--text); border-color:var(--accent); }
-  nav { flex-wrap:wrap; justify-content:center; position:relative; row-gap:0; padding-top:14px; }   /* row 1: Quiz + Lampo centred, gear at the right; row 2: version under the gear; row 3: counts, right */
-  #tSet { position:absolute; right:0; top:14px; }
-  #tQuiz, #tLampo { padding:6px 11px; }   /* tabs stay exactly centred; a bit narrower so the version fits beside them */
-  nav .ver { position:absolute; right:50px; top:14px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }   /* same row as the tabs, left of the gear */
-  nav .count:empty { display:none; }
-  nav .count { order:2; flex-basis:100%; text-align:right; margin-top:-3px; color:var(--dim); font-size:15px; }
+  #tSet { position:absolute; right:16px; top:10px; }
+  #tQuiz, #tLampo { padding:6px 11px; }
+  nav .ver { position:absolute; right:66px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
+  #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
+  #top .count { color:var(--dim); font-size:15px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
   .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
@@ -44,7 +44,7 @@
   input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
-  #main.lampo { text-align:center; display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 200px); min-height:calc(100dvh - 200px); }   /* text + button centred vertically too */
+  #main.lampo { text-align:center; display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 190px); min-height:calc(100dvh - 190px); }   /* text + button centred vertically too */
   #main.lampo .opt { text-align:center; }
   #main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
@@ -64,16 +64,16 @@
   html { color-scheme: dark light; }
   body { min-height:100vh; min-height:100dvh; -webkit-text-size-adjust:100%; }
   .wrap { padding-top:max(16px, env(safe-area-inset-top)); padding-left:max(16px, env(safe-area-inset-left));
-          padding-right:max(16px, env(safe-area-inset-right)); padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
-  nav { flex-wrap:wrap; }
+          padding-right:max(16px, env(safe-area-inset-right)); padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
   input[type=url], input[type=password] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; margin:4px 0 12px; }
   #sLang { margin:4px 0 0; }
   label { display:block; margin-top:8px; }
-  #banner { position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); background:var(--bad); color:#fff; padding:10px 14px; border-radius:12px; font-size:15px; z-index:5; }
+  #banner { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); background:var(--bad); color:#fff; padding:10px 14px; border-radius:12px; font-size:15px; z-index:5; }
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span><span class="count" id="count"></span></nav>
+  <nav><button id="tQuiz" class="on">Quiz</button><button id="tLampo">Lampo</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span></nav>
+  <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
 </div>
 <div id="banner" hidden></div>
@@ -453,23 +453,16 @@ function lampoShow() {
   if (!f) return lampoEnd();
   lampoSave();
   clear(); main.classList.add('lampo');
-  // the mode switch (🎤 voice / 👁 no voice) sits under the Lampo tab: centred under its word, and vertically between the tab and the white card
+  // the mode switch (🎤 voice / 👁 no voice) sits in the top row, centred
   var cnt = document.getElementById('count'); cnt.textContent = '';
-  var nav = document.querySelector('nav'), mb = document.getElementById('modeBtn');
-  if (!mb) { mb = el('button', { id: 'modeBtn', class: 'link', title: 'Cambia modo: voce / senza voce' }); nav.appendChild(mb); }
-  mb.style.cssText = 'position:absolute;transform:translate(-50%,-50%);font-size:15px;text-decoration:none;padding:0 2px;line-height:1;z-index:2';
+  var top = document.getElementById('top'), mb = document.getElementById('modeBtn');
+  if (!mb) { mb = el('button', { id: 'modeBtn', class: 'link', title: 'Cambia modo: voce / senza voce' }); top.appendChild(mb); }
+  mb.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;text-decoration:none;padding:0 2px;line-height:1';
   mb.textContent = CFG.senzaVoce ? MODO_TESTO : MODO_VOCE;
   mb.onclick = function () {
     try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
     LZ.noAuto = false; lampoShow();
   };
-  var placeMode = function () {
-    var t = document.getElementById('tLampo'), card = document.getElementById('main');
-    var nr = nav.getBoundingClientRect(), tr = t.getBoundingClientRect(), cr = card.getBoundingClientRect();
-    mb.style.left = (tr.left + tr.width / 2 - nr.left) + 'px';
-    mb.style.top = ((tr.bottom + cr.top) / 2 - nr.top) + 'px';
-  };
-  placeMode(); setTimeout(placeMode, 60);
   // same colours as the quiz: blue = sentences still to do, red = wrong ones coming back (the current one underlined)
   var blu = Math.max(0, LZ.n - LZ.i), ros = LZ.list.length - LZ.n - Math.max(0, LZ.i - LZ.n), inRos = LZ.i >= LZ.n;
   [[blu, '#4a90e2', !inRos], [ros, '#d9534f', inRos]].forEach(function (t) {
@@ -902,7 +895,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 46, QUIZ_AT = '14:20';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 47, QUIZ_AT = '14:22';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
