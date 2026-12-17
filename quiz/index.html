@@ -230,7 +230,7 @@ function show() {
     [['n', nu, '#4a90e2', 'nuove'], ['r', ag, '#d9534f', 'in ripetizione'], ['d', du, '#2fa76a', 'da ripassare']].forEach(function (t, j) {
       c.appendChild(el('span', { style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
     });
-    if (S.info && S.info.inAttesa > 0) c.appendChild(el('span', { style: 'color:var(--dim);margin-left:14px', title: 'regole che aspettano oltre le 10 di oggi', text: '+' + S.info.inAttesa }));
+    if (S.info && S.info.inAttesa > 0) c.appendChild(el('span', { style: 'color:var(--dim);margin-left:14px', title: 'regole che aspettano oltre il limite di oggi', text: '+' + S.info.inAttesa }));
   })();
   var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
     el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]);   // level + state chips sit at the bottom, under the buttons
@@ -863,7 +863,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 29, QUIZ_AT = '12:41';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 30, QUIZ_AT = '12:45';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
