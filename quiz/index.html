@@ -876,6 +876,8 @@ function googleBox() {
 function showSettings() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   tab('set'); clear();
+  var xb = el('button', { class: 'link', text: '\u2715', title: 'Chiudi', style: 'position:absolute;right:10px;top:6px;font-size:24px;text-decoration:none;color:var(--text)', on: function () { if (CFG.url && CFG.secret) openQuiz(); } });   // cross on the top right, same as the gear
+  main.style.position = 'relative'; main.appendChild(xb);
   var configured = !!CFG.secret;
   if (configured) {
   // overview like Anki's deck screen: what is waiting today and the totals
@@ -931,10 +933,10 @@ function showSettings() {
 }
 
 document.getElementById('tQuiz').onclick = openQuiz;
-document.getElementById('tSet').onclick = showSettings;
+document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 64, QUIZ_AT = '15:43';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 65, QUIZ_AT = '15:50';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
