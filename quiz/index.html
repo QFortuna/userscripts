@@ -90,7 +90,7 @@ var CFG = {
 var WORKER_URL = 'https://quiz.qfortuna-quiz.workers.dev';   // the Cloudflare Worker: Google sign-in lives there
 // the quiz lives on the Worker only: the old saved Apps Script URL is dropped; a Google session without a secret gets its token as secret
 try { localStorage.removeItem('quiz.url'); if (!localStorage.getItem('quiz.secret') && localStorage.getItem('quiz.gtoken')) localStorage.setItem('quiz.secret', localStorage.getItem('quiz.gtoken')); } catch (e) {}
-var ACTION = { apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto', apiLampoVoce: 'lampoVoce' };
+var ACTION = { apiSchemi: 'schemi', apiSessione: 'sessione', apiRispondi: 'rispondi', apiRegole: 'regole', apiStato: 'stato', apiScartaDomanda: 'scartaDomanda', apiLampo: 'lampo', apiLampoVoto: 'lampoVoto', apiLampoVoce: 'lampoVoce' };
 var ARGS = { apiSessione: [], apiRispondi: ['r'], apiRegole: [], apiStato: ['id', 'stato'], apiScartaDomanda: ['id'], apiLampo: ['regole'], apiLampoVoto: ['riga', 'n', 'ok'], apiLampoVoce: ['riga', 'n', 'audio', 'mime'] };
 
 // POST text/plain: no CORS preflight. Resolves with data, rejects with an Error.
@@ -195,7 +195,7 @@ function show() {
     fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
       el('b', { text: it.regola.nome }),
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
-    if (SCH && SCH[it.regola.id]) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok));   // wrong: scheme open at once
+    if (hasScheme(it.regola.id, it.regola.nome)) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));   // wrong: scheme open at once
     fbBox.appendChild(fb);
     actions.innerHTML = '';
     var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
@@ -517,21 +517,98 @@ document.addEventListener('keydown', function (e) {
 });
 
 // ---- rules
-var SCH = null;   // ids of the rules that have a scheme (quiz/schemi/index.json)
+var SCH = null;   // ids of the rules that have a ready-made scheme (quiz/schemi/index.json)
+var SPEC = null;  // schemes written by the night task, {normalised rule name: spec}, drawn here by schemaSvg
+function normName(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function loadSchemi(cb) {
-  if (SCH) return cb();
-  fetch('schemi/index.json').then(function (x) { return x.ok ? x.json() : []; }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); cb(); }).catch(function () { SCH = {}; cb(); });
+  if (SCH && SPEC) return cb();
+  var withSpec = function () {
+    if (!CFG.secret) { SPEC = null; return cb(); }
+    api('schemi').then(function (m) { SPEC = m || {}; cb(); }, function () { SPEC = {}; cb(); });
+  };
+  if (SCH) return withSpec();
+  fetch('schemi/index.json').then(function (x) { return x.ok ? x.json() : []; }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); withSpec(); }).catch(function () { SCH = {}; withSpec(); });
+}
+function hasScheme(id, nome) { return !!((SCH && SCH[id]) || (SPEC && SPEC[normName(nome)])); }
+// ---- draws a scheme from {t, r, g, s, x}: same boxes and look as the ready-made ones (quiz/schemi)
+function schemaSvg(sp, liv) {
+  var W = 560, GAP = 20, COL = { b: '#cfe0f7', p: '#ddd0f2', g: '#cdebc3', o: '#fbd9b0' }, LEG = { b: 'Regola', g: 'Esempio', o: 'Attenzione' };
+  var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#x27;'); };
+  var num = function (v) { return String(Math.round(v * 100) / 100); };
+  function wrap(t, w, fs) {
+    var n = Math.max(4, Math.floor(w / (fs * 0.55))), out = [];
+    t.split('\n').forEach(function (p) {
+      var cur = '';
+      p.split(' ').forEach(function (wd) { if (cur && cur.length + 1 + wd.length > n) { out.push(cur); cur = wd; } else cur = cur ? cur + ' ' + wd : wd; });
+      out.push(cur);
+    });
+    return out;
+  }
+  function lines(t, w) {
+    var L = [];
+    t.split('\n').forEach(function (p) {
+      var big = p.charAt(0) === '#', fs = big ? 38 : 26;
+      wrap(p.replace(/^#+/, ''), w, fs).forEach(function (l) { L.push([l, fs, big]); });
+    });
+    return L;
+  }
+  var lh = function (b) { return 2 + (b ? 46 : 34); };
+  var rows = [[[{ c: 'b', t: sp.r }], 0], [[{ c: 'g', t: 'Giusto\n' + sp.g.join('\n') }, { c: 'o', t: 'Sbagliato\n' + sp.s.join('\n') }], 1]];
+  if (sp.x) rows.push([[{ c: 'b', t: sp.x }], 0]);
+  var o = '', y = 20, prev = null, used = {};
+  [[sp.t, 40], [liv || '', 26]].forEach(function (a) {
+    if (!a[0]) return;
+    wrap(a[0], W, a[1]).forEach(function (l) { o += "<text x='20' y='" + (y + a[1]) + "' font-size='" + a[1] + "' font-weight='" + (a[1] === 40 ? 700 : 400) + "' fill='#222'>" + esc(l) + '</text>'; y += a[1] + 14; });
+    y += 6;
+  });
+  y += 10;
+  rows.forEach(function (row) {
+    var cells = row[0], arrows = row[1], tw = 0, hs = [];
+    cells.forEach(function (c) { tw += 1; });
+    var avail = W - GAP * (cells.length - 1);
+    cells.forEach(function (c) {
+      c.cw = avail / tw; c.L = lines(c.t, c.cw - 24);
+      hs.push(c.L.reduce(function (a, l) { return a + lh(l[2]); }, 0) + 30);
+    });
+    var H = Math.max.apply(null, hs), gap = arrows && prev ? 64 : 26;
+    if (prev) y += gap;
+    var x = 20, cur = [];
+    cells.forEach(function (c) {
+      var w = c.cw; used[c.c] = 1;
+      o += "<rect x='" + num(x) + "' y='" + y + "' width='" + num(w) + "' height='" + H + "' rx='16' fill='" + COL[c.c] + "' stroke='#444' stroke-width='2'/>";
+      var th = c.L.reduce(function (a, l) { return a + lh(l[2]); }, 0), ty = y + (H - th) / 2;
+      c.L.forEach(function (l) { o += "<text x='" + num(x + w / 2) + "' y='" + num(ty + l[1]) + "' font-size='" + l[1] + "' text-anchor='middle' font-weight='" + (l[2] ? 700 : 400) + "' fill='#222'>" + esc(l[0]) + '</text>'; ty += lh(l[2]); });
+      cur.push([x + w / 2, y, y + H]); x += w + GAP;
+    });
+    if (arrows && prev) cur.forEach(function (c) {
+      var p = prev[0], my = c[1] - gap / 2;
+      o += "<polyline points='" + num(p[0]) + ',' + num(p[2]) + ' ' + num(p[0]) + ',' + num(my) + ' ' + num(c[0]) + ',' + num(my) + ' ' + num(c[0]) + ',' + num(c[1] - 2) + "' fill='none' stroke='#222' stroke-width='3' marker-end='url(#h)'/>";
+    });
+    prev = cur; y += H;
+  });
+  y += 36;
+  var lx = 20;
+  ['b', 'g', 'o'].forEach(function (k) {
+    if (!used[k]) return;
+    o += "<rect x='" + lx + "' y='" + y + "' width='22' height='22' rx='4' fill='" + COL[k] + "' stroke='#444'/><text x='" + (lx + 30) + "' y='" + (y + 19) + "' font-size='22' fill='#222'>" + LEG[k] + '</text>'; lx += 140;
+  });
+  y += 50;
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 " + y + "' width='600' height='" + y + "' font-family='sans-serif'><defs><marker id='h' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z' fill='#222'/></marker></defs><rect width='600' height='" + y + "' fill='white'/>" + o + '</svg>';
 }
 function editSchema(id, nome) {   // opens a Claude chat that turns the scheme into an editable whiteboard
-  var url = new URL('schemi/' + id + '.svg', location.href).href;
-  window.open('https://claude.ai/new?q=' + encodeURIComponent('Ho lo schema SVG di una regola di italiano (\u00ab' + nome + '\u00bb): ' + url + '\nLeggilo e rifallo come lavagna modificabile (Whiteboard), con riquadri e frecce che posso spostare. Stessi testi e colori: blu = regola, verde = giusto, arancione = sbagliato, viola = domanda. Poi dimmi cosa cambiare.'), '_blank');
+  var rest = 'Leggilo e rifallo come lavagna modificabile (Whiteboard), con riquadri e frecce che posso spostare. Stessi testi e colori: blu = regola, verde = giusto, arancione = sbagliato, viola = domanda. Poi dimmi cosa cambiare.';
+  var q = SCH && SCH[id]
+    ? 'Ho lo schema SVG di una regola di italiano (\u00ab' + nome + '\u00bb): ' + new URL('schemi/' + id + '.svg', location.href).href + '\n' + rest
+    : 'Ho lo schema SVG di una regola di italiano (\u00ab' + nome + '\u00bb):\n' + schemaSvg(SPEC[normName(nome)]) + '\n' + rest;
+  window.open('https://claude.ai/new?q=' + encodeURIComponent(q), '_blank');
 }
 // the scheme of a rule: open = shown at once, else behind a button
-function schemaView(id, nome, open) {
+function schemaView(id, nome, open, liv) {
   var d = el('div', { style: 'margin-top:10px' }), img = null;
   var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 schema', on: function () {
     if (img) { img.remove(); img = null; return; }
-    img = el('img', { src: 'schemi/' + id + '.svg', alt: 'Schema: ' + nome });
+    var src = SCH && SCH[id] ? 'schemi/' + id + '.svg' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(schemaSvg(SPEC[normName(nome)], liv));
+    img = el('img', { src: src, alt: 'Schema: ' + nome });
     img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
     d.insertBefore(img, toggle);
   } });
@@ -569,7 +646,7 @@ function showRules() {
           row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
           row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
         }
-        if (SCH[r.id]) box.appendChild(schemaView(r.id, r.nome, false));
+        if (hasScheme(r.id, r.nome)) box.appendChild(schemaView(r.id, r.nome, false, r.livello));
         if (r.lampo) row.appendChild(el('button', { class: 'link', text: '\u26a1 Lampo (' + r.lampo + ')', title: 'Solo questa regola, tutte le sue frasi', on: function () { startLampo([r.id]); } }));
         if (r.stato !== 'nuova' && r.stato !== 'in corso') {
           row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));

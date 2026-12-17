@@ -195,6 +195,7 @@ class App {
       case 'datiNotte': return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
+      case 'schemi': return this.schemi();   // schemes written by the night task: {normalised rule name: spec}
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
       case 'controllaLessico': return this.vocabReport();
       case 'leggiNuovi': return this.all('SELECT * FROM nuovi WHERE user_id = ? ORDER BY id', this.u);   // read-only, for checking the night output
@@ -256,8 +257,34 @@ class App {
     const bad = this.vocabCheck(righe);
     if (bad.length) throw new Error('Parole fuori dalla lista B1, niente è stato salvato. Riscrivi le frasi con parole della lista e rimanda tutto: ' + bad.slice(0, 40).join('; '));
     const sql = 'INSERT INTO nuovi (user_id,' + NUOVI_COLS.join(',') + ') VALUES (?,' + NUOVI_COLS.map(() => '?').join(',') + ')';
-    await this.batch(righe.map(r => this.db.prepare(sql).bind(this.u, ...NUOVI_COLS.map(c => str(typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : r[c])))));
+    const specs = [];
+    for (const r of righe) {
+      if (r.schema === undefined || r.schema === null || r.schema === '') continue;
+      const sp = this.checkSchema(typeof r.schema === 'string' ? parse(r.schema, null) : r.schema);
+      if (!sp.ok) throw new Error('Schema non valido per «' + str(r.regola) + '», niente è stato salvato: ' + sp.error);
+      specs.push(this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'schema:' + norm(r.regola), JSON.stringify(sp.spec)));
+    }
+    await this.batch(righe.map(r => this.db.prepare(sql).bind(this.u, ...NUOVI_COLS.map(c => str(typeof r[c] === 'object' && r[c] !== null ? JSON.stringify(r[c]) : r[c])))).concat(specs));
     return righe.length;
+  }
+
+  // Scheme of a rule, drawn by the quiz page: {t: title, r: the rule in one sentence, g: 1-3 right examples, s: 1-3 wrong ones, x: optional note}.
+  checkSchema(sp) {
+    if (!sp || typeof sp !== 'object' || Array.isArray(sp)) return { ok: false, error: 'deve essere un oggetto {t, r, g, s, x}' };
+    const one = (k, max) => { const v = str(sp[k]).replace(/\s+/g, ' ').trim(); return v && v.length <= max ? v : null; };
+    const many = k => Array.isArray(sp[k]) && sp[k].length >= 1 && sp[k].length <= 3 ? sp[k].map(x => str(x).replace(/\s+/g, ' ').trim()).filter(x => x && x.length <= 45) : null;
+    const t = one('t', 40), r = one('r', 200), g = many('g'), s = many('s'), x = sp.x ? one('x', 160) : '';
+    if (!t) return { ok: false, error: 't (titolo) manca o supera 40 caratteri' };
+    if (!r) return { ok: false, error: 'r (la regola in una frase) manca o supera 200 caratteri' };
+    if (!g || g.length !== sp.g.length) return { ok: false, error: 'g: da 1 a 3 esempi giusti, ognuno al massimo 45 caratteri' };
+    if (!s || s.length !== sp.s.length) return { ok: false, error: 's: da 1 a 3 esempi sbagliati, ognuno al massimo 45 caratteri' };
+    if (x === null) return { ok: false, error: 'x supera 160 caratteri' };
+    return { ok: true, spec: x ? { t, r, g, s, x } : { t, r, g, s } };
+  }
+  async schemi() {
+    const o = {};
+    for (const row of await this.all("SELECT chiave, valore FROM impostazioni WHERE user_id = ? AND chiave LIKE 'schema:%'", this.u)) { const v = parse(row.valore, null); if (v) o[row.chiave.slice(7)] = v; }
+    return o;
   }
 
   // ---------------------------------------------------------------- import: "nuovi" -> "regole" + "domande" + "lampo"
