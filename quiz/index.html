@@ -459,7 +459,11 @@ function lampoShow() {
     try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
     LZ.noAuto = false; lampoShow();
   } }));
-  cnt.appendChild(document.createTextNode(' ' + (LZ.i < LZ.n ? (LZ.i + 1) + ' / ' + LZ.n : '↻ ' + (LZ.i - LZ.n + 1) + ' / ' + (LZ.list.length - LZ.n))));   // fixed total; retries counted apart
+  // same colours as the quiz: blue = sentences still to do, red = wrong ones coming back (the current one underlined)
+  var blu = Math.max(0, LZ.n - LZ.i), ros = LZ.list.length - LZ.n - Math.max(0, LZ.i - LZ.n), inRos = LZ.i >= LZ.n;
+  [[blu, '#4a90e2', !inRos], [ros, '#d9534f', inRos]].forEach(function (t) {
+    cnt.appendChild(el('span', { style: 'color:' + t[1] + ';font-weight:600;margin-left:12px' + (t[2] ? ';text-decoration:underline' : ''), text: String(t[0]) }));
+  });
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
@@ -886,7 +890,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 43, QUIZ_AT = '13:11';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 44, QUIZ_AT = '13:16';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
