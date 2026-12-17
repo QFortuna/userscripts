@@ -883,6 +883,7 @@ function drawMap(list) {
   var linked = {}, cnt = { w: 0, n: 0, r: 0, l: 0, d: 0 }, lv = {};
   PROG.forEach(function (it) {
     it.rs = (it.r || []).map(function (id) { linked[id] = 1; return byId[id]; }).filter(Boolean);
+    list.forEach(function (r) { if (r.programma === it.i && byId[r.id] && it.rs.indexOf(byId[r.id]) < 0) { linked[r.id] = 1; it.rs.push(byId[r.id]); } });   // rules the night task filed under this square
     it.s = mapState(it.rs); cnt[it.s]++;
     var L = lv[it.l] = lv[it.l] || { all: 0, on: 0, items: [] }; L.all++; if (it.s !== 'w') L.on++; L.items.push(it);
   });
@@ -1169,7 +1170,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 84, QUIZ_AT = '21:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 85, QUIZ_AT = '21:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;

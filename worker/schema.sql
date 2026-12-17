@@ -16,3 +16,5 @@ CREATE INDEX IF NOT EXISTS i_domande_r ON domande (user_id, regola_id);
 CREATE INDEX IF NOT EXISTS i_lampo_u ON lampo (user_id, regola_id);
 -- where the right option lands in multiple-choice questions (check that the shuffle is fair)
 CREATE TABLE IF NOT EXISTS pos_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL DEFAULT 'u1', data TEXT, domanda_id TEXT, n INTEGER, pos INTEGER, orig INTEGER, lunga INTEGER);
+-- rule -> square of the programme map (quiz/programma.json); diagnosi = '1' while the rule is a first check not answered yet
+CREATE TABLE IF NOT EXISTS programma_link (user_id TEXT NOT NULL DEFAULT 'u1', regola_id TEXT, programma_id TEXT, diagnosi TEXT DEFAULT '', PRIMARY KEY (user_id, regola_id));

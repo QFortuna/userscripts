@@ -7,6 +7,7 @@
  */
 
 import LESSICO_TXT from './lessico-b1.txt';
+import PROG from '../../quiz/programma.json';   // the A0-B2 grammar programme shown as the map (one square per structure); also deployed with the quiz page
 
 // Built at startup (global scope), so the per-request CPU budget is not spent on it.
 const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
@@ -17,6 +18,8 @@ const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 20, MAX_REVIE
 const LAMPO_PER_RULE = 6, LAMPO_DEEP = 20, LAMPO_RETIRE = 3, LAMPO_MAX = 60;
 const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
 const LANG_KEY = 'lingua_madre';
+const PROG_BY_ID = Object.fromEntries(PROG.map(p => [p.i, p]));
+const DIAG_PER_NIGHT = 4, DIAG_PENDING_MAX = 12;   // programme squares given a first-check rule per night, and how many unanswered ones may wait
 const DEFAULT_USER = 'u1';
 const VOICE_MAX_B64 = 3000000;
 const VERDICT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
@@ -201,6 +204,8 @@ class App {
       case 'datiNotte': return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
+      case 'diagnosi': return this.diagnosi(Array.isArray(d.righe) ? d.righe : []);
+      case 'programmaStato': return this.programmaDaFare();   // read-only: how many squares are still white, what the next night would take
       case 'schemi': return this.schemi();   // schemes written by the night task: {normalised rule name: spec}
       case 'cancellaTesti': await this.db.prepare('DELETE FROM testi WHERE user_id = ? AND id <= ?').bind(this.u, Number(d.fino) || 0).run(); return true;
       case 'controllaLessico': return this.vocabReport();
@@ -362,6 +367,8 @@ class App {
       const day = str(it.data).slice(0, 10) || day0;
       const example = it.sbagliato ? '«' + it.sbagliato + '» → «' + it.giusto + '»' + (it.frase ? ' (' + it.frase + ')' : '') : '';
       let rule = rules.find(x => x.id && x.id === str(it.regola_id).trim()) || rules.find(x => norm(x.regola) === norm(it.regola));
+      const tm = /^(.*?)\s*@\s*(P\d{3})$/.exec(str(it.tipo).trim());   // "grammatica@P015": the night task files the rule under a square of the programme map
+      const tipoRule = tm ? tm[1] : str(it.tipo).trim(), progId = tm && PROG_BY_ID[tm[2]] ? tm[2] : '';
       if (rule && extraOnly) {
         // nothing to change in the rule
       } else if (rule) {
@@ -378,11 +385,12 @@ class App {
         touched.add(rule.id);
       } else {
         rule = { id: 'R' + pad(++nextR), regola: str(it.regola).trim(), spiegazione: str(it.spiegazione).trim(), livello: str(it.livello).trim().toUpperCase(),
-                 tipo: str(it.tipo).trim(), stato: 'nuova', casella: 0, prossima: day0, giuste: 0, sbagliate: 0, tornata: 0, errori_in_chat: times,
+                 tipo: tipoRule, stato: 'nuova', casella: 0, prossima: day0, giuste: 0, sbagliate: 0, tornata: 0, errori_in_chat: times,
                  ultimo_errore: day, esempio: example, padroneggiata_il: '', stabilita: '', difficolta: '', ultimo_ripasso: '' };
         rules.push(rule);
         touched.add(rule.id);
       }
+      if (progId && rule.id) stmts.push(this.db.prepare("INSERT OR IGNORE INTO programma_link (user_id, regola_id, programma_id, diagnosi) VALUES (?,?,?,'')").bind(this.u, rule.id, progId));
       for (const dq of (Array.isArray(parse(it.domande, [])) ? parse(it.domande, []) : [])) {
         const q = cleanQuestion(dq);
         if (!q) continue;
@@ -463,10 +471,15 @@ class App {
     if (r.soloAggiungi) { if (q) { addAnswer(q, r.aggiungi); await this.putQuestion(q).run(); } return ruleOut(rule); }
     if (!rule.prossima || rule.prossima > day) return ruleOut(rule);   // already answered today
     const grade = [1, 2, 3, 4].indexOf(r.voto) >= 0 ? r.voto : (r.giusta ? 3 : 1);
+    // first check of a programme square: a right first answer means he already knows it (mastered at once, next look in MASTER_DAYS days); a wrong one starts the normal learning
+    const lk = (await this.all('SELECT diagnosi FROM programma_link WHERE user_id = ? AND regola_id = ?', this.u, rule.id))[0];
+    const firstCheck = !!lk && str(lk.diagnosi) === '1' && !num(rule.giuste) && !num(rule.sbagliate);
     if (grade > 1) { rule.giuste = num(rule.giuste) + 1; rule.casella = num(rule.casella) + 1; }
     else { rule.sbagliate = num(rule.sbagliate) + 1; rule.casella = 0; }
     const stmts = [];
     const log = this.review(rule, grade, day, 'quiz');
+    if (firstCheck && grade >= 3) { rule.stabilita = String(Math.max(parseFloat(rule.stabilita) || 0, MASTER_DAYS)); rule._days = MASTER_DAYS; }
+    if (firstCheck) stmts.push(this.db.prepare("UPDATE programma_link SET diagnosi = '' WHERE user_id = ? AND regola_id = ?").bind(this.u, rule.id));
     const days = rule._days; delete rule._days;
     rule.prossima = addDays(day, days);
     if (parseFloat(rule.stabilita) >= MASTER_DAYS) {
@@ -512,7 +525,9 @@ class App {
     const rules = (await this.all('SELECT * FROM regole WHERE user_id = ?', this.u)).filter(r => r.stato !== 'scartata');
     const lampo = {};
     (await this.all('SELECT regola_id, giuste FROM lampo WHERE user_id = ?', this.u)).forEach(l => { if (num(l.giuste) < LAMPO_RETIRE) lampo[l.regola_id] = (lampo[l.regola_id] || 0) + 1; });
-    return rules.map(r => { const o = ruleOut(r); o.lampo = lampo[r.id] || 0; return o; });
+    const link = {};
+    (await this.links()).forEach(l => { link[l.regola_id] = l.programma_id; });
+    return rules.map(r => { const o = ruleOut(r); o.lampo = lampo[r.id] || 0; o.programma = link[r.id] || ''; return o; });
   }
 
   // ---------------------------------------------------------------- Lampo
@@ -637,6 +652,50 @@ class App {
   }
 
   // Everything the Claude night task needs in one call (replaces reading the tabs of the Sheet)
+  // ---------------------------------------------------------------- programme map (quiz/programma.json)
+  async links() { return this.all('SELECT regola_id, programma_id, diagnosi FROM programma_link WHERE user_id = ?', this.u); }
+  // squares with no rule at all (a square that ever got a rule, even a dropped one, is not offered again)
+  whiteItems(rules, links) {
+    const live = new Set(rules.filter(r => r.stato !== 'scartata').map(r => r.id));
+    const covered = new Set(links.map(l => l.programma_id));
+    PROG.forEach(p => { if ((p.r || []).some(id => live.has(id))) covered.add(p.i); });
+    return PROG.filter(p => p.l !== '—' && !covered.has(p.i));
+  }
+  async programmaDaFare() {
+    const rules = await this.all('SELECT id, stato FROM regole WHERE user_id = ?', this.u), links = await this.links();
+    const white = this.whiteItems(rules, links);
+    const st = {}; rules.forEach(r => { st[r.id] = r.stato; });
+    const pending = links.filter(l => str(l.diagnosi) === '1' && st[l.regola_id] === 'nuova').length;
+    const n = Math.max(0, Math.min(DIAG_PER_NIGHT, DIAG_PENDING_MAX - pending));
+    return { da_fare: white.slice(0, n).map(p => ({ id: p.i, livello: p.l, categoria: p.c, struttura: p.n, esempio: p.e || '' })), bianchi: white.length, in_attesa: pending, totale: PROG.length, elenco: PROG.map(p => p.i + '|' + p.l + '|' + p.n) };   // elenco: every square, to file a rule under the best one
+  }
+  // Night task: one first-check rule per white square: {programma: "P012", regola, spiegazione, domande: [...]}. Rule + questions + link in one batch.
+  async diagnosi(righe) {
+    await this.importa();
+    const bad = this.vocabCheck(righe);
+    if (bad.length) throw new Error('Parole fuori dalla lista B1, niente è stato salvato. Riscrivi le frasi con parole della lista e rimanda tutto: ' + bad.slice(0, 40).join('; '));
+    const rules = await this.all('SELECT * FROM regole WHERE user_id = ?', this.u), questions = await this.all('SELECT id FROM domande WHERE user_id = ?', this.u);
+    const white = new Set(this.whiteItems(rules, await this.links()).map(p => p.i));
+    let nextR = maxId(rules, 'R'), nextQ = maxId(questions, 'D');
+    const day = today(), stmts = [], made = [], skipped = [];
+    for (const r of righe) {
+      const p = PROG_BY_ID[str(r.programma).trim()];
+      if (!p || !white.has(p.i)) { skipped.push(str(r.programma) + ': non è un quadrato bianco'); continue; }
+      const qs = (Array.isArray(r.domande) ? r.domande : parse(r.domande, [])).map(cleanQuestion).filter(Boolean);
+      if (!qs.length) { skipped.push(p.i + ': nessuna domanda valida'); continue; }
+      const id = 'R' + pad(++nextR);
+      white.delete(p.i);
+      stmts.push(this.putRule({ id, regola: str(r.regola).trim() || p.n, spiegazione: str(r.spiegazione).trim(), livello: p.l === 'A0' ? 'A1' : p.l, tipo: 'grammatica', stato: 'nuova', casella: 0, prossima: day,
+        giuste: 0, sbagliate: 0, tornata: 0, errori_in_chat: 0, ultimo_errore: '', esempio: '', padroneggiata_il: '', stabilita: '', difficolta: '', ultimo_ripasso: '' }));
+      for (const q of qs) stmts.push(this.putQuestion({ id: 'D' + pad(++nextQ), regola_id: id, tipo: q.tipo, testo: q.testo, opzioni: JSON.stringify(q.opzioni || []),
+        risposte: JSON.stringify(q.risposte || []), suggerimento: q.suggerimento || '', spiegazione: q.spiegazione || '', usata: 0, ultima: '' }));
+      stmts.push(this.db.prepare("INSERT OR REPLACE INTO programma_link (user_id, regola_id, programma_id, diagnosi) VALUES (?,?,?,'1')").bind(this.u, id, p.i));
+      made.push(p.i + ' → ' + id);
+    }
+    await this.batch(stmts);
+    return { create: made, saltate: skipped };
+  }
+
   async nightData() {
     const lampo = {};
     (await this.all('SELECT regola_id, nativo, giuste FROM lampo WHERE user_id = ?', this.u)).forEach(l => {
@@ -653,6 +712,7 @@ class App {
       regole: (await this.all('SELECT id, regola, spiegazione, livello, stato FROM regole WHERE user_id = ?', this.u))
         .map(r => ({ ...r, domande: qn[r.id] || 0, lampo_attive: (lampo[r.id] || {}).attive || 0, lampo_frasi: (lampo[r.id] || {}).frasi || [] })),
       catalogo: await this.all('SELECT id, unita, argomento, livello FROM catalogo'),
+      programma: await this.programmaDaFare(),
     };
   }
 }

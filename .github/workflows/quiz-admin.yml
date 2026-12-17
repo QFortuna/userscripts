@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       azione:
-        description: conta | controllaLessico | leggiNuovi | elenca
+        description: conta | controllaLessico | leggiNuovi | elenca | programmaStato
         required: true
         default: conta
 
