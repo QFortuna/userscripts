@@ -485,7 +485,7 @@ function lampoShow() {
       },
       function (msg) { LZ.noAuto = true; state = 'idle'; showMic(); banner(msg); });
   };
-  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto && !LZ.skipAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
+  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
   else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
   LZ.keys = function (e) {
     var go = e.key === ' ' || e.key === 'Enter';
