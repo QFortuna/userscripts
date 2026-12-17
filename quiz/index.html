@@ -24,6 +24,7 @@
   nav button.on { color:var(--text); border-color:var(--accent); }
   nav { flex-wrap:wrap; justify-content:center; position:relative; row-gap:4px; }   /* row 1: Quiz + Lampo centred, gear at the right; row 2: version under the gear; row 3: counts, right */
   #tSet { position:absolute; right:0; top:0; }
+  #tLampo { margin-right:130px; }   /* room on the right for the version + gear, so they never touch the tabs */
   nav .ver { position:absolute; right:58px; top:0; height:42px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }   /* left of the gear */
   nav .count:empty { display:none; }
   nav .count { order:2; flex-basis:100%; text-align:right; color:var(--dim); font-size:15px; }
@@ -863,7 +864,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 34, QUIZ_AT = '12:53';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 35, QUIZ_AT = '12:55';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
