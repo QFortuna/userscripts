@@ -421,8 +421,6 @@ function lampoShow() {
   lampoSave();
   clear();
   document.getElementById('count').textContent = '⚡ ' + (LZ.i + 1) + ' / ' + LZ.list.length;
-  var prev = LZ.list[LZ.i - 1];
-  if (!prev || prev.regola.id !== f.regola.id) main.appendChild(el('div', { class: 'dim', text: f.regola.nome }));
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
   main.append(box, actions);
