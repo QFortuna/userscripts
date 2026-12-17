@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.87
+// @version      1.88
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -178,7 +178,7 @@
     stopRsvp();
     if (!autoMode) return;                       // auto read is off: nothing to watch
     if (autoMode === 2) {                        // RSVP: no need for the read-aloud button, the reply's own text is used
-      const before = replies().length;
+      const beforeList = replies(), beforeKey = replyKey(beforeList[beforeList.length - 1]), before = beforeList.length;   // the list can be virtualized: the last reply's key tells a new one
       let lastLen = -1, still = 0, ticks = 0;
       toast('RSVP: waiting for the reply (' + before + ' replies on the page)', 2500);
       if (watchTimer) clearInterval(watchTimer);
@@ -187,8 +187,9 @@
       watchTimer = setInterval(() => {
         if (autoMode !== 2 || !waitingReply || Date.now() > watchUntil) return stopWatch();
         const list = replies();
-        if (++ticks === 30 && list.length <= before) toast('RSVP: no new reply found on the page (' + list.length + ')', 6000);
-        if (list.length <= before) return;       // the reply has not started
+        const isNew = list.length > before || (list.length && replyKey(list[list.length - 1]) !== beforeKey);
+        if (++ticks === 30 && !isNew) toast('RSVP: no new reply found on the page (' + list.length + ')', 6000);
+        if (!isNew) return;                      // the reply has not started
         const t = elementText(list[list.length - 1]);
         if (!t) return;
         still = t.length === lastLen && !isGenerating() ? still + 1 : 0;   // finished = no change for ~2 s and no Stop button
@@ -258,7 +259,8 @@
     return all.filter(e => !all.some(o => o !== e && o.contains(e)));   // outermost only
   };
   const STOP_LABEL = /stop response|interrompi|stop generating|ferma/i;
-  const isGenerating = () => [...document.querySelectorAll('button[aria-label]')].some(b => STOP_LABEL.test(b.getAttribute('aria-label')));
+  const replyKey = el => el ? (el.getAttribute('data-turn-key') || el.id || '') : '';
+  const isGenerating = () => !!document.querySelector('[data-is-streaming="true"]') || [...document.querySelectorAll('button[aria-label]')].some(b => STOP_LABEL.test(b.getAttribute('aria-label')));
 
   function stopRsvp() {
     clearTimeout(rsvpTimer);
@@ -321,7 +323,9 @@
     if (!document.body) return;
     const d = document.createElement('div');
     d.textContent = t;
-    d.style.cssText = 'position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif;max-width:90vw;text-align:center';
+    d.dataset.labToast = '1';
+    const n = document.querySelectorAll('[data-lab-toast]').length;   // several notices at once: one under the other
+    d.style.cssText = 'position:fixed;top:' + (10 + n * 40) + 'px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#222;color:#fff;padding:6px 12px;border-radius:8px;font:14px sans-serif;max-width:90vw;text-align:center';
     document.body.appendChild(d);
     setTimeout(() => d.remove(), ms || 1500);
   }
