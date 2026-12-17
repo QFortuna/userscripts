@@ -21,7 +21,9 @@
   nav { display:flex; gap:8px; margin-bottom:16px; align-items:center; }
   nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:15px; cursor:pointer; }
   nav button.on { color:var(--text); border-color:var(--accent); }
-  nav .count { margin-left:auto; color:var(--dim); font-size:15px; }
+  nav { flex-wrap:wrap; }
+  nav .count:empty { display:none; }
+  nav .count { flex-basis:100%; text-align:right; margin-left:0; color:var(--dim); font-size:15px; }
   nav .ver { margin-left:8px; color:var(--dim); font-size:12px; opacity:.8; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
@@ -851,7 +853,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 19, QUIZ_AT = '11:53';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 20, QUIZ_AT = '11:54';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
