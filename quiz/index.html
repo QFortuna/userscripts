@@ -40,6 +40,7 @@
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
   #main.lampo { text-align:center; }
+  #main.lampo .opt { text-align:center; }
   #main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
   .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
@@ -83,7 +84,7 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
   return e;
 }
-function clear() { main.innerHTML = ''; main.classList.remove('lampo'); }
+function clear() { main.innerHTML = ''; }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return WORKER_URL; },
@@ -728,6 +729,7 @@ function showRules() {
 }
 
 function tab(which) {
+  main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
   document.getElementById('tLampo').className = which === 'lampo' ? 'on' : '';
   document.getElementById('tRegole').className = which === 'regole' ? 'on' : '';
@@ -831,7 +833,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 1;   // bumped by +1 on every change to this page (by Claude, in the same commit)
+var QUIZ_VER = 2;   // bumped by +1 on every change to this page (by Claude, in the same commit)
 function verFmt(d) {
   var g = {}; new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
   return g.hour + ':' + g.minute;
