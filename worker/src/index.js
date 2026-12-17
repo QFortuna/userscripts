@@ -187,6 +187,12 @@ class App {
         await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'lampo_corsa', v).run();
         return true;
       }
+      case 'quizSalva': {   // the day's Quiz run (position in the session), so another device can resume it
+        const v = JSON.stringify(d.corsa || null).slice(0, 400000);
+        await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'quiz_corsa', v).run();
+        return true;
+      }
+      case 'quizLeggi': { const v = await this.setting('quiz_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
       case 'lampoLeggi': { const v = await this.setting('lampo_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
       case 'impostazioni':
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
