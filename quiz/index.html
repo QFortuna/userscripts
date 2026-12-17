@@ -215,13 +215,13 @@ function show() {
   it.shown = q;
   clear();
   document.getElementById('count').textContent = (S.i + 1) + ' / ' + total();
-  main.appendChild(el('div', {}, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
-    el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]));
+  var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
+    el('span', { class: 'chip', text: it.regola.stato === 'nuova' ? 'nuova' : (repeat ? 'di nuovo' : 'ripasso') })]);   // level + state chips sit at the bottom, under the buttons
   var answered = false, given = null, picked = null, hinted = false;
   var body = el('div');
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
-  main.append(body, fbBox, actions);
+  main.append(body, fbBox, actions, chips);
 
   function verdict(ok, givenText) {
     answered = true; given = givenText;
@@ -833,7 +833,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 3, QUIZ_AT = '04:51';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 4, QUIZ_AT = '04:57';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
