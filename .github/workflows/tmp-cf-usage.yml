@@ -1,0 +1,26 @@
+name: tmp-cf-usage
+on: workflow_dispatch
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    env:
+      T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: usage
+        run: |
+          api() { curl -s -H "Authorization: Bearer $T" "$@"; }
+          echo "== verify"; api https://api.cloudflare.com/client/v4/user/tokens/verify | jq -c .
+          echo "== token perms"; ID=$(api https://api.cloudflare.com/client/v4/user/tokens/verify | jq -r .result.id); api https://api.cloudflare.com/client/v4/user/tokens/$ID | jq -c '.result.policies // .errors' || true
+          echo "== d1 list"; api "https://api.cloudflare.com/client/v4/accounts/$A/d1/database" | jq -c '.result // .errors | (if type=="array" then map({name,uuid,file_size,num_tables}) else . end)'
+          TODAY=$(date -u +%F); MONTH=$(date -u +%Y-%m-01); NOW=$(date -u +%FT%TZ)
+          gql() { jq -n --arg q "$1" --argjson v "$2" '{query:$q,variables:$v}' | api -X POST https://api.cloudflare.com/client/v4/graphql -H 'Content-Type: application/json' -d @- | jq -c .; }
+          Q1='query($a:String!,$f:String!,$t:Time!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:1000,filter:{datetime_geq:$f,datetime_leq:$t}){dimensions{scriptName status} sum{requests errors subrequests} quantiles{cpuTimeP50 cpuTimeP99}}}}}'
+          echo "== workers today ($TODAY UTC)"; gql "$Q1" "{\"a\":\"$A\",\"f\":\"${TODAY}T00:00:00Z\",\"t\":\"$NOW\"}"
+          echo "== workers month"; gql "$Q1" "{\"a\":\"$A\",\"f\":\"${MONTH}T00:00:00Z\",\"t\":\"$NOW\"}"
+          Q2='query($a:String!,$f:Date!){viewer{accounts(filter:{accountTag:$a}){d1AnalyticsAdaptiveGroups(limit:1000,filter:{date_geq:$f}){dimensions{date databaseId} sum{readQueries writeQueries rowsRead rowsWritten}}}}}'
+          echo "== d1 month by day"; gql "$Q2" "{\"a\":\"$A\",\"f\":\"$MONTH\"}"
+          Q3='query($a:String!,$f:Date!){viewer{accounts(filter:{accountTag:$a}){d1StorageAdaptiveGroups(limit:100,filter:{date_geq:$f}){dimensions{date databaseId} max{databaseSizeBytes}}}}}'
+          echo "== d1 storage"; gql "$Q3" "{\"a\":\"$A\",\"f\":\"$TODAY\"}"
+          Q4='query($a:String!,$f:Time!,$t:Time!){viewer{accounts(filter:{accountTag:$a}){aiInferenceAdaptiveGroups(limit:100,filter:{datetime_geq:$f,datetime_leq:$t}){dimensions{modelId} sum{totalNeurons totalInputTokens totalOutputTokens} count}}}}'
+          echo "== workers ai today"; gql "$Q4" "{\"a\":\"$A\",\"f\":\"${TODAY}T00:00:00Z\",\"t\":\"$NOW\"}"
