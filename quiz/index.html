@@ -38,6 +38,8 @@
   input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
+  main.lampo { text-align:center; }
+  main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
   .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
   .btn.ghost { background:none; color:var(--text); border:1px solid var(--line); }
@@ -80,7 +82,7 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
   return e;
 }
-function clear() { main.innerHTML = ''; }
+function clear() { main.innerHTML = ''; main.classList.remove('lampo'); }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return WORKER_URL; },
@@ -419,7 +421,7 @@ function lampoShow() {
   var f = LZ.list[LZ.i];
   if (!f) return lampoEnd();
   lampoSave();
-  clear();
+  clear(); main.classList.add('lampo');
   document.getElementById('count').textContent = '⚡ ' + (LZ.i + 1) + ' / ' + LZ.list.length;
   main.appendChild(el('div', { class: 'lampo-n', text: f.n }));
   var box = el('div'), actions = el('div', { class: 'row' });
