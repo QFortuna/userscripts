@@ -456,7 +456,6 @@ function lampoShow() {
     if (rec) { rec.stop(); rec = null; }
     box.innerHTML = '';
     box.appendChild(el('div', { class: 'lampo-it', text: f.it[0] }));
-    if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' · ') }));
     say(f.it[0]);
     actions.innerHTML = '';
     actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { LZ.skipAuto = false; record(true); advance(); } }));
@@ -483,11 +482,8 @@ function lampoShow() {
           state = 'done'; record(r.ok === true); LZ.skipAuto = r.ok !== true;
           box.innerHTML = '';
           box.appendChild(el('div', { class: 'verdict' }, [
-            el('div', { class: 'dim', text: 'Ho sentito:' }),
-            el('div', { text: '“' + r.trascrizione + '”' }),
             el('div', { style: 'margin-top:6px;font-size:1.5em;line-height:1.2', text: r.ok ? '✓' : '✗' }),
-            r.ok ? null : el('div', { class: 'lampo-it', text: f.it[0] }),   // the right answer only after a miss
-            r.ok || f.it.length < 2 ? null : el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' \u00b7 ') })]));
+            r.ok ? null : el('div', { class: 'lampo-it', text: f.it[0] })]));   // the right answer only after a miss
           actions.innerHTML = '';
           actions.appendChild(el('button', { class: 'btn', text: 'Avanti ›', on: advance }));
           // hands-free: ✓ stays 1 s, ✗ 2 s, then the next sentence (the mic starts by itself)
@@ -846,7 +842,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 7, QUIZ_AT = '05:18';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 8, QUIZ_AT = '09:54';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
