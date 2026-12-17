@@ -192,7 +192,9 @@ function show() {
     if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
     if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
     if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
-    fb.appendChild(el('div', { class: 'dim', style: 'margin-top:8px', text: 'Regola: ' + it.regola.nome + (it.regola.spiegazione ? ' — ' + it.regola.spiegazione : '') }));
+    fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
+      el('b', { text: it.regola.nome }),
+      it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
     if (SCH && SCH[it.regola.id]) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok));   // wrong: scheme open at once
     fbBox.appendChild(fb);
     actions.innerHTML = '';
@@ -527,14 +529,14 @@ function editSchema(id, nome) {   // opens a Claude chat that turns the scheme i
 // the scheme of a rule: open = shown at once, else behind a button
 function schemaView(id, nome, open) {
   var d = el('div', { style: 'margin-top:10px' }), img = null;
-  var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 Schema', on: function () {
+  var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 schema', on: function () {
     if (img) { img.remove(); img = null; return; }
     img = el('img', { src: 'schemi/' + id + '.svg', alt: 'Schema: ' + nome });
     img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
     d.insertBefore(img, toggle);
   } });
   d.appendChild(toggle);
-  d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f Modifica', title: 'Apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
+  d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
   if (open) toggle.onclick();
   return d;
 }
