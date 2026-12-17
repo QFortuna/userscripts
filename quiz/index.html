@@ -465,7 +465,7 @@ function lampoShow() {
           box.appendChild(el('div', { class: 'verdict' }, [
             el('div', { class: 'dim', text: 'Ho sentito:' }),
             el('div', { text: '“' + r.trascrizione + '”' }),
-            el('div', { style: 'margin-top:6px;font-size:3em;line-height:1.2', text: r.ok ? '✅' : '❌' }),
+            el('div', { style: 'margin-top:6px;font-size:3em;line-height:1.2', text: r.ok ? '✓' : '✗' }),
             r.spiegazione ? el('div', { text: r.spiegazione }) : null,
             r.ok ? null : el('div', { class: 'lampo-it', text: f.it[0] }),   // the right answer only after a miss
             r.ok || f.it.length < 2 ? null : el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' \u00b7 ') })]));
