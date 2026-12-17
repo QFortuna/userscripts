@@ -144,13 +144,13 @@ function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { v
 function fmt(d) { if (!d) return ''; var p = d.split('-'); return p[2] + '/' + p[1]; }
 
 // ---- quiz
-function startQuiz() {
+function startQuiz(auto) {
   if (LZ) { clearTimeout(LZ.t); LZ = null; }
   if (!CFG.url || !CFG.secret) return showSettings();
   tab('quiz'); clear(); main.textContent = 'Carico…';
   call('apiSessione', [], function (s) {
     S = { items: s.items, i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [], info: s };
-    if (!s.items.length) return nothing(s);
+    if (!s.items.length) return auto === 'auto' ? openLampo() : nothing(s);   // nothing to review at load: Lampo is the default
     show();
   }, fail);
 }
@@ -373,7 +373,7 @@ function lampoSave() {
   try {
     var u = [], idx = function (f) { var k = u.indexOf(f); if (k < 0) { u.push(f); k = u.length - 1; } return k; };
     var list = LZ.list.map(idx), back = LZ.back.map(idx);
-    var st = { day: new Date().toDateString(), u: u, list: list, back: back, i: LZ.i, ok: LZ.ok, n: LZ.n, ids: LZ.ids };
+    var st = { day: new Date().toDateString(), ts: Date.now(), u: u, list: list, back: back, i: LZ.i, ok: LZ.ok, n: LZ.n, ids: LZ.ids };
     localStorage.setItem('quiz.lampo', JSON.stringify(st));
     api('lampoSalva', { corsa: st }).catch(function () {});
   } catch (e) {}
@@ -807,5 +807,12 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadSchemi(function () {});
-if (CFG.url && CFG.secret) { lampoBest(function (sv) { if (sv) lampoResume(sv); else openQuiz(); }); } else showSettings();
+// on load: reopen whatever was left half-done most recently (Quiz or Lampo); neither -> a fresh Quiz, or Lampo when there is nothing to review
+if (CFG.url && CFG.secret) {
+  lampoBest(function (lz) { quizBest(function (qz) {
+    if (lz && (!qz || (lz.ts || 0) > (qz.ts || 0))) lampoResume(lz);
+    else if (qz) quizResume(qz);
+    else startQuiz('auto');
+  }); });
+} else showSettings();
 </script></body></html>
