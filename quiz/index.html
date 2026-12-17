@@ -85,6 +85,7 @@
   <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
+  <div id="below"></div>
 </div>
 <div id="banner" hidden></div>
 <script>
@@ -99,7 +100,7 @@ function el(tag, attrs, kids) {
   (kids || []).forEach(function (k) { if (k) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); });
   return e;
 }
-function clear() { main.innerHTML = ''; main.style.paddingBottom = ''; }
+function clear() { main.innerHTML = ''; main.style.paddingBottom = ''; var bl = document.getElementById('below'); if (bl) { bl.innerHTML = ''; bl.style.paddingBottom = ''; } var te = document.getElementById('tEdit'); if (te) te.remove(); }
 // ---- config (localStorage) and the JSON API of the Worker
 var CFG = {
   get url() { return WORKER_URL; },
@@ -249,7 +250,8 @@ function show() {
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
   var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
-  main.append(body, fbBox, actions, actions2);
+  main.append(body, fbBox, actions);
+  document.getElementById('below').appendChild(actions2);   // the two small links sit under the white card
   var fixNext = null, fixEasy = null;
   if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
@@ -257,7 +259,7 @@ function show() {
     fixEasy = el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi', on: function () { it.voto = 4; advance(false); } });
     fixEasy.disabled = true;   // «facile» (left) and «avanti» (right) share one fixed line
     main.appendChild(el('div', { class: 'fixbar' }, [fixEasy, fixNext]));
-    main.style.paddingBottom = '70px';
+    document.getElementById('below').style.paddingBottom = '70px';
   }
 
   function verdict(ok, givenText) {
@@ -285,9 +287,12 @@ function show() {
     if (hasScheme(it.regola.id, it.regola.nome)) {
       if (q.tipo === 'scelta') {   // choices: «schema ✏️» sits on the right of the line with the two small links
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
-        sv.style.cssText = 'margin:0 0 0 auto';
-        var schRow = el('div', { class: 'row', style: 'margin-top:6px' }, [sv]);
-        main.insertBefore(schRow, actions2);   // «schema ✏️» line first, then the two small links
+        // «schema» takes the left slot of the fixed line (facile moves back among the normal buttons); the pencil sits next to the gear
+        var tg = sv.children[0], pen = sv.children[1];
+        tg.className = 'btn ghost'; tg.textContent = '\ud83d\udcd0 schema';
+        fixEasy.replaceWith(tg); fixEasy.disabled = true; fixEasy = null;
+        pen.id = 'tEdit'; pen.className = ''; pen.style.cssText = 'position:absolute;right:66px;top:10px;height:32px;background:none;border:1px solid var(--line);border-radius:999px;padding:0 11px;font-size:15px;cursor:pointer';
+        document.querySelector('nav').appendChild(pen);
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
@@ -940,7 +945,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 71, QUIZ_AT = '15:56';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 72, QUIZ_AT = '15:59';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
