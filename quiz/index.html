@@ -831,6 +831,24 @@ function showSettings() {
   main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Entra nel tuo quiz' }));
   main.appendChild(googleBox());
   if (!configured) return;
+  // overview like Anki's deck screen: what is waiting today and the totals
+  var info = el('div', { style: 'margin:14px 0 6px' });
+  main.appendChild(info);
+  call('apiRegole', [], function (list) {
+    if (!document.body.contains(info)) return;
+    var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var live = list.filter(function (r) { return r.stato === 'nuova' || r.stato === 'in corso' || r.stato === 'padroneggiata'; });
+    var due = live.filter(function (r) { return r.prossima && r.prossima <= today; });
+    var nuoveDue = due.filter(function (r) { return r.stato === 'nuova'; }).length;
+    var learn = due.filter(function (r) { return r.stato === 'in corso' && r.stabilita < 1; }).length;
+    var rev = due.length - nuoveDue - learn;
+    var rows = [['Nuove', Math.min(nuoveDue, 20), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
+      ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole padroneggiate', list.filter(function (r) { return r.stato === 'padroneggiata'; }).length, ''], ['Regole totali', list.length, '']];
+    info.appendChild(el('div', { class: 'dim', style: 'margin-bottom:4px', text: 'Oggi' }));
+    var t = el('table', { style: 'border-collapse:collapse;font-size:17px' });
+    rows.forEach(function (r) { t.appendChild(el('tr', {}, [el('td', { style: 'padding:2px 24px 2px 0', text: r[0] }), el('td', { style: 'text-align:right;font-weight:600;color:' + (r[2] || 'inherit'), text: String(r[1]) })])); });
+    info.appendChild(t);
+  }, function () {});
   var lang = el('input', { type: 'text', id: 'sLang', placeholder: 'es. russo, ucraino, inglese (facoltativa)', autocomplete: 'off', spellcheck: 'false' });
   lang.value = CFG.lingua;
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
@@ -864,7 +882,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 35, QUIZ_AT = '12:55';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 36, QUIZ_AT = '12:57';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
