@@ -830,14 +830,20 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
-// version = when GitHub Pages last published this page (Last-Modified of the page itself), Rome time
-fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-  var d = new Date(r.headers.get('last-modified'));
-  if (isNaN(d)) return;
-  var p = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d), g = {};
-  p.forEach(function (x) { g[x.type] = x.value; });
-  document.getElementById('ver').textContent = 'v' + g.day + '.' + g.month + ' ' + g.hour + ':' + g.minute;
-}).catch(function () {});
+// version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
+function verFmt(d) {
+  var g = {}; new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).formatToParts(d).forEach(function (x) { g[x.type] = x.value; });
+  return 'v' + g.day + '.' + g.month + ' ' + g.hour + ':' + g.minute + ':' + g.second;
+}
+(function () {
+  var v = document.getElementById('ver'), mine = new Date(document.lastModified);
+  if (!isNaN(mine)) v.textContent = verFmt(mine);
+  v.onclick = function () { location.reload(); };
+  fetch(location.href.split('#')[0] + (location.search ? '&' : '?') + 'v=' + Date.now(), { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+    var d = new Date(r.headers.get('last-modified'));
+    if (!isNaN(d) && !isNaN(mine) && d - mine > 1500) v.textContent = verFmt(mine) + ' ↻ nuova ' + verFmt(d).slice(1);
+  }).catch(function () {});
+})();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 loadSchemi(function () {});
 // on load: reopen whatever was left half-done most recently (Quiz or Lampo); neither -> a fresh Quiz, or Lampo when there is nothing to review
