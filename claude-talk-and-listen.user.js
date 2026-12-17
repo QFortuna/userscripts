@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.77
+// @version      1.78
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -43,7 +43,7 @@
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, never random), off by default
 
-  let echoOn = load('claude-tts-echo', '0') === '1';   // when you send a message, your own text is read back to you (browser voice), off by default
+  let echoOn = load('claude-tts-echo', '0') === '1';   // when you send a message, your own recorded voice is played back to you, off by default
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -109,7 +109,7 @@
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
     const text = ed ? (ed.innerText || ed.value || '').trim() : '';
-    if (text) { armWait(); showEmoji(text); checkGrammar(text); echo(text); }
+    if (text) { armWait(); showEmoji(text); checkGrammar(text); echo(); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
@@ -121,7 +121,7 @@
       const msg = texts.sort((x, y) => y.length - x.length)[0] || '';
       showEmoji(msg);
       checkGrammar(msg);
-      echo(msg);
+      echo();
     }
   }, true);
 
@@ -356,23 +356,46 @@
     ask(0, 0);
   }
 
-  // --- ECHO: the text you just sent is read back with the browser's own voice ---
-  let lastEcho = 0;
-  function echo(text) {
-    if (!echoOn || !W.speechSynthesis) return;
-    text = (text || '').trim();
-    if (!text || Date.now() - lastEcho < 3000) return;   // Enter and click of the same send
+  // --- ECHO: your own recorded voice is played back when you send the message ---
+  // While Claude's dictation uses the microphone, a copy of the sound is recorded here; on send it is played (once).
+  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0;   // voice: {blob, at, played}
+  try {
+    const md = W.navigator.mediaDevices, origGUM = md && md.getUserMedia;
+    if (origGUM) md.getUserMedia = function (c) {
+      const p = origGUM.apply(this, arguments);
+      if (c && c.audio && typeof W.MediaRecorder === 'function') p.then(stream => {
+        try {
+          const copy = stream.clone(), chunks = [], rec = new W.MediaRecorder(copy);
+          recorders++;
+          voice = null;
+          rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false }; };
+          const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
+          stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
+          stream.addEventListener('inactive', end);
+          rec.start();
+        } catch (e) {}
+      }, () => {});
+      return p;
+    };
+  } catch (e) {}
+  function stopEcho() { if (echoAudio) { try { echoAudio.pause(); } catch (e) {} echoAudio = null; } }
+  function echo() {
+    if (!echoOn || Date.now() - lastEcho < 3000) return;   // Enter and click of the same send
     lastEcho = Date.now();
-    // language from the letters: Ukrainian, Russian, otherwise Italian
-    const lang = /[іїєґ]/i.test(text) ? 'uk-UA' : /[\u0400-\u04FF]/.test(text) ? 'ru-RU' : 'it-IT';
-    try {
-      W.speechSynthesis.cancel();
-      const u = new W.SpeechSynthesisUtterance(text);
-      u.lang = lang; u.rate = speed;
-      W.speechSynthesis.speak(u);
-    } catch (e) {}
+    // the recording ends a moment after the dictation stops: wait for it (up to 2 s)
+    const t0 = Date.now();
+    const go = () => {
+      if (recorders > 0 && Date.now() - t0 < 2000) return setTimeout(go, 150);
+      if (!voice || voice.played || Date.now() - voice.at > 120000) return;   // typed message, or an old recording: nothing to play
+      voice.played = true;
+      stopEcho();
+      echoAudio = new W.Audio(URL.createObjectURL(voice.blob));
+      echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
+    };
+    go();
   }
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && W.speechSynthesis) { try { W.speechSynthesis.cancel(); } catch (x) {} } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') stopEcho(); }, true);
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
 
@@ -576,8 +599,8 @@
       click: () => { rsvpWpm = next(RSVP_STEPS, rsvpWpm)[0]; save('claude-tts-rsvp', rsvpWpm); } },
     { label: 'Emoji on send', value: () => onOff(emojiOn),
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
-    { label: 'Echo (hear your message)', value: () => onOff(echoOn),
-      click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn && W.speechSynthesis) W.speechSynthesis.cancel(); } },
+    { label: 'Echo (hear your voice)', value: () => onOff(echoOn),
+      click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn) stopEcho(); } },
     { label: 'Grammar check', value: () => onOff(grammarOn),
       click: () => { grammarOn = !grammarOn; gmSet('grammarOn', grammarOn); } },
     { label: 'Send text to quiz', value: () => onOff(quizOn),
