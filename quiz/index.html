@@ -453,12 +453,23 @@ function lampoShow() {
   if (!f) return lampoEnd();
   lampoSave();
   clear(); main.classList.add('lampo');
-  // the icon next to the counter is the mode switch: tap = voice (mic) <-> no voice (eye)
+  // the mode switch (🎤 voice / 👁 no voice) sits under the Lampo tab: centred under its word, and vertically between the tab and the white card
   var cnt = document.getElementById('count'); cnt.textContent = '';
-  cnt.appendChild(el('button', { class: 'link', style: 'font-size:inherit;text-decoration:none;padding:0 2px', title: 'Cambia modo: voce / senza voce', text: CFG.senzaVoce ? MODO_TESTO : MODO_VOCE, on: function () {
+  var nav = document.querySelector('nav'), mb = document.getElementById('modeBtn');
+  if (!mb) { mb = el('button', { id: 'modeBtn', class: 'link', title: 'Cambia modo: voce / senza voce' }); nav.appendChild(mb); }
+  mb.style.cssText = 'position:absolute;transform:translate(-50%,-50%);font-size:15px;text-decoration:none;padding:0 2px;line-height:1;z-index:2';
+  mb.textContent = CFG.senzaVoce ? MODO_TESTO : MODO_VOCE;
+  mb.onclick = function () {
     try { localStorage.setItem('quiz.modo', CFG.senzaVoce ? 'voce' : 'testo'); } catch (e) {}
     LZ.noAuto = false; lampoShow();
-  } }));
+  };
+  var placeMode = function () {
+    var t = document.getElementById('tLampo'), card = document.getElementById('main');
+    var nr = nav.getBoundingClientRect(), tr = t.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    mb.style.left = (tr.left + tr.width / 2 - nr.left) + 'px';
+    mb.style.top = ((tr.bottom + cr.top) / 2 - nr.top) + 'px';
+  };
+  placeMode(); setTimeout(placeMode, 60);
   // same colours as the quiz: blue = sentences still to do, red = wrong ones coming back (the current one underlined)
   var blu = Math.max(0, LZ.n - LZ.i), ros = LZ.list.length - LZ.n - Math.max(0, LZ.i - LZ.n), inRos = LZ.i >= LZ.n;
   [[blu, '#4a90e2', !inRos], [ros, '#d9534f', inRos]].forEach(function (t) {
@@ -770,6 +781,7 @@ function tab(which) {
   document.getElementById('tLampo').className = which === 'lampo' ? 'on' : '';
   document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
+  var mbx = document.getElementById('modeBtn'); if (mbx) mbx.style.display = which === 'lampo' ? '' : 'none';
 }
 
 // ---- Google sign-in (Google Identity Services). The Worker checks the Google ID token and hands back a personal token.
@@ -890,7 +902,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 44, QUIZ_AT = '13:16';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 45, QUIZ_AT = '13:20';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
