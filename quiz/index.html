@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Quiz di italiano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f2229" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
@@ -17,7 +19,8 @@
   @media (prefers-color-scheme: light) { :root { --bg:#f5f6f8; --card:#fff; --line:#d8dbe2; --text:#1d2027; --dim:#5f6775; } }
   * { box-sizing:border-box; }
   button { text-transform:lowercase; }   /* all button labels in lower case */
-  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 system-ui, sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); font:18px/1.5 'Google Sans', system-ui, sans-serif; }
+  button, input, textarea, select { font-family:inherit; }
   .wrap { max-width:720px; margin:0 auto; padding:16px; }
   /* the tab bar lives at the bottom of the page: Quiz + Lampo centred, version and gear on the right; the counts stay on top */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--bg); border-top:1px solid var(--line); display:flex; justify-content:center; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }
@@ -897,7 +900,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 49, QUIZ_AT = '14:27';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 50, QUIZ_AT = '14:29';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
