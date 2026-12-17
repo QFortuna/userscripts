@@ -41,7 +41,7 @@
   input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
-  #main.lampo { text-align:center; }
+  #main.lampo { text-align:center; display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 200px); min-height:calc(100dvh - 200px); }   /* text + button centred vertically too */
   #main.lampo .opt { text-align:center; }
   #main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
@@ -853,7 +853,7 @@ document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 21, QUIZ_AT = '11:56';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 22, QUIZ_AT = '11:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
