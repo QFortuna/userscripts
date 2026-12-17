@@ -843,7 +843,7 @@ function showSettings() {
     // in learning = the ones answered wrong in today's run that still have to come back (nothing if no quiz was done today)
     var run = S || quizLocal(), learn = 0;
     if (run && (S || run.day === new Date().toDateString()) && run.items) learn = Math.max(0, run.again.length - Math.max(0, run.i - run.items.length));
-    var rev = due.length - nuoveDue;
+    var rev = Math.min(100, due.length - nuoveDue);
     var rows = [['Nuove', Math.min(nuoveDue, 20), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
       ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole padroneggiate', list.filter(function (r) { return r.stato === 'padroneggiata'; }).length, ''], ['Regole totali', list.length, '']];
     info.appendChild(el('div', { class: 'dim', style: 'margin-bottom:4px', text: 'Oggi' }));
@@ -884,7 +884,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 37, QUIZ_AT = '12:59';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 38, QUIZ_AT = '13:00';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
