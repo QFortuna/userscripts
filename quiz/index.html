@@ -514,11 +514,16 @@ document.addEventListener('keydown', function (e) {
 });
 
 // ---- rules
+var SCH = null;   // ids of the rules that have a scheme (quiz/schemi/index.json)
+function loadSchemi(cb) {
+  if (SCH) return cb();
+  fetch('schemi/index.json').then(function (x) { return x.ok ? x.json() : []; }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); cb(); }).catch(function () { SCH = {}; cb(); });
+}
 function showRules() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   if (!CFG.url || !CFG.secret) return showSettings();
   tab('regole'); clear(); main.textContent = 'Carico…';
-  call('apiRegole', [], function (list) {
+  loadSchemi(function () { call('apiRegole', [], function (list) {
     clear();
     var groups = [['In corso', 'in corso'], ['Nuove', 'nuova'], ['Padroneggiate', 'padroneggiata'], ['Le so già', 'la so già']];
     if (!list.length) main.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola: arrivano di notte, dagli errori di quello che scrivi.' }));
@@ -543,6 +548,19 @@ function showRules() {
           row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
           row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
         }
+        if (SCH[r.id]) {   // visual scheme of the rule (quiz/schemi/<id>.svg) + a button that opens a chat to turn it into an editable whiteboard
+          var img = null;
+          row.appendChild(el('button', { class: 'link', text: '\ud83d\udcd0 Schema', on: function () {
+            if (img) { img.remove(); img = null; return; }
+            img = el('img', { src: 'schemi/' + r.id + '.svg', alt: 'Schema: ' + r.nome });
+            img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
+            box.insertBefore(img, row);
+          } }));
+          row.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f Modifica', title: 'Apre una chat di Claude per farne una lavagna modificabile', on: function () {
+            var url = new URL('schemi/' + r.id + '.svg', location.href).href;
+            window.open('https://claude.ai/new?q=' + encodeURIComponent('Ho lo schema SVG di una regola di italiano («' + r.nome + '»): ' + url + '\nLeggilo e rifallo come lavagna modificabile (Whiteboard), con riquadri e frecce che posso spostare. Stessi testi e colori: blu = regola, verde = giusto, arancione = sbagliato, viola = domanda. Poi dimmi cosa cambiare.'), '_blank');
+          } }));
+        }
         if (r.lampo) row.appendChild(el('button', { class: 'link', text: '\u26a1 Lampo (' + r.lampo + ')', title: 'Solo questa regola, tutte le sue frasi', on: function () { startLampo([r.id]); } }));
         if (r.stato !== 'nuova' && r.stato !== 'in corso') {
           row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
@@ -551,7 +569,7 @@ function showRules() {
         main.appendChild(box);
       });
     });
-  }, fail);
+  }, fail); });
 }
 
 function tab(which) {
