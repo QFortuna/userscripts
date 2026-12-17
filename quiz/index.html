@@ -267,7 +267,19 @@ function show() {
     if (q.tipo !== 'scelta') fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\u2713 Giusto' : '\u2717 Non è giusto' }));   // for choices the labels sit on the options themselves
     if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
     if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
-    if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
+    var spieg = q.spiegazione;
+    if (q.tipo === 'scelta') {   // the right option fills the blank in the question; no box, and the sentence is not repeated below
+      fb.style.cssText = 'border:0;padding:0;margin-top:8px';
+      var okO = q.opzioni.filter(function (o) { return o.ok; })[0];
+      if (okO && /_{2,}/.test(q.testo)) {
+        var pp = q.testo.split(/_{2,}/);
+        qEl.textContent = ''; qEl.appendChild(document.createTextNode(pp[0]));
+        qEl.appendChild(el('span', { style: 'color:var(--ok)', text: okO.t }));
+        qEl.appendChild(document.createTextNode(pp.slice(1).join(okO.t)));
+        if (spieg && norm(spieg) === norm(qEl.textContent)) spieg = '';
+      }
+    }
+    if (spieg) fb.appendChild(el('div', { style: 'margin-top:8px', text: spieg }));
     // the rule is shown as a scheme only: open after a wrong answer, behind the 📐 / ✏️ buttons after a right one. Without a scheme: its name and text.
     if (hasScheme(it.regola.id, it.regola.nome)) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
@@ -309,7 +321,8 @@ function show() {
   }
 
   if (q.tipo === 'scelta') {
-    body.appendChild(el('div', { class: 'q', text: q.testo }));
+    var qEl = el('div', { class: 'q', text: q.testo });
+    body.appendChild(qEl);
     var order = shuffled(q.opzioni);
     try {   // silent log: where the right option sits (shown / stored) and whether it is the longest, to check the shuffle later
       var okOrig = -1, okPos = -1, longest = 0;
@@ -917,7 +930,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 54, QUIZ_AT = '14:57';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 55, QUIZ_AT = '15:02';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
