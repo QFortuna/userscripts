@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.81
+// @version      1.82
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -367,9 +367,11 @@
         try {
           const copy = stream.clone(), chunks = [], rec = new W.MediaRecorder(copy, { audioBitsPerSecond: 510000 });
           recorders++;
+          const st = (stream.getAudioTracks()[0] || { getSettings: () => ({}) }).getSettings();
+          const info = (st.sampleRate ? Math.round(st.sampleRate / 100) / 10 + ' kHz' : '? kHz') + ' · ' + (rec.audioBitsPerSecond ? Math.round(rec.audioBitsPerSecond / 1000) : '?') + ' kbps · noise ' + (st.noiseSuppression ? 'on' : 'off') + ' · echo-canc ' + (st.echoCancellation ? 'on' : 'off') + (st.channelCount ? ' · ' + st.channelCount + 'ch' : '');
           voice = null;
           rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-          rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false }; };
+          rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; };
           const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
           stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
           stream.addEventListener('inactive', end);
@@ -391,6 +393,7 @@
       voice.played = true;
       stopEcho();
       const play = blob => {
+        toast('Echo: ' + (voice.info || ''), 4000);
         echoAudio = new W.Audio(URL.createObjectURL(blob));
         echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
       };
