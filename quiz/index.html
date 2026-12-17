@@ -31,7 +31,7 @@
   #modeBtn { position:absolute; right:66px; top:10px; }
   nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:11px; opacity:.8; }
   #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
-  nav .count { display:flex; align-items:center; height:32px; color:var(--dim); font-size:17px; }   /* level chip + coloured counts live in the bottom bar */
+  #top .count { color:var(--dim); font-size:15px; }   /* top right, its right edge on the card's edge */
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
   .chip { display:inline-block; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 10px; margin-right:6px; }
   .q { font-size:20px; font-weight:600; margin:12px 0 16px; }
@@ -82,7 +82,8 @@
   #banner[hidden] { display:none; }
 </style></head>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span><span class="count" id="count"></span></nav>
+  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><span class="ver" id="ver"></span></nav>
+  <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
 </div>
 <div id="banner" hidden></div>
@@ -936,7 +937,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 65, QUIZ_AT = '15:50';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 66, QUIZ_AT = '15:53';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
