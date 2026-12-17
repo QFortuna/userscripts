@@ -239,18 +239,17 @@ function show() {
     for (var k2 = Math.max(0, S.i - n); k2 < S.again.length; k2++) ag++;
     var cur = S.i >= n ? 'r' : (it.regola.stato === 'nuova' ? 'n' : 'd');
     var c = document.getElementById('count'); c.textContent = '';
+    c.appendChild(el('span', { class: 'chip', style: 'margin-right:14px', text: it.regola.livello || '?' }));   // level chip next to the counts
     [['n', nu, '#4a90e2', 'nuove'], ['r', ag, '#d9534f', 'in ripetizione'], ['d', du, '#2fa76a', 'da ripassare']].forEach(function (t, j) {
       c.appendChild(el('span', { style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
     });
   })();
-  var chips = el('div', { style: 'margin-top:18px' }, [el('span', { class: 'chip', text: it.regola.livello || '?' }),
-  ]);   // only the level chip: the state (new / again / review) is already the underlined coloured count
   var answered = false, given = null, picked = null, hinted = false;
   var body = el('div');
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
   var actions2 = el('div', { class: 'row', style: 'margin-top:6px' });   // second line: the two small links
-  main.append(body, fbBox, actions, actions2, chips);
+  main.append(body, fbBox, actions, actions2);
   var fixNext = null;
   if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
@@ -286,7 +285,7 @@ function show() {
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
         sv.style.cssText = 'margin:0 0 0 auto';
         var schRow = el('div', { class: 'row', style: 'margin-top:6px' }, [sv]);
-        main.insertBefore(schRow, actions2);   // «schema ✏️» line first, then the two small links, then the chips
+        main.insertBefore(schRow, actions2);   // «schema ✏️» line first, then the two small links
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
