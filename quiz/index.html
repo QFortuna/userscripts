@@ -274,7 +274,18 @@ function show() {
 
   if (q.tipo === 'scelta') {
     body.appendChild(el('div', { class: 'q', text: q.testo }));
-    shuffled(q.opzioni).forEach(function (o, n) {
+    var order = shuffled(q.opzioni);
+    try {   // silent log: where the right option sits (shown / stored) and whether it is the longest, to check the shuffle later
+      var okOrig = -1, okPos = -1, longest = 0;
+      q.opzioni.forEach(function (o, i) { if (okOrig < 0 && o.ok) okOrig = i; });
+      order.forEach(function (o, i) { if (okPos < 0 && o.ok) okPos = i; });
+      if (okOrig >= 0) {
+        var okLen = q.opzioni[okOrig].t.length;
+        longest = q.opzioni.every(function (o, i) { return i === okOrig || o.t.length < okLen; }) ? 1 : 0;
+        api('posLog', { id: q.id, n: order.length, pos: okPos, orig: okOrig, lunga: longest }).catch(function () {});
+      }
+    } catch (e) {}
+    order.forEach(function (o, n) {
       var b = el('button', { class: 'opt', text: o.t });
       b.onclick = function () {
         if (answered) return;
@@ -835,7 +846,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 6, QUIZ_AT = '04:59';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 7, QUIZ_AT = '05:18';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;

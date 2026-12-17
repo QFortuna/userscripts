@@ -14,3 +14,5 @@ CREATE INDEX IF NOT EXISTS i_testi_u ON testi (user_id, id);
 CREATE INDEX IF NOT EXISTS i_nuovi_u ON nuovi (user_id, id);
 CREATE INDEX IF NOT EXISTS i_domande_r ON domande (user_id, regola_id);
 CREATE INDEX IF NOT EXISTS i_lampo_u ON lampo (user_id, regola_id);
+-- where the right option lands in multiple-choice questions (check that the shuffle is fair)
+CREATE TABLE IF NOT EXISTS pos_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL DEFAULT 'u1', data TEXT, domanda_id TEXT, n INTEGER, pos INTEGER, orig INTEGER, lunga INTEGER);

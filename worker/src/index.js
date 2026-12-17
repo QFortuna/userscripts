@@ -206,6 +206,17 @@ class App {
       case 'controllaLessico': return this.vocabReport();
       case 'leggiNuovi': return this.all('SELECT * FROM nuovi WHERE user_id = ? ORDER BY id', this.u);   // read-only, for checking the night output
       case 'elenca': return this.all('SELECT id, regola, livello, tipo, stato, giuste, sbagliate, errori_in_chat, esempio, spiegazione FROM regole WHERE user_id = ? ORDER BY errori_in_chat DESC, sbagliate DESC', this.u);   // read-only list of the rules
+      case 'posLog': {   // position of the right option as shown (pos), as stored (orig), and whether it is the longest one
+        const n = Number(d.n) | 0, pos = Number(d.pos) | 0, orig = Number(d.orig) | 0;
+        if (n < 2 || n > 8 || pos < 0 || pos >= n || orig < 0 || orig >= n) return false;
+        await this.db.prepare('INSERT INTO pos_log (user_id, data, domanda_id, n, pos, orig, lunga) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(this.u, new Date().toISOString().slice(0, 10), String(d.id || ''), n, pos, orig, d.lunga ? 1 : 0).run();
+        return true;
+      }
+      case 'posStat': {   // read-only: how often the right option lands in each position
+        const by = (col) => this.all('SELECT n, ' + col + ' AS p, COUNT(*) c FROM pos_log WHERE user_id = ? GROUP BY n, ' + col + ' ORDER BY n, ' + col, this.u);
+        const tot = (await this.all('SELECT n, COUNT(*) c, SUM(lunga) lunga FROM pos_log WHERE user_id = ? GROUP BY n', this.u));
+        return { mostrate: await by('pos'), salvate: await by('orig'), totali: tot };
+      }
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;
