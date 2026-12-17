@@ -193,6 +193,7 @@ function show() {
     if (!ok && q.tipo !== 'scelta' && q.risposte.length > 1) fb.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + q.risposte.slice(1).join(' · ') }));
     if (q.spiegazione) fb.appendChild(el('div', { style: 'margin-top:8px', text: q.spiegazione }));
     fb.appendChild(el('div', { class: 'dim', style: 'margin-top:8px', text: 'Regola: ' + it.regola.nome + (it.regola.spiegazione ? ' — ' + it.regola.spiegazione : '') }));
+    if (SCH && SCH[it.regola.id]) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok));   // wrong: scheme open at once
     fbBox.appendChild(fb);
     actions.innerHTML = '';
     var next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
@@ -519,6 +520,24 @@ function loadSchemi(cb) {
   if (SCH) return cb();
   fetch('schemi/index.json').then(function (x) { return x.ok ? x.json() : []; }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); cb(); }).catch(function () { SCH = {}; cb(); });
 }
+function editSchema(id, nome) {   // opens a Claude chat that turns the scheme into an editable whiteboard
+  var url = new URL('schemi/' + id + '.svg', location.href).href;
+  window.open('https://claude.ai/new?q=' + encodeURIComponent('Ho lo schema SVG di una regola di italiano (\u00ab' + nome + '\u00bb): ' + url + '\nLeggilo e rifallo come lavagna modificabile (Whiteboard), con riquadri e frecce che posso spostare. Stessi testi e colori: blu = regola, verde = giusto, arancione = sbagliato, viola = domanda. Poi dimmi cosa cambiare.'), '_blank');
+}
+// the scheme of a rule: open = shown at once, else behind a button
+function schemaView(id, nome, open) {
+  var d = el('div', { style: 'margin-top:10px' }), img = null;
+  var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 Schema', on: function () {
+    if (img) { img.remove(); img = null; return; }
+    img = el('img', { src: 'schemi/' + id + '.svg', alt: 'Schema: ' + nome });
+    img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
+    d.insertBefore(img, toggle);
+  } });
+  d.appendChild(toggle);
+  d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f Modifica', title: 'Apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
+  if (open) toggle.onclick();
+  return d;
+}
 function showRules() {
   KEYS = null; if (LZ) { clearTimeout(LZ.t); LZ = null; }
   if (!CFG.url || !CFG.secret) return showSettings();
@@ -548,19 +567,7 @@ function showRules() {
           row.appendChild(el('button', { class: 'link', text: 'La so già', on: function () { call('apiStato', [r.id, 'la so già'], showRules); } }));
           row.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () { if (confirm('Togliere per sempre questa regola?')) call('apiStato', [r.id, 'scartata'], showRules); } }));
         }
-        if (SCH[r.id]) {   // visual scheme of the rule (quiz/schemi/<id>.svg) + a button that opens a chat to turn it into an editable whiteboard
-          var img = null;
-          row.appendChild(el('button', { class: 'link', text: '\ud83d\udcd0 Schema', on: function () {
-            if (img) { img.remove(); img = null; return; }
-            img = el('img', { src: 'schemi/' + r.id + '.svg', alt: 'Schema: ' + r.nome });
-            img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
-            box.insertBefore(img, row);
-          } }));
-          row.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f Modifica', title: 'Apre una chat di Claude per farne una lavagna modificabile', on: function () {
-            var url = new URL('schemi/' + r.id + '.svg', location.href).href;
-            window.open('https://claude.ai/new?q=' + encodeURIComponent('Ho lo schema SVG di una regola di italiano («' + r.nome + '»): ' + url + '\nLeggilo e rifallo come lavagna modificabile (Whiteboard), con riquadri e frecce che posso spostare. Stessi testi e colori: blu = regola, verde = giusto, arancione = sbagliato, viola = domanda. Poi dimmi cosa cambiare.'), '_blank');
-          } }));
-        }
+        if (SCH[r.id]) box.appendChild(schemaView(r.id, r.nome, false));
         if (r.lampo) row.appendChild(el('button', { class: 'link', text: '\u26a1 Lampo (' + r.lampo + ')', title: 'Solo questa regola, tutte le sue frasi', on: function () { startLampo([r.id]); } }));
         if (r.stato !== 'nuova' && r.stato !== 'in corso') {
           row.appendChild(el('button', { class: 'link', text: r.stato === 'padroneggiata' ? 'Ripassa oggi' : 'Rimetti nel ripasso', on: function () { call('apiStato', [r.id, 'in corso'], showRules); } }));
@@ -676,5 +683,6 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+loadSchemi(function () {});
 if (CFG.url && CFG.secret) { lampoBest(function (sv) { if (sv) lampoResume(sv); else startQuiz(); }); } else showSettings();
 </script></body></html>
