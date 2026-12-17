@@ -620,8 +620,9 @@ function schemaSvg(sp, liv) {
   var rows = sp.k === 'scelta'
     ? [[[{ c: 'p', t: sp.q, k: 'dia' }], 0], [[br(sp.a.h, sp.a.t, sp.la || 'Sì'), br(sp.b.h, sp.b.t, sp.lb || 'No')], 1], [GO, 0]]
     : sp.k === 'due'
-      ? [[[br(sp.a.h, sp.a.t), br(sp.b.h, sp.b.t)], 0], [GO, 0]]
+      ? [[[br(sp.a.h, sp.a.t, sp.q ? sp.la || 'Sì' : ''), br(sp.b.h, sp.b.t, sp.q ? sp.lb || 'No' : '')], 0], [GO, 0]]
       : [[[{ c: 'b', t: sp.r }], 0], [GO, 1]];
+  if (sp.q && sp.k !== 'scelta') { rows[0][1] = 1; rows.unshift([[{ c: 'p', t: sp.q, k: 'dia' }], 0]); }   // optional purple question above a plain or two-box scheme
   if (sp.x) rows.push([[{ c: 'b', t: sp.x }], 0]);
   var o = '', y = 20, prev = null, used = {};
   [[sp.t, 40], [liv || '', 26]].forEach(function (a) {
@@ -833,7 +834,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 4, QUIZ_AT = '04:57';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 5, QUIZ_AT = '05:00';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;

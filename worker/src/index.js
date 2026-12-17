@@ -313,6 +313,10 @@ class App {
       out.a = a; out.b = b;
       if (kind === 'scelta') { out.la = one(sp.la, 8) || 'Sì'; out.lb = one(sp.lb, 8) || 'No'; }
     }
+    if (kind !== 'scelta' && sp.q) {   // optional purple question above a plain or two-box scheme
+      const q = one(sp.q, 90);
+      if (q) { out.q = q; if (kind === 'due') { out.la = one(sp.la, 8) || 'Sì'; out.lb = one(sp.lb, 8) || 'No'; } }
+    }
     out.g = g; out.s = s;
     if (x) out.x = x;
     return { ok: true, spec: out };
