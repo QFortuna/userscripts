@@ -281,7 +281,13 @@ function show() {
     }
     if (spieg) fb.appendChild(el('div', { style: 'margin-top:8px', text: spieg }));
     // the rule is shown as a scheme only: open after a wrong answer, behind the 📐 / ✏️ buttons after a right one. Without a scheme: its name and text.
-    if (hasScheme(it.regola.id, it.regola.nome)) fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
+    if (hasScheme(it.regola.id, it.regola.nome)) {
+      if (q.tipo === 'scelta') {   // choices: «schema ✏️» sits on the right of the line with the two small links
+        var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
+        sv.style.cssText = 'margin:0 0 0 auto;order:9';
+        actions2.appendChild(sv);
+      } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
+    }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
       el('b', { text: it.regola.nome }),
       it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
@@ -747,14 +753,14 @@ function editSchema(id, nome) {   // opens a Claude chat that turns the scheme i
   window.open('https://claude.ai/new?q=' + encodeURIComponent(q), '_blank');
 }
 // the scheme of a rule: open = shown at once, else behind a button
-function schemaView(id, nome, open, liv) {
+function schemaView(id, nome, open, liv, host) {   // host: where the picture goes (then the buttons can live elsewhere)
   var d = el('div', { style: 'margin-top:10px' }), img = null;
   var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 schema', on: function () {
     if (img) { img.remove(); img = null; return; }
     var src = SCH && SCH[id] ? 'schemi/' + id + '.svg' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(schemaSvg(SPEC[normName(nome)], liv));
     img = el('img', { src: src, alt: 'Schema: ' + nome });
     img.style.cssText = 'width:100%;max-width:600px;display:block;margin:8px auto;border-radius:10px';
-    d.insertBefore(img, toggle);
+    if (host) host.appendChild(img); else d.insertBefore(img, toggle);
   } });
   d.appendChild(toggle);
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
@@ -930,7 +936,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 55, QUIZ_AT = '15:02';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 56, QUIZ_AT = '15:06';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
