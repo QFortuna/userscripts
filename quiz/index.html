@@ -77,10 +77,38 @@
           padding-right:max(16px, env(safe-area-inset-right)); padding-bottom:calc(90px + env(safe-area-inset-bottom)); }
   input[type=url], input[type=password] { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; margin:4px 0 12px; }
   #sLang { margin:4px 0 0; }
+  select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:8px 10px; font:inherit; display:block; margin-top:4px; }
   label { display:block; margin-top:8px; }
   #banner { position:fixed; left:12px; right:12px; bottom:calc(76px + env(safe-area-inset-bottom)); background:var(--bad); color:#fff; padding:10px 14px; border-radius:12px; font-size:15px; z-index:5; }
   #banner[hidden] { display:none; }
+
+  /* e-ink / black-and-white mode (html.eink): colour meaning is replaced by contrast, no animations. Per device only (localStorage quiz.eink: auto|on|off), never synced */
+  html.eink { color-scheme:light; --bg:#fff; --card:#fff; --line:#555; --text:#000; --dim:#333; --accent:#000; --ok:#000; --bad:#000; }
+  html.eink *, html.eink *::before, html.eink *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; text-shadow:none !important; box-shadow:none !important; }
+  html.eink [style*="color:#"] { color:#000 !important; }
+  html.eink .btn.ghost, html.eink nav button, html.eink .opt, html.eink .fb { border-color:#000; }
+  html.eink .opt { border-width:2px; }
+  html.eink .opt.done { background:#fff; border-color:#999; color:#444; }
+  html.eink .opt.ok { background:#fff; color:#000; border:4px solid #000; font-weight:700; }
+  html.eink .opt.bad { background:#fff; color:#000; border:2px dashed #000; text-decoration:line-through; text-decoration-thickness:2px; }
+  html.eink .fb.ok { border:3px solid #000; } html.eink .fb.bad { border:2px dashed #000; }
+  html.eink .lbl { font-weight:700; text-decoration:none; }
+  html.eink .timer { background:#fff; border:1px solid #000; } html.eink .timer > div { background:#000; }
+  html.eink #banner { background:#fff; color:#000; border:3px solid #000; }
+  html.eink .mic.rec { background:#000; color:#fff; }
+  html.eink .cn::before { content:'N\00a0'; } html.eink .cr::before { content:'R\00a0'; } html.eink .cd::before { content:'D\00a0'; }
+  html.eink .cn, html.eink .cr, html.eink .cd { font-weight:700; }
 </style></head>
+<script>
+(function () {
+  function mode() { try { return localStorage.getItem('quiz.eink') || 'auto'; } catch (e) { return 'auto'; } }
+  function auto() { try { return matchMedia('(monochrome)').matches || matchMedia('(update: slow)').matches || matchMedia('(update: none)').matches; } catch (e) { return false; } }
+  window.einkMode = mode; window.einkAuto = auto;
+  window.einkApply = function () { var m = mode(); document.documentElement.classList.toggle('eink', m === 'on' || (m === 'auto' && auto())); };
+  einkApply();
+  try { ['(monochrome)', '(update: slow)'].forEach(function (q) { matchMedia(q).addEventListener('change', einkApply); }); } catch (e) {}
+})();   // e-ink mode: auto (monochrome / slow screen), on, off; kept on this device only (localStorage quiz.eink), never synced to the account
+</script>
 <body><div class="wrap">
   <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
@@ -242,7 +270,7 @@ function show() {
     var c = document.getElementById('count'); c.textContent = '';
     c.appendChild(el('span', { class: 'chip', style: 'margin-right:14px', text: it.regola.livello || '?' }));   // level chip next to the counts
     [['n', nu, '#4a90e2', 'nuove'], ['r', ag, '#d9534f', 'in ripetizione'], ['d', du, '#2fa76a', 'da ripassare']].forEach(function (t, j) {
-      c.appendChild(el('span', { style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
+      c.appendChild(el('span', { class: 'c' + t[0], style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
     });
   })();
   var answered = false, given = null, picked = null, hinted = false;
@@ -683,7 +711,7 @@ function loadSchemi(cb) {
 function hasScheme(id, nome) { return !!((SCH && SCH[id]) || (SPEC && SPEC[normName(nome)])); }
 // ---- draws a scheme from {t, r, g, s, x}: same boxes and look as the ready-made ones (quiz/schemi)
 function schemaSvg(sp, liv) {
-  var W = 560, GAP = 20, COL = { b: '#cfe0f7', p: '#ddd0f2', g: '#cdebc3', o: '#fbd9b0' }, LEG = { p: 'Domanda', b: 'Regola', g: 'Esempio', o: 'Attenzione' };
+  var W = 560, GAP = 20, COL = document.documentElement.classList.contains('eink') ? { b: '#ffffff', p: '#ffffff', g: '#e4e4e4', o: '#bdbdbd' } : { b: '#cfe0f7', p: '#ddd0f2', g: '#cdebc3', o: '#fbd9b0' }, LEG = { p: 'Domanda', b: 'Regola', g: 'Esempio', o: 'Attenzione' };
   var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#x27;'); };
   var num = function (v) { return String(Math.round(v * 100) / 100); };
   function wrap(t, w, fs) {
@@ -915,6 +943,12 @@ function showSettings() {
   main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Entra nel tuo quiz' }));
   main.appendChild(googleBox());
   if (!configured) return;
+  // e-ink / black-and-white: this device only, not saved in the account
+  var ek = el('select', { id: 'sEink' }, [el('option', { value: 'auto', text: 'Automatico' }), el('option', { value: 'on', text: 'Sempre acceso' }), el('option', { value: 'off', text: 'Spento' })]);
+  ek.value = einkMode();
+  ek.onchange = function () { try { localStorage.setItem('quiz.eink', ek.value); } catch (e) {} einkApply(); };
+  main.appendChild(el('label', { class: 'dim', for: 'sEink', text: 'Modo e-ink (bianco e nero)' })); main.appendChild(ek);
+  main.appendChild(el('div', { class: 'dim', style: 'margin:4px 0 12px', text: 'Solo su questo dispositivo, non viene salvato nell\'account. Automatico = si accende da solo su schermi in bianco e nero o lenti' + (einkAuto() ? ' (ora: rilevato).' : ' (ora: non rilevato).') }));
   var lang = el('input', { type: 'text', id: 'sLang', placeholder: 'es. russo, ucraino, inglese (facoltativa)', autocomplete: 'off', spellcheck: 'false' });
   lang.value = CFG.lingua;
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
@@ -947,7 +981,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 75, QUIZ_AT = '16:08';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 76, QUIZ_AT = '16:09';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
