@@ -121,7 +121,7 @@
 })();   // e-ink mode: auto (monochrome / slow screen), on, off; kept on this device only (localStorage quiz.eink), never synced to the account
 </script>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tMap" title="Mappa della grammatica">mappa</button><button id="tAsc" title="Ascolto: il premio">ascolto</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
+  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tMap" title="Mappa della grammatica">mappa</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
   <div id="below"></div>
@@ -220,7 +220,9 @@ function nothing(s) {
   main.appendChild(el('div', { class: 'q', text: 'Niente da ripassare oggi.' }));
   if (s.prossima) main.appendChild(el('p', { class: 'dim', text: 'Prossimo ripasso: ' + fmt(s.prossima) + ' (' + s.quante + (s.quante === 1 ? ' regola' : ' regole') + ').' }));
   else main.appendChild(el('p', { class: 'dim', text: 'Le regole nuove arrivano di notte, dagli errori di quello che scrivi.' }));
-  main.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn', text: '\u26a1 Lampo', on: function () { startLampo([]); } })]));
+  var rw = [el('button', { class: 'btn', text: '\u26a1 Lampo', on: function () { startLampo([]); } })];
+  if (ascUnlocked()) rw.push(el('button', { class: 'btn ghost', text: 'battute', on: function () { openAscolto(); } }));
+  main.appendChild(el('div', { class: 'row' }, rw));
 }
 
 // the run survives a refresh and moves between devices: saved locally and on the server (same day only), the newest save wins
@@ -683,13 +685,8 @@ function voiceCheck(f, blob, onOk, onErr) {
 function lampoEnd() {
   lampoForget(true);
   try { localStorage.setItem('quiz.premio', new Date().toDateString()); } catch (e) {}
-  clear(); document.getElementById('count').textContent = '';
-  main.appendChild(el('div', { class: 'q', text: 'Lampo: ' + LZ.ok + ' su ' + LZ.n + ' giuste al primo colpo.' }));
-  if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
-  var ids = LZ.ids; LZ = null;
-  main.appendChild(el('div', { class: 'row' }, [
-    el('button', { class: 'btn', text: '🎧 premio: una battuta', on: function () { document.getElementById('tAsc').className = ''; openAscolto(); } }),
-    el('button', { class: 'btn ghost', text: '⚡ Ancora', on: function () { startLampo(ids); } })]));
+  LZ = null;
+  openAscolto();   // quiz -> Lampo -> Ascolto: the jokes are the reward, no extra buttons
 }
 // reads the Italian aloud with the voice of the browser (an Italian one if there is)
 function say(text) {
@@ -940,7 +937,6 @@ function ascSaveProg(p) { try { localStorage.setItem('quiz.asc', JSON.stringify(
 function ascUnlocked() { try { return localStorage.getItem('quiz.premio') === ascDay(); } catch (e) { return false; } }
 function ascAudio(stop) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} var a = document.getElementById('ascA'); if (a && stop) a.pause(); var m = document.getElementById('ascB'); if (m) m.pause(); }
 function openAscolto() {
-  if (document.getElementById('tAsc').className === 'on') return openQuiz();   // second tap leaves the tab
   if (LZ) { clearTimeout(LZ.t); LZ = null; }
   KEYS = null; tab('asc'); clear();
   if (!ascUnlocked() && !ASC.force) {
@@ -1039,7 +1035,6 @@ function ascShow(b) {
 function tab(which) {
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
-  document.getElementById('tAsc').className = which === 'asc' ? 'on' : '';
   if (which !== 'asc') { try { ascAudio(true); } catch (e) {} }
     document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   document.getElementById('tMap').className = which === 'map' ? 'on' : '';
@@ -1171,11 +1166,10 @@ function showSettings() {
 
 document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tMap').onclick = function () { if (document.getElementById('tMap').className === 'on') openQuiz(); else showMap(); };
-document.getElementById('tAsc').onclick = openAscolto;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 83, QUIZ_AT = '21:25';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 84, QUIZ_AT = '21:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
