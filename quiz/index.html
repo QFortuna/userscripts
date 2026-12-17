@@ -318,10 +318,9 @@ function show() {
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
         // «schema» is a normal centred button; the pencil sits next to the gear
         var tg = sv.children[0], pen = sv.children[1];
-        tg.className = 'btn ghost'; tg.textContent = '\ud83d\udcd0 schema';
-        schemaBtn = tg;   // goes among the normal buttons, centred
-        pen.id = 'tEdit'; pen.className = ''; pen.style.cssText = 'position:absolute;right:66px;top:10px;height:32px;background:none;border:1px solid var(--line);border-radius:999px;padding:0 11px;font-size:15px;cursor:pointer';
-        document.querySelector('nav').appendChild(pen);
+        if (ok) tg.onclick();   // wrong answer: schemaView already opened it; right answer: open it too (no collapse button any more)
+        pen.className = 'btn ghost'; pen.textContent = '\u270f\ufe0f modifica schema'; pen.style.cssText = '';
+        schemaBtn = pen;   // «modifica schema» takes the right slot
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
@@ -981,7 +980,7 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 76, QUIZ_AT = '16:09';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 77, QUIZ_AT = '16:12';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
