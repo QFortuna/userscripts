@@ -13,7 +13,7 @@ const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
-const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 10, MAX_TOTAL = 10;
+const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 20, MAX_REVIEWS = 200;   // Anki defaults: 20 new cards/day, 200 reviews/day (the limit that matters is the new ones)
 const LAMPO_PER_RULE = 6, LAMPO_DEEP = 20, LAMPO_RETIRE = 3, LAMPO_MAX = 60;
 const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
 const LANG_KEY = 'lingua_madre';
@@ -423,7 +423,8 @@ class App {
     const ordered = due.slice().sort((a, b) => (rank(a) - rank(b)) || ((isNew(a) ? 1 : 0) - (isNew(b) ? 1 : 0))
       || (isNew(a) ? num(b.errori_in_chat) - num(a.errori_in_chat) : (a.prossima < b.prossima ? -1 : 1)));
     let newCount = 0;
-    const chosen = ordered.filter(r => !isNew(r) || newCount++ < MAX_NEW).slice(0, MAX_TOTAL);
+    let revCount = 0;
+    const chosen = ordered.filter(r => isNew(r) ? newCount++ < MAX_NEW : revCount++ < MAX_REVIEWS);
     const items = chosen.map(r => {
       const box = Math.min(num(r.casella), KINDS_BY_BOX.length - 1);
       const all = byRule[r.id];
