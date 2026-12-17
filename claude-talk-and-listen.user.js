@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.85
+// @version      1.86
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -43,6 +43,7 @@
   let rsvpWpm = parseInt(load('claude-tts-rsvp', '300'), 10) || 300;   // RSVP words per minute
   let emojiOn = load('claude-tts-emoji', '0') === '1';   // 3 emoji when a message is sent (picked by Gemini from the text, never random), off by default
 
+  let micAgc = load('claude-tts-agc', '0') === '1', micNoise = load('claude-tts-noise', '0') === '1', micEcho = load('claude-tts-aec', '0') === '1';   // filters of the echo's own microphone, all off by default
   let echoOn = load('claude-tts-echo', '0') === '1';   // when you send a message, your own recorded voice is played back to you, off by default
 
   // =====================================================================
@@ -408,7 +409,7 @@
       if (c && c.audio && typeof W.MediaRecorder === 'function') p.then(stream => {
         recorders++;
         // our own microphone, raw: no echo cancellation, no noise filter, no auto gain; if refused, a copy of the site's stream
-        const rawWanted = { audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } };
+        const rawWanted = { audio: { echoCancellation: micEcho, noiseSuppression: micNoise, autoGainControl: micAgc } };
         const opened = typeof c.audio === 'object' && c.audio.deviceId ? { audio: Object.assign({}, rawWanted.audio, { deviceId: c.audio.deviceId }) } : rawWanted;
         origGUM.call(md, opened).catch(() => stream.clone()).then(copy => {
           try {
@@ -440,7 +441,6 @@
       voice.played = true;
       stopEcho();
       const play = blob => {
-        toast('Echo: ' + (voice.info || ''), 4000);
         echoAudio = new W.Audio(URL.createObjectURL(blob));
         echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
       };
@@ -671,6 +671,12 @@
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Echo (hear your voice)', value: () => onOff(echoOn),
       click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn) stopEcho(); } },
+    { label: 'Echo mic: auto volume (AGC)', value: () => onOff(micAgc),
+      click: () => { micAgc = !micAgc; save('claude-tts-agc', micAgc ? '1' : '0'); } },
+    { label: 'Echo mic: noise filter', value: () => onOff(micNoise),
+      click: () => { micNoise = !micNoise; save('claude-tts-noise', micNoise ? '1' : '0'); } },
+    { label: 'Echo mic: echo cancel', value: () => onOff(micEcho),
+      click: () => { micEcho = !micEcho; save('claude-tts-aec', micEcho ? '1' : '0'); } },
     { label: 'Grammar check', value: () => onOff(grammarOn),
       click: () => { grammarOn = !grammarOn; gmSet('grammarOn', grammarOn); } },
     { label: 'Send text to quiz', value: () => onOff(quizOn),
