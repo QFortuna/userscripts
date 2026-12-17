@@ -38,7 +38,8 @@
   input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
-  main.lampo { text-align:center; }
+  main.lampo { text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60vh; }
+  main.lampo > * { width:100%; }
   main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
   .btn { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:10px 20px; font-size:16px; cursor:pointer; }
@@ -445,8 +446,8 @@ function lampoShow() {
     if (f.it.length > 1) box.appendChild(el('div', { class: 'dim', text: 'Va bene anche: ' + f.it.slice(1).join(' · ') }));
     say(f.it[0]);
     actions.innerHTML = '';
-    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { record(true); advance(); } }));
-    actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { record(false); advance(); } }));
+    actions.appendChild(el('button', { class: 'btn', text: 'Detto giusto', on: function () { LZ.skipAuto = false; record(true); advance(); } }));
+    actions.appendChild(el('button', { class: 'btn ghost', text: 'Sbagliato', on: function () { LZ.skipAuto = true; record(false); advance(); } }));
     actions.appendChild(el('button', { class: 'link', text: 'Riascolta', on: function () { say(f.it[0]); } }));
   };
   var showMic = function () {
@@ -466,7 +467,7 @@ function lampoShow() {
         box.textContent = 'Controllo…';
         voiceCheck(f, blob, function (r) {
           if (!r.trascrizione) { box.textContent = 'Non ho sentito niente. Riprova.'; state = 'idle'; showMic(); return; }
-          state = 'done'; record(r.ok === true);
+          state = 'done'; record(r.ok === true); LZ.skipAuto = r.ok !== true;
           box.innerHTML = '';
           box.appendChild(el('div', { class: 'verdict' }, [
             el('div', { class: 'dim', text: 'Ho sentito:' }),
@@ -485,7 +486,7 @@ function lampoShow() {
       },
       function (msg) { LZ.noAuto = true; state = 'idle'; showMic(); banner(msg); });
   };
-  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
+  if (f.riga && navigator.mediaDevices && window.MediaRecorder) { showMic(); if (!LZ.noAuto && !LZ.skipAuto) setTimeout(function () { if (onLampo() && state === 'idle') toggle(); }, 150); }
   else { state = 'idle'; actions.appendChild(el('button', { class: 'btn', text: 'Mostra', on: manual })); }
   LZ.keys = function (e) {
     var go = e.key === ' ' || e.key === 'Enter';
