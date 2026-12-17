@@ -473,9 +473,9 @@ function lampoShow() {
     if (state === 'rec') { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec.stop(); rec = null; return; }
     if (state !== 'idle') return;
     state = 'starting'; mic.disabled = true; mic.textContent = '…';
-    recStart(function (r) { rec = r; state = 'rec'; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '⏹ Fatto'; r.onAuto = function () { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec = null; }; },
+    recStart(function (r) { if (state === 'manual') { r.onAuto = function () {}; r.stop(); return; } rec = r; state = 'rec'; mic.disabled = false; mic.className = 'btn mic rec'; mic.textContent = '⏹ Fatto'; r.onAuto = function () { state = 'check'; mic.disabled = true; mic.textContent = '…'; rec = null; }; },
       function (blob, heard) {
-        if (gone) return;
+        if (gone || state === 'manual') return;   // Mostra pressed: mic off, no check
         if (heard === false) { box.textContent = 'Non ho sentito niente. Riprova.'; state = 'idle'; showMic(); return; }
         box.textContent = 'Controllo…';
         voiceCheck(f, blob, function (r) {
@@ -845,7 +845,7 @@ document.getElementById('tLampo').onclick = openLampo;
 document.getElementById('tRegole').onclick = showRules;
 document.getElementById('tSet').onclick = showSettings;
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
-var QUIZ_VER = 10, QUIZ_AT = '10:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 11, QUIZ_AT = '11:13';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v' + QUIZ_VER + ' · ' + QUIZ_AT;
