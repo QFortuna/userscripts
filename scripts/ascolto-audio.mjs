@@ -84,16 +84,17 @@ async function gJoke(b) {
   const speech = roles.length === 1
     ? { voiceConfig: { prebuiltVoiceConfig: { voiceName: GV[roles[0]] } } }
     : { multiSpeakerVoiceConfig: { speakerVoiceConfigs: roles.map(r => ({ speaker: name[r], voiceConfig: { prebuiltVoiceConfig: { voiceName: GV[r] } } })) } };
-  const text = style + (roles.length === 1 ? righe.map(r => r[1]).join(' ') : righe.map(r => name[r[0]] + ': ' + r[1]).join('\n'));
+  const contents = roles.length === 1 ? [{ parts: [{ text: style + righe.map(r => r[1]).join(' ') }] }]
+    : [{ parts: righe.map((r, i) => ({ text: (i === 0 ? style : '') + r[1], speech_metadata: { speaker: name[r[0]] } })) }];
   for (let attempt = 0; attempt < 8; attempt++) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${gModel}:generateContent?key=${GKEYS[gk % GKEYS.length]}`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: speech } }) });
-    if (r.status === 429 || r.status >= 500) { gk++; console.log(b.id, 'gemini', r.status, 'retry in 30 s'); await sleep(30000); continue; }
+      body: JSON.stringify({ contents, generationConfig: { responseModalities: ['AUDIO'], speechConfig: speech } }) });
+    if (r.status === 429 || r.status >= 500) { gk++; console.log(b.id, 'gemini', r.status, 'retry in 45 s'); await sleep(45000); continue; }
     const j = await r.json();
     const part = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts.find(p => p.inlineData);
     if (!part) throw new Error('gemini: no audio ' + JSON.stringify(j).slice(0, 300));
-    await sleep(8000);
+    await sleep(20000);
     fs.writeFileSync('/tmp/a.pcm', Buffer.from(part.inlineData.data, 'base64'));   // PCM s16le 24 kHz mono
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '24000', '-ac', '1', '-i', '/tmp/a.pcm', '-b:a', '64k', '/tmp/a.mp3']);
     return fs.readFileSync('/tmp/a.mp3');
