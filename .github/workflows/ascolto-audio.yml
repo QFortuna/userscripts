@@ -1,0 +1,51 @@
+name: Ascolto audio
+
+# Makes the mp3 of the jokes in quiz/ascolto/battute.json (ElevenLabs first, Gemini TTS as the fallback) and commits them to main.
+# Secrets: ELEVEN_KEY, GEMINI_KEY_FREE1, GEMINI_KEY_FREE2 (already set for the Worker). Run by hand, or on every change to the jokes file.
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: auto, eleven or gemini
+        default: auto
+      force:
+        description: "1 = remake every joke"
+        default: "0"
+  push:
+    branches: [main]
+    paths:
+      - quiz/ascolto/battute.json
+      - scripts/ascolto-audio.mjs
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ascolto-audio
+  cancel-in-progress: false
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the audio
+        env:
+          ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
+          GEMINI_KEY_FREE1: ${{ secrets.GEMINI_KEY_FREE1 }}
+          GEMINI_KEY_FREE2: ${{ secrets.GEMINI_KEY_FREE2 }}
+          PROVIDER: ${{ github.event.inputs.provider || 'auto' }}
+          FORCE: ${{ github.event.inputs.force || '0' }}
+        run: node scripts/ascolto-audio.mjs
+      - name: Commit the mp3 files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add quiz/ascolto/audio
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -m "Ascolto: new audio"
+          git pull --rebase origin main
+          git push origin HEAD:main

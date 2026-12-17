@@ -121,7 +121,7 @@
 })();   // e-ink mode: auto (monochrome / slow screen), on, off; kept on this device only (localStorage quiz.eink), never synced to the account
 </script>
 <body><div class="wrap">
-  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tMap" title="Mappa della grammatica">mappa</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
+  <nav><button id="tQuiz" class="on" hidden>Quiz</button><button id="tMap" title="Mappa della grammatica">mappa</button><button id="tAsc" title="Ascolto: il premio">ascolto</button><button id="tSet" title="Impostazioni" aria-label="Impostazioni">⚙️</button><button class="ver" id="ver" title="Versione: tocca per schermo intero"></button></nav>
   <div id="top"><span class="count" id="count"></span></div>
   <div id="main" class="card">Carico…</div>
   <div id="below"></div>
@@ -682,12 +682,14 @@ function voiceCheck(f, blob, onOk, onErr) {
 }
 function lampoEnd() {
   lampoForget(true);
+  try { localStorage.setItem('quiz.premio', new Date().toDateString()); } catch (e) {}
   clear(); document.getElementById('count').textContent = '';
   main.appendChild(el('div', { class: 'q', text: 'Lampo: ' + LZ.ok + ' su ' + LZ.n + ' giuste al primo colpo.' }));
   if (LZ.back.length) main.appendChild(el('p', { class: 'dim', text: 'Da ridire: ' + LZ.back.map(function (f) { return f.it[0]; }).join(' · ') }));
   var ids = LZ.ids; LZ = null;
   main.appendChild(el('div', { class: 'row' }, [
-    el('button', { class: 'btn', text: '⚡ Ancora', on: function () { startLampo(ids); } })]));
+    el('button', { class: 'btn', text: '🎧 premio: una battuta', on: function () { document.getElementById('tAsc').className = ''; openAscolto(); } }),
+    el('button', { class: 'btn ghost', text: '⚡ Ancora', on: function () { startLampo(ids); } })]));
 }
 // reads the Italian aloud with the voice of the browser (an Italian one if there is)
 function say(text) {
@@ -929,9 +931,113 @@ function mapInfo(it) {
   document.body.appendChild(p);
 }
 
+// ---- Ascolto: the reward tab. Short real jokes (the same joke exists in several languages), read aloud (mp3 made in advance by the
+// "Ascolto audio" workflow, browser voice as fallback), then 2 questions. Data: ascolto/battute.json. Progress: localStorage quiz.asc (Leitner boxes).
+var ASC = { data: null, cur: null, tts: false };
+function ascDay() { return new Date().toDateString(); }
+function ascProg() { try { return JSON.parse(localStorage.getItem('quiz.asc') || '{}'); } catch (e) { return {}; } }
+function ascSaveProg(p) { try { localStorage.setItem('quiz.asc', JSON.stringify(p)); } catch (e) {} }
+function ascUnlocked() { try { return localStorage.getItem('quiz.premio') === ascDay(); } catch (e) { return false; } }
+function ascAudio(stop) { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} var a = document.getElementById('ascA'); if (a && stop) a.pause(); }
+function openAscolto() {
+  if (document.getElementById('tAsc').className === 'on') return openQuiz();   // second tap leaves the tab
+  if (LZ) { clearTimeout(LZ.t); LZ = null; }
+  KEYS = null; tab('asc'); clear();
+  if (!ascUnlocked() && !ASC.force) {
+    main.appendChild(el('div', { class: 'q', text: 'Ascolto è il premio di oggi.' }));
+    main.appendChild(el('p', { class: 'dim', text: 'Finisci il quiz e il Lampo: poi arrivano le battute, da ascoltare e capire.' }));
+    main.appendChild(el('div', { class: 'row' }, [el('button', { class: 'btn ghost', text: 'sblocca comunque', on: function () { ASC.force = true; openAscolto(); } })]));
+    return;
+  }
+  if (ASC.data) return ascNext();
+  main.textContent = 'Carico…';
+  fetch('ascolto/battute.json?v=' + QUIZ_VER).then(function (r) { return r.json(); }).then(function (d) { ASC.data = d; ascNext(); }, function () { main.textContent = 'Non riesco a caricare le battute.'; });
+}
+function ascPick() {
+  var p = ascProg(), now = Date.now(), all = ASC.data.battute;
+  var due = all.filter(function (b) { return p[b.id] && p[b.id].due <= now && (!ASC.cur || b.id !== ASC.cur.id); });
+  var fresh = all.filter(function (b) { return !p[b.id] && (!ASC.cur || b.id !== ASC.cur.id); });
+  var pool = fresh.length ? fresh : due.length ? due : all.filter(function (b) { return !ASC.cur || b.id !== ASC.cur.id; });
+  if (fresh.length && due.length && Math.random() < 0.5) pool = due;
+  return shuffled(pool)[0];
+}
+function ascSpeak(righe) {   // fallback: voice of the browser, one utterance per line
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  var v = speechSynthesis.getVoices().filter(function (x) { return /^it/i.test(x.lang); })[0];
+  righe.forEach(function (r) {
+    var u = new SpeechSynthesisUtterance(r[1]); u.lang = 'it-IT'; if (v) u.voice = v;
+    u.pitch = r[0] === 'U' ? 0.8 : r[0] === 'D' ? 1.3 : 1; u.rate = ASC.slow ? 0.75 : 0.95;
+    speechSynthesis.speak(u);
+  });
+}
+function ascNext() {
+  ASC.cur = ascPick(); ascShow(ASC.cur);
+}
+function ascShow(b) {
+  clear(); ascAudio(true);
+  var answered = 0, right = 0, revealed = false;
+  var chips = el('div', {}, [el('span', { class: 'chip', text: b.tradizione }), el('span', { class: 'chip', text: b.liv })]);
+  var audio = el('audio', { id: 'ascA', src: 'ascolto/audio/' + b.id + '.mp3', preload: 'auto' });
+  ASC.tts = false;
+  audio.onerror = function () { ASC.tts = true; };
+  var play = el('button', { class: 'btn', text: '▶ ascolta', on: function () {
+    ascAudio(true);
+    if (ASC.tts) return ascSpeak(b.righe);
+    audio.playbackRate = ASC.slow ? 0.8 : 1; audio.currentTime = 0;
+    audio.play().catch(function () { ASC.tts = true; ascSpeak(b.righe); });
+  } });
+  var speed = el('button', { class: 'btn ghost', text: ASC.slow ? 'lento' : 'normale', on: function () { ASC.slow = !ASC.slow; speed.textContent = ASC.slow ? 'lento' : 'normale'; audio.playbackRate = ASC.slow ? 0.8 : 1; } });
+  main.appendChild(chips); main.appendChild(audio);
+  main.appendChild(el('div', { class: 'row', style: 'justify-content:center;margin:18px 0' }, [play, speed]));
+  var qs = el('div'), after = el('div');
+  main.appendChild(qs); main.appendChild(after);
+  function reveal() {
+    if (revealed) return; revealed = true;
+    var box = el('div', { class: 'fb' });
+    b.righe.forEach(function (r) { box.appendChild(el('p', { style: 'margin:6px 0', text: (r[0] === 'N' ? '' : '— ') + r[1] })); });
+    after.appendChild(box);
+    after.appendChild(el('p', {}, [el('b', { text: 'Perché fa ridere: ' }), b.spiega]));
+    after.appendChild(el('p', { class: 'dim', text: b.altre }));
+    var det = el('details', {}, [el('summary', { class: 'dim', text: 'traduzione' }), el('p', { text: b.ru })]);
+    after.appendChild(det);
+    if (b.parole && b.parole.length) after.appendChild(el('p', { class: 'dim', text: 'Parole: ' + b.parole.map(function (w) { return w[0] + ' = ' + w[1]; }).join(' · ') }));
+  }
+  function done() {
+    reveal();
+    var p = ascProg(), s = p[b.id] || { box: 0, n: 0 };
+    s.n++; s.box = right === b.domande.length ? Math.min(s.box + 1, 4) : 0;
+    s.due = Date.now() + [1, 3, 7, 21, 60][s.box] * 86400000;
+    p[b.id] = s; ascSaveProg(p);
+    after.appendChild(el('div', { class: 'row' }, [
+      el('button', { class: 'btn', text: 'un\'altra', on: ascNext }),
+      el('button', { class: 'btn ghost', text: 'basta', on: function () { ascAudio(true); openQuiz(); } })]));
+  }
+  b.domande.forEach(function (d) {
+    var wrap = el('div'), opts = d.o.map(function (t, i) { return { t: t, ok: i === d.ok }; });
+    wrap.appendChild(el('div', { class: 'q', text: d.q }));
+    var got = false;
+    shuffled(opts).forEach(function (o) {
+      var bt = el('button', { class: 'opt', text: o.t });
+      bt.onclick = function () {
+        if (got) return; got = true; answered++; if (o.ok) right++;
+        Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function (x) { x.classList.add('done'); });
+        bt.classList.add(o.ok ? 'ok' : 'bad');
+        if (!o.ok) Array.prototype.forEach.call(wrap.querySelectorAll('.opt'), function (x, k) { if (x.textContent === d.o[d.ok]) x.classList.add('ok'); });
+        if (answered === b.domande.length) done();
+      };
+      wrap.appendChild(bt);
+    });
+    qs.appendChild(wrap);
+  });
+  qs.appendChild(el('button', { class: 'link', text: 'Non capisco: mostra il testo', on: function () { if (!revealed) { right = -9; answered = b.domande.length; done(); } } }));
+}
+
 function tab(which) {
   main.classList.toggle('lampo', which === 'quiz' || which === 'lampo');   // Quiz and Lampo: content centered
   document.getElementById('tQuiz').className = which === 'quiz' ? 'on' : '';
+  document.getElementById('tAsc').className = which === 'asc' ? 'on' : '';
+  if (which !== 'asc') { try { ascAudio(true); } catch (e) {} }
     document.getElementById('tSet').className = which === 'set' ? 'on' : '';
   document.getElementById('tMap').className = which === 'map' ? 'on' : '';
   if (which !== 'quiz' && which !== 'lampo') document.getElementById('count').textContent = '';
@@ -1062,10 +1168,11 @@ function showSettings() {
 
 document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tMap').onclick = function () { if (document.getElementById('tMap').className === 'on') openQuiz(); else showMap(); };
+document.getElementById('tAsc').onclick = openAscolto;
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 81, QUIZ_AT = '20:58';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 82, QUIZ_AT = '21:12';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
