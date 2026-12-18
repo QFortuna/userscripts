@@ -61,7 +61,7 @@
   input[type=text], textarea { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font:inherit; }
   input.blank { width:auto; min-width:6em; display:inline-block; padding:2px 8px; }
   textarea { min-height:90px; resize:vertical; }
-  #main.lampo { text-align:center; display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 190px); min-height:calc(100dvh - 190px); }   /* text + button centred vertically too */
+  #main.lampo { text-align:center; display:flex; flex-direction:column; justify-content:center; min-height:calc(100vh - 232px); min-height:calc(100dvh - 232px - env(safe-area-inset-bottom)); }   /* text + button centred vertically too */
   #main.lampo .opt { text-align:center; }
   #main.lampo .row { justify-content:center; }
   .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; align-items:center; }
@@ -1203,7 +1203,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 96;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 97;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
