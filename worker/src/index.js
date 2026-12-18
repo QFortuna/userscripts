@@ -229,6 +229,16 @@ class App {
         const cut = o => { try { const j = JSON.parse(o || 'null'); return j && { day: j.day, done: j.done, i: j.i, tot: j.items ? j.items.length : (j.list ? j.list.length : undefined), ts: j.ts }; } catch (e) { return 'unreadable'; } };
         return { day, storicoOggi: st, ultimiGiorni: ult, quiz_corsa: cut(await this.setting('quiz_corsa')), lampo_corsa: cut(await this.setting('lampo_corsa')) };
       }
+      case 'cercaDomande': { const t = str(d.testo).toLowerCase(); return (await this.all('SELECT id, regola_id, tipo, testo, opzioni, risposte, usata, ultima FROM domande WHERE user_id = ?', this.u)).filter(q => str(q.testo).toLowerCase().includes(t)); }   // read-only: find questions by text
+      case 'togliRisposta': {   // remove one accepted answer from a question (undo of a wrong "Ho ragione io")
+        const q = (await this.all('SELECT * FROM domande WHERE user_id = ? AND id = ?', this.u, str(d.domanda)))[0];
+        if (!q) throw new Error('domanda non trovata');
+        const add = str(d.risposta).trim();
+        if (q.tipo === 'scelta') { const o = parse(q.opzioni, []); o.forEach(x => { if (x.t === add) x.ok = false; }); q.opzioni = JSON.stringify(o); }
+        else q.risposte = JSON.stringify(parse(q.risposte, []).filter(x => x !== add));
+        await this.putQuestion(q).run();
+        return { opzioni: q.opzioni, risposte: q.risposte };
+      }
       case 'conta': {
         const o = {};
         for (const [tab, [t]] of Object.entries(TABLES)) o[tab] = (await this.all('SELECT COUNT(*) n FROM ' + t + (t === 'catalogo' ? '' : ' WHERE user_id = ?'), ...(t === 'catalogo' ? [] : [this.u])))[0].n;

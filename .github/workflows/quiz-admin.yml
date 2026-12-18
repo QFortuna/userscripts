@@ -8,6 +8,10 @@ on:
         description: conta | controllaLessico | leggiNuovi | elenca | programmaStato
         required: true
         default: conta
+      dati:
+        description: 'optional JSON with extra fields, e.g. {"testo":"finestra"} or {"domanda":"Q1","risposta":"..."}'
+        required: false
+        default: '{}'
 
 jobs:
   run:
@@ -19,10 +23,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           QUIZ_TOKEN: ${{ secrets.QUIZ_TOKEN }}
           AZIONE: ${{ github.event.inputs.azione }}
+          DATI: ${{ github.event.inputs.dati }}
         run: |
           SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).result.subdomain))')
           URL="https://quiz.$SUB.workers.dev"
-          BODY=$(node -e 'const b={token:process.env.QUIZ_TOKEN,azione:process.env.AZIONE};console.log(JSON.stringify(b))')
+          BODY=$(node -e 'const b=Object.assign(JSON.parse(process.env.DATI||'{}'),{token:process.env.QUIZ_TOKEN,azione:process.env.AZIONE});console.log(JSON.stringify(b))')
           curl -s --max-time 600 -X POST -H 'content-type: text/plain' --data "$BODY" "$URL" > "$RUNNER_TEMP/out.json"
           echo "$AZIONE -> $URL"
           node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(process.env.RUNNER_TEMP+"/out.json","utf8")),null,1))' | tee -a "$GITHUB_STEP_SUMMARY"
