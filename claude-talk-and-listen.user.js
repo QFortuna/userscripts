@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.95
+// @version      1.96
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -594,14 +594,14 @@
     try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
   }
   const USER_SEL = '[data-testid="user-message"]';
-  let callTimer = 0, callPath = '', callBase = false;
+  let callPath = '', callBase = false, callPending = '';
   const userMsgs = () => [...document.querySelectorAll(USER_SEL)].filter(e => e.isConnected);
+  const recentTyped = [];
   function scanCall() {
-    callTimer = 0;
     if (!quizOn || !document.body) return;
     const list = userMsgs();
     if (callPath !== location.pathname || !callBase) {   // a new chat opened: what is there already is old
-      callPath = location.pathname; callBase = true;
+      callPath = location.pathname; callBase = true; callPending = '';
       const set = loadSent(); list.forEach(e => set.add(hashOf(elementText(e))));
       try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
       return;
@@ -611,21 +611,17 @@
     const text = elementText(last);
     if (!text || text.split(/\s+/).length < 4) return;
     const h = hashOf(text);
-    if (loadSent().has(h)) return;
+    if (loadSent().has(h)) { callPending = ''; return; }
+    if (callPending !== h) { callPending = h; return; }  // the text must stay the same for one more round
+    callPending = '';
     // the same text as a message that was just typed or dictated here (small differences in spaces and marks)
     const n = norm(text);
     if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { rememberSent(text); return; }
     rememberSent(text);
     sendToQuiz(text);
   }
-  const recentTyped = [];
-  const schedCall = () => { clearTimeout(callTimer); callTimer = setTimeout(scanCall, callBase ? 2500 : 5000); };
-  const startCallWatch = () => {
-    if (!document.body) return setTimeout(startCallWatch, 500);
-    new MutationObserver(schedCall).observe(document.body, { childList: true, subtree: true, characterData: true });
-    schedCall();
-  };
-  startCallWatch();
+  // a timer, not a reaction to page changes: the call page changes all the time and would never be quiet
+  setTimeout(() => setInterval(scanCall, 2000), 5000);
 
   function checkGrammar(text) {
     if (!grammarOn && !quizOn) return;
