@@ -1,0 +1,66 @@
+{
+ "id": "P154",
+ "titolo": "Pronomi indefiniti: ciascuno, ognuno, uno, chiunque",
+ "livello": "B2",
+ "idea": "Quattro pronomi che indicano persone non specificate. Una tabella pronome → significato → esempio.",
+ "descrizione": {
+  "nucleo": "Ciascuno e ognuno si riferiscono a ogni persona di un gruppo. Uno è impersonale (Uno non sa mai cosa fare). Chiunque significa qualsiasi persona e vuole il congiuntivo: Chiunque sia, non aprire.",
+  "test": [
+   "Ogni persona del gruppo: ciascuno / ognuno.",
+   "Una persona generica: uno / una.",
+   "Qualunque persona: chiunque + congiuntivo."
+  ],
+  "eccezioni": [
+   "Ciascuno e ognuno si usano solo al singolare."
+  ],
+  "trappole": [
+   "«Ogniuno»: si scrive ognuno.",
+   "«Chiunque è» in scritto si evita: chiunque sia."
+  ],
+  "esempi": [
+   "Ognuno fa quello che vuole.",
+   "Uno non sa mai.",
+   "Chiunque sia, non aprire."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Ciascuno · ognuno · uno · chiunque",
+   "sub": "Persone non precisate."
+  },
+  {
+   "t": "table",
+   "head": [
+    "pronome",
+    "significa",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**ciascuno**",
+     "ogni persona",
+     "**Ciascuno** paga il suo."
+    ],
+    [
+     "**ognuno**",
+     "ogni persona",
+     "**Ognuno** fa quel che vuole."
+    ],
+    [
+     "**uno**",
+     "una persona qualsiasi",
+     "**Uno** non sa mai."
+    ],
+    [
+     "**chiunque**",
+     "qualsiasi persona",
+     "**Chiunque** sia, non aprire."
+    ]
+   ]
+  }
+ ]
+}

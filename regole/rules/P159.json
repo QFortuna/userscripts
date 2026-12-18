@@ -1,0 +1,74 @@
+{
+ "id": "P159",
+ "titolo": "Passivo: essere, venire, andare",
+ "livello": "B2",
+ "idea": "Il passivo sposta l'attenzione dall'agente alla cosa. Tre ausiliari con tre sfumature: essere (stato), venire (evento), andare (obbligo o perdita). Una tabella.",
+ "descrizione": {
+  "nucleo": "Il passivo si forma con essere + participio (+ da + agente): Il ladro è stato arrestato dalla polizia. Con venire si sottolinea l'azione: Il ladro viene arrestato. Con andare si indica dovere o perdita: Il lavoro va fatto, il documento è andato perso.",
+  "test": [
+   "Essere + participio: tutti i tempi: è scelto, è stato scelto.",
+   "Venire + participio: solo tempi semplici: viene scelto.",
+   "Andare + participio: obbligo: va fatto = deve essere fatto.",
+   "L'agente: da + persona: da tutti, dalla polizia."
+  ],
+  "eccezioni": [
+   "Con venire non si usano i tempi composti."
+  ],
+  "trappole": [
+   "«Il ladro è arrestato dalla polizia ieri» → è stato arrestato.",
+   "Il participio concorda: la lettera è stata scritta, i libri sono stati letti."
+  ],
+  "esempi": [
+   "È stato scelto dall'insegnante.",
+   "Il ladro viene arrestato dalla polizia.",
+   "Il lavoro va fatto subito."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Passivo",
+   "sub": "Chi fa passa in fondo."
+  },
+  {
+   "t": "table",
+   "head": [
+    "ausiliare",
+    "senso",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**essere**",
+     "stato",
+     "è stato scelto **dall'insegnante**"
+    ],
+    [
+     "**venire**",
+     "evento",
+     "viene arrestato **dalla polizia**"
+    ],
+    [
+     "**andare**",
+     "obbligo",
+     "va fatto subito"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Il participio concorda**",
+    "la lettera è **scritta** · i libri sono **letti**"
+   ]
+  }
+ ]
+}

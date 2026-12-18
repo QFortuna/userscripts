@@ -1,0 +1,71 @@
+{
+ "id": "P155",
+ "titolo": "I miei, i tuoi, i suoi: i familiari",
+ "livello": "B2",
+ "idea": "Il possessivo plurale maschile da solo vuol dire «la mia famiglia»: i miei = i miei genitori. Una tabella e due frasi.",
+ "descrizione": {
+  "nucleo": "Il pronome possessivo al plurale maschile senza nome indica i familiari, di solito i genitori: Non mi piacciono molto i suoi (= i suoi genitori). I miei abitano a Roma.",
+  "test": [
+   "I miei / i tuoi / i suoi / i nostri / i vostri senza nome = famiglia stretta.",
+   "Il contesto decide: genitori, parenti, anche compagni di squadra."
+  ],
+  "eccezioni": [
+   "Il plurale femminile (le mie) non ha questo senso."
+  ],
+  "trappole": [
+   "«Mie» per i genitori: i miei."
+  ],
+  "esempi": [
+   "I miei abitano a Roma.",
+   "Non mi piacciono molto i suoi.",
+   "Saluta i tuoi!"
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "I miei · i tuoi · i suoi",
+   "sub": "Senza nome = la mia famiglia."
+  },
+  {
+   "t": "table",
+   "head": [
+    "pronome",
+    "significa"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**i miei**",
+     "i miei genitori"
+    ],
+    [
+     "**i tuoi**",
+     "i tuoi genitori"
+    ],
+    [
+     "**i suoi**",
+     "i suoi genitori"
+    ],
+    [
+     "**i nostri**",
+     "i nostri familiari"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "l": [
+    "**I miei** abitano a Roma.",
+    "Saluta **i tuoi**!"
+   ]
+  }
+ ]
+}

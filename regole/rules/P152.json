@@ -1,0 +1,55 @@
+{
+ "id": "P152",
+ "titolo": "Quanto: tutto ciò che",
+ "livello": "B2",
+ "idea": "Quanto come relativo significa «tutto ciò che»: Faccio quanto posso. Una tabella con la sostituzione.",
+ "descrizione": {
+  "nucleo": "Quanto può funzionare da pronome relativo doppio: significa tutto ciò che. Ho fatto quanto potevo. Per quanto mi riguarda (= per ciò che mi riguarda).",
+  "test": [
+   "Posso sostituire con «tutto ciò che»? Allora quanto: quanto basta.",
+   "Espressioni fisse: per quanto mi riguarda, quanto prima, tutto quanto."
+  ],
+  "eccezioni": [
+   "Quanto interrogativo: Quanto costa?"
+  ],
+  "trappole": [
+   "«Per quanto mi riguardi»: per quanto mi riguarda."
+  ],
+  "esempi": [
+   "Ho fatto quanto potevo.",
+   "Per quanto mi riguarda va bene.",
+   "Ti dico quanto so."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Quanto = tutto ciò che",
+   "sub": "Relativo doppio."
+  },
+  {
+   "t": "table",
+   "head": [
+    "con quanto",
+    "= tutto ciò che"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "Faccio **quanto** posso.",
+     "faccio tutto ciò che posso"
+    ],
+    [
+     "Ti dico **quanto** so.",
+     "ti dico tutto ciò che so"
+    ],
+    [
+     "**Per quanto** mi riguarda",
+     "per ciò che mi riguarda"
+    ]
+   ]
+  }
+ ]
+}

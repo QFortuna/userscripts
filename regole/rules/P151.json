@@ -1,0 +1,80 @@
+{
+ "id": "P151",
+ "titolo": "Chi: colui che",
+ "livello": "B2",
+ "idea": "Chi riunisce antecedente e relativo in una sola parola: «aiuto chi ha bisogno» = aiuto le persone che hanno bisogno. Uno schema che scioglie chi in colui che.",
+ "descrizione": {
+  "nucleo": "Chi, pronome relativo doppio, equivale a colui che / colei che / coloro che: Aiuto chi ha bisogno (= aiuto le persone che hanno bisogno). Il verbo che segue è sempre al singolare.",
+  "test": [
+   "Posso sostituire con colui che? Allora chi: Chi dorme non piglia pesci.",
+   "Con le preposizioni: parlo con chi vuoi (= con colui con cui)."
+  ],
+  "eccezioni": [
+   "Nei proverbi e nelle frasi generali: Chi la dura la vince."
+  ],
+  "trappole": [
+   "«Aiuto chi hanno bisogno»: verbo singolare, chi ha bisogno.",
+   "Chi relativo ≠ chi interrogativo: Chi è? (interrogativo)."
+  ],
+  "esempi": [
+   "Aiuto chi ha bisogno.",
+   "Chi dorme non piglia pesci.",
+   "Dico grazie a chi mi aiuta."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Chi = colui che",
+   "sub": "Due parole in una."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Aiuto",
+     "g"
+    ],
+    [
+     "chi",
+     "o"
+    ],
+    [
+     "ha bisogno",
+     "b"
+    ]
+   ],
+   "cap": [
+    "verbo",
+    "= colui che",
+    "singolare"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "b",
+   "l": [
+    "**Chi** dorme non piglia pesci.",
+    "= **colui che** dorme"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "chi hanno bisogno",
+     "chi ha bisogno"
+    ]
+   ]
+  }
+ ]
+}

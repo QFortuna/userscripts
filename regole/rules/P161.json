@@ -1,0 +1,84 @@
+{
+ "id": "P161",
+ "titolo": "Condizionale passato",
+ "livello": "B2",
+ "idea": "Il condizionale passato guarda indietro: un desiderio non realizzato, o un futuro visto dal passato. Due colonne con la forma e l'esempio.",
+ "descrizione": {
+  "nucleo": "Il condizionale passato (avrei / sarei + participio) esprime un desiderio o un'eventualità non realizzata nel passato (Lo avrei voluto incontrare) e il futuro nel passato (Ha detto che sarebbe venuto).",
+  "test": [
+   "Non l'ho fatto, ma volevo: avrei voluto, avrei dovuto.",
+   "Riporto qualcosa che era futuro: Ha detto che sarebbe venuto."
+  ],
+  "eccezioni": [
+   "Con essere il participio concorda: sarei venuto/a, saremmo andati/e."
+  ],
+  "trappole": [
+   "«Ha detto che verrà» è accettabile in presente, ma con un verbo passato: sarebbe venuto."
+  ],
+  "esempi": [
+   "Lo avrei voluto incontrare.",
+   "Ha detto che sarebbe venuto.",
+   "Avrei dovuto studiare di più."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Avrei · sarei + participio",
+   "sub": "Il passato di «vorrei»."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "DESIDERIO MANCATO",
+    "FUTURO NEL PASSATO"
+   ],
+   "l": [
+    [
+     "**avrei** voluto",
+     "**avrei** dovuto studiare"
+    ],
+    [
+     "ha detto che **sarebbe** venuto",
+     "pensavo che **avrebbe** chiamato"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "avere",
+    "essere"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "io",
+     "**avrei** mangiato",
+     "**sarei** andato/a"
+    ],
+    [
+     "lui/lei",
+     "**avrebbe** mangiato",
+     "**sarebbe** andato/a"
+    ],
+    [
+     "loro",
+     "**avrebbero** mangiato",
+     "**sarebbero** andati/e"
+    ]
+   ]
+  }
+ ]
+}
