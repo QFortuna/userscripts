@@ -286,7 +286,7 @@ function show() {
       c.appendChild(el('span', { class: 'c' + t[0], style: 'color:' + t[2] + ';font-weight:600;margin-left:' + (j ? 14 : 0) + 'px' + (cur === t[0] ? ';text-decoration:underline' : ''), title: t[3], text: String(t[1]) }));
     });
   })();
-  var answered = false, given = null, picked = null, hinted = false;
+  var answered = false, given = null, picked = null, hinted = false, wasOk = false;
   var body = el('div');
   var fbBox = el('div');
   var actions = el('div', { class: 'row' });
@@ -305,7 +305,7 @@ function show() {
   }
 
   function verdict(ok, givenText) {
-    answered = true; given = givenText;
+    answered = true; given = givenText; wasOk = ok;
     if (!repeat) { it.voto = ok ? (hinted ? 2 : 3) : 1; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
     if (!ok && !repeat) S.again.push(it);
     var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
@@ -351,11 +351,11 @@ function show() {
     if (schemaBtn) { actions.appendChild(schemaBtn); actions.style.justifyContent = 'space-between'; }   // «ho ragione io» left, «schema» right
     actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
-      call('apiScartaDomanda', [q.id]); advance(false);
+      call('apiScartaDomanda', [q.id]); advance(false, true);
     } }));
     actions2.appendChild(el('button', { class: 'link', text: 'Non era un errore', on: function () {
       if (!confirm('Togliere per sempre questa regola dal quiz?')) return;
-      call('apiStato', [it.regola.id, 'scartata']); it.skip = true; advance(false);
+      call('apiStato', [it.regola.id, 'scartata']); it.skip = true; advance(false, true);
     } }));
     next.focus();
   }
@@ -369,7 +369,7 @@ function show() {
       btn.replaceWith(box);
     }, function (e) { btn.disabled = false; btn.textContent = 'Ho ragione io'; banner('Non riesco a controllare: ' + e.message); });
   }
-  function advance(override) {
+  function advance(override, noUndo) {
     flushPending();
     if (override) {
       if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); S.again.pop(); }
@@ -392,7 +392,14 @@ function show() {
         if (!repeat && !it.skip) call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: 1, aggiungi: '' }]);
       };
       startPending(send, undo);
-    } else send();
+    } else if (noUndo || it.skip) send();
+    else {   // plain «avanti» / «facile»: the save waits a few seconds; a small «annulla» link brings the question back
+      var back = function () {
+        if (!repeat) { it.voto = 0; if (wasOk) S.first--; else { S.wrong.pop(); S.again.pop(); } }
+        S.i--; show();
+      };
+      startPending(send, back, true);
+    }
     S.i++; show();
   }
 
@@ -1228,7 +1235,14 @@ function flushPending() {
   if (!PEND) return;
   var p = PEND; PEND = null; clearTimeout(p.t); p.box.remove(); p.send();
 }
-function startPending(send, undo) {
+function startPending(send, undo, plain) {
+  if (plain) {   // plain text link, centred just above «facile» / «avanti»; fixed, so nothing in the layout moves
+    var lk = el('button', { class: 'link', style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:4px 10px', text: 'annulla',
+      on: function () { var p = PEND; if (!p) return; PEND = null; clearTimeout(p.t); lk.remove(); undo(); } });
+    document.body.appendChild(lk);
+    PEND = { send: send, box: lk, t: setTimeout(flushPending, 6000) };
+    return;
+  }
   var box = el('div', { style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:5;background:#222;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 2px 10px #0006' }, [
     el('span', { text: 'Risposta accettata' }),
     el('button', { class: 'btn ghost', style: 'color:#8ab4ff;border:0;padding:0 4px', text: 'annulla', on: function () { var p = PEND; if (!p) return; PEND = null; clearTimeout(p.t); box.remove(); undo(); } })]);
@@ -1236,7 +1250,7 @@ function startPending(send, undo) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 98;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 99;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
