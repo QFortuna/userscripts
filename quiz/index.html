@@ -295,7 +295,7 @@ function show() {
   main.style.position = 'relative'; main.style.paddingBottom = '46px';   // room for the two small links pinned to the bottom corners of the card
   actions2.style.cssText = 'position:absolute;left:16px;right:16px;bottom:10px;margin:0;justify-content:space-between;flex-wrap:nowrap';
   var fixNext = null, fixEasy = null, schemaBtn = null;
-  if (q.tipo === 'scelta') {   // fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
+  {   // all question types: fixed «Avanti» above the tab bar, like in NotebookLM: it never moves
     fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
     fixNext.disabled = true;
     fixEasy = el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi', on: function () { it.voto = 4; advance(false); } });
@@ -342,13 +342,20 @@ function show() {
     fbBox.appendChild(fb);
     actions.innerHTML = '';
     var next;
-    if (fixNext) { next = fixNext; next.disabled = false; }   // choices: «Avanti» is fixed in place, only enabled now
-    else { next = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } }); actions.appendChild(next); }
-    if (fixEasy) { if (ok && !repeat && !hinted) fixEasy.disabled = false; }
-    else if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
-      on: function () { it.voto = 4; advance(false); } }));
-    if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function (ev) { claim(ev.currentTarget); } }));
-    if (schemaBtn) { actions.appendChild(schemaBtn); actions.style.justifyContent = 'space-between'; }   // «ho ragione io» left, «schema» right
+    if (!fixNext) {   // every question type: the same fixed bottom line, «facile» / «ho ragione io» left, «avanti» right
+      fixNext = el('button', { class: 'btn', text: 'Avanti', on: function () { advance(false); } });
+      fixEasy = el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi', on: function () { it.voto = 4; advance(false); } });
+      main.appendChild(el('div', { class: 'fixbar' }, [fixEasy, fixNext]));
+      document.getElementById('below').style.paddingBottom = '70px';
+    }
+    next = fixNext; next.disabled = false;
+    fixEasy.disabled = true;
+    if (ok && !repeat && !hinted) fixEasy.disabled = false;
+    else if (!ok && given) {   // wrong answer: «ho ragione io» takes the place of «facile»
+      fixEasy.textContent = 'Ho ragione io'; fixEasy.title = ''; fixEasy.disabled = false;
+      fixEasy.onclick = function () { claim(fixEasy); };
+    }
+    if (schemaBtn) actions.appendChild(schemaBtn);
     actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
       call('apiScartaDomanda', [q.id]); advance(false, true);
@@ -366,7 +373,7 @@ function show() {
     api('verificaRisposta', { domanda: q.id, risposta: given }).then(function (r) {
       if (r && r.ok) return advance(true);
       var box = el('div', { class: 'dim', style: 'margin-top:8px', text: 'No, la tua risposta non va bene.' + (r && r.spiegazione ? ' ' + r.spiegazione : '') });
-      btn.replaceWith(box);
+      btn.textContent = 'Ho ragione io'; fbBox.appendChild(box);   // the button stays where it is (disabled)
     }, function (e) { btn.disabled = false; btn.textContent = 'Ho ragione io'; banner('Non riesco a controllare: ' + e.message); });
   }
   function advance(override, noUndo) {
@@ -1257,7 +1264,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 100;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 101;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
