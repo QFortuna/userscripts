@@ -233,9 +233,15 @@ class Svg:
         lh = size + 10
         # column widths by longest cell word/line
         need = [max(wid(re.sub(r'\*\*|\{[aonrgk]\||\}', '', str(r[i])), size, True) for r in ([b['head']] + b['rows'])) + 28 for i in range(cols)]
-        shr = [min(n, CW * 0.6) for n in need]
-        tot = sum(shr)
-        ws = [CW * s / tot for s in shr] if tot > CW else [s + (CW - tot) / cols for s in shr]
+        strip = lambda t: re.sub(r'\*\*|\{[aonrgk]\||\}', '', str(t))
+        minw = [max(max(wid(w, size, True) for w in strip(r[i]).split()) for r in ([b['head']] + b['rows'])) + 26 for i in range(cols)]
+        if sum(need) <= CW:
+            ws = [n + (CW - sum(need)) / cols for n in need]
+        else:
+            rest = CW - sum(minw)
+            extra = [max(0, n - m) for n, m in zip(need, minw)]
+            te = sum(extra) or 1
+            ws = [m + rest * e / te for m, e in zip(minw, extra)]
         rows = [b['head']] + b['rows']
         ytop = self.y
         for ri, r in enumerate(rows):
@@ -258,9 +264,14 @@ class Svg:
             wg = wid(re.sub(r'\*\*|\{.\||\}', '', good), size, True) + 36
             aw = 70
             tot = wb + aw + wg
-            if tot > CW:
-                f = CW / tot
-                wb, aw, wg = wb * f, aw * f, wg * f
+            if tot > CW:   # too long for one row: stack, bad on top (crossed), good below
+                hb = self.box_lines(self.y, 'r', [bad], 28, 38)
+                self.line(M + 24, self.y + hb / 2, W - M - 24, self.y + hb / 2, 3, False, '#b3261e')
+                self.y += hb
+                self.line(W / 2, self.y + 2, W / 2, self.y + 34, 4, True)
+                self.y += 36
+                self.y += self.box_lines(self.y, 'g', ['**' + good + '**'], 28, 38) + 14
+                continue
             x = M + (CW - (wb + aw + wg)) / 2
             h = 66
             self.rect(x, self.y, wb, h, 'r')

@@ -1,0 +1,18 @@
+{"id":"R0014","titolo":"A + infinito (iniziare, riuscire, provare, continuare)","livello":"B1",
+"idea":"Coppie opposte inizio/fine dove la preposizione cambia (iniziare A, finire DI): la logica che si ricorda è «l'inizio vuole a, la fine vuole di».",
+"descrizione":{
+"nucleo":"Dopo iniziare, riuscire, provare e continuare l'infinito vuole a: ho iniziato a ballare, riesco a farlo. Il contrasto con di si ricorda a coppie: l'inizio vuole a, la fine vuole di.",
+"test":["Inizio, continuazione o ripetizione? A: iniziare a, cominciare a, continuare a, ricominciare a, mettersi a, tornare a.","Riuscita o apprendimento? A: riuscire a, provare a, imparare a, fare fatica a, essere pronto a.","Movimento o scopo? A: andare a, venire a, passare a, aiutare a, abituarsi a.","Fine, tentativo-intenzione, decisione? Di: finire di, smettere di, cercare di, decidere di."],
+"eccezioni":["Provare a vuol dire fare un tentativo concreto, cercare di vuol dire sforzarsi: provo a capire, cerco di capire.","Dopo dovere, potere, volere, sapere non c'è preposizione."],
+"trappole":["Non si dice «ho iniziato ballare» né «riesco fare»: serve a.","Finire e smettere non seguono la coppia con iniziare: iniziare a, ma finire di."],
+"esempi":["Ho iniziato a ballare tre anni fa.","Non riesco a dormire.","Continuo a studiare italiano ogni giorno.","Prova a chiamarlo: forse risponde."],
+"nota":"Elenco dei verbi più comuni da Serianni e dalle grammatiche scolastiche; scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"Verbo + A + infinito","sub":"L'inizio vuole a, la fine vuole di."},
+{"t":"frame","s":[["Ho iniziato","b"],["a","o"],["ballare","g"]],"cap":["verbo","sempre a","infinito"]},
+{"t":"swap","bad":"ho iniziato ballare","good":"ho iniziato a ballare"},
+{"t":"gap","n":16},
+{"t":"table","head":["a","di"],"c":"b","hc":"p","rows":[["**iniziare** a","**finire** di"],["**continuare** a","**smettere** di"],["**riuscire** a","**cercare** di"],["**provare** a","**decidere** di"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Provare a = fare un tentativo.","Cercare di = sforzarsi."]}
+]}

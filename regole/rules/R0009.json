@@ -1,0 +1,23 @@
+{"id":"R0009","titolo":"Ho un / una (non «ce l'ho un»)","livello":"A2",
+"idea":"«Ce l'ho» sostituisce un nome già detto: lo mostro come domanda-e-risposta in due caselle e poi la versione sbagliata barrata, perché l'errore è usare ce l'ho dove il nome è ancora da dire.",
+"descrizione":{
+"nucleo":"Per dire che si ha qualcosa basta ho: ho un appuntamento, ho un libro. Ce l'ho si usa solo quando l'oggetto è già stato nominato e non si ripete.",
+"test":["Stai presentando una cosa nuova? Ho + nome: domani ho un appuntamento.","La cosa è già stata nominata e rispondi? Ce l'ho, senza nome dopo: Hai la patente? Sì, ce l'ho.","Dopo ce l'ho non c'è un nome nuovo con un/una."],
+"eccezioni":["Nel parlato molto colloquiale si sente ce l'ho un amico che…: nello scritto e nel parlato curato non va usato.","Ce l'ho vale per cose singolari femminili e maschili (l = lo, la); con il plurale diventa ce li ho, ce le ho."],
+"trappole":["Ce l'ho non può stare davanti a un nome con articolo indeterminativo: «ce l'ho un libro» → ho un libro.","Alla domanda «Hai la macchina?» si risponde «Sì, ce l'ho», non soltanto «Sì, ho»."],
+"esempi":["Domani ho un appuntamento con lo psichiatra.","Ho un libro interessante da leggere.","Hai la patente? Sì, ce l'ho.","Hai i biglietti? Sì, ce li ho."],
+"nota":"Regola d'uso corrente; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Ho un… o ce l'ho?","sub":"Ce l'ho sostituisce un nome già detto."},
+{"t":"swap","bad":"ce l'ho un libro","good":"ho un libro"},
+{"t":"gap","n":20},
+{"t":"h","x":"Cosa nuova → ho + nome"},
+{"t":"frame","s":[["Domani ho","b"],["un","o"],["appuntamento","g"]]},
+{"t":"gap","n":18},
+{"t":"h","x":"Cosa già detta → ce l'ho"},
+{"t":"card","c":"p","l":["Hai la patente?"]},
+{"t":"arrow","n":34},
+{"t":"card","c":"g","l":["Sì, **ce l'ho**.","(ce l'ho = ho la patente)"]},
+{"t":"gap","n":18},
+{"t":"card","c":"o","l":["**Trappola**","Dopo «ce l'ho» non si mette un nome nuovo.","«Ce l'ho un…» solo parlato molto colloquiale."]}
+]}
