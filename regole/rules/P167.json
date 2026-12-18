@@ -1,0 +1,63 @@
+{
+ "id": "P167",
+ "titolo": "Finali: perché, affinché + congiuntivo",
+ "livello": "B2",
+ "idea": "Lo scopo con soggetti diversi: perché/affinché + congiuntivo. Stesso soggetto: per + infinito. Un confronto a due colonne.",
+ "descrizione": {
+  "nucleo": "Perché e affinché possono introdurre uno scopo con il congiuntivo: Parlo lentamente perché tu possa capire meglio. Se il soggetto è lo stesso si usa per + infinito (P028).",
+  "test": [
+   "Stesso soggetto: per + infinito.",
+   "Soggetto diverso: perché / affinché + congiuntivo."
+  ],
+  "eccezioni": [
+   "Perché è causale con l'indicativo: Studio perché mi piace."
+  ],
+  "trappole": [
+   "«Perché puoi capire» (scopo) → perché tu possa capire."
+  ],
+  "esempi": [
+   "Parlo lentamente perché tu possa capire.",
+   "Te lo dico affinché tu sappia."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Perché · affinché",
+   "sub": "Per cosa lo faccio?"
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "STESSO SOGGETTO",
+    "SOGGETTO DIVERSO"
+   ],
+   "l": [
+    [
+     "**per** capire"
+    ],
+    [
+     "**perché** tu **possa** capire",
+     "**affinché** tu **sappia**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Perché causale: indicativo**",
+    "Studio perché mi **piace**."
+   ]
+  }
+ ]
+}

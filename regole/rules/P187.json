@@ -1,0 +1,59 @@
+{
+ "id": "P187",
+ "titolo": "Tra / fra: relazione",
+ "livello": "B2",
+ "idea": "Tra e fra dicono il rapporto che unisce persone o cose: i rapporti tra le persone. Un confronto con la compagnia (P127).",
+ "descrizione": {
+  "nucleo": "Tra/fra indicano relazione: i rapporti tra le persone, la differenza fra A e B, la discussione tra amici.",
+  "test": [
+   "Tra + due o più termini: tra Luca e Anna.",
+   "Relazione: rapporto, differenza, scelta, accordo + tra."
+  ],
+  "eccezioni": [
+   "Tra e fra si scambiano per suono."
+  ],
+  "trappole": [
+   "«Differenza di A e B» → differenza tra A e B."
+  ],
+  "esempi": [
+   "I rapporti tra le persone.",
+   "La differenza fra i due.",
+   "Una scelta tra due opzioni."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Tra / fra",
+   "sub": "Il rapporto tra due o più."
+  },
+  {
+   "t": "table",
+   "head": [
+    "nome",
+    "+ tra"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "rapporto",
+     "tra le persone"
+    ],
+    [
+     "differenza",
+     "**fra** i due"
+    ],
+    [
+     "scelta",
+     "**tra** due opzioni"
+    ],
+    [
+     "accordo",
+     "**tra** noi"
+    ]
+   ]
+  }
+ ]
+}

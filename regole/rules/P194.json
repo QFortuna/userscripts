@@ -1,0 +1,60 @@
+{
+ "id": "P194",
+ "titolo": "Aggettivo prima o dopo il nome",
+ "livello": "B2",
+ "idea": "La posizione dell'aggettivo cambia il significato: un buon amico (gentile) ≠ un amico buono. Una tabella con coppie di significati.",
+ "descrizione": {
+  "nucleo": "Alcuni aggettivi cambiano significato secondo la posizione: prima del nome hanno un senso figurato o soggettivo, dopo il nome un senso concreto. Un buon amico (affidabile), un amico buono (di buon carattere); un pover'uomo (da compatire), un uomo povero (senza soldi).",
+  "test": [
+   "Prima: valutazione personale: un grande uomo.",
+   "Dopo: caratteristica oggettiva: un uomo grande (alto)."
+  ],
+  "eccezioni": [
+   "Alcuni cambiano poco o nulla: una bella casa / una casa bella."
+  ],
+  "trappole": [
+   "«Un amico vecchio» ≠ «un vecchio amico» (di lunga data)."
+  ],
+  "esempi": [
+   "Un buon amico.",
+   "Un amico buono.",
+   "Un pover'uomo.",
+   "Un uomo povero."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Prima o dopo?",
+   "sub": "Il significato cambia."
+  },
+  {
+   "t": "table",
+   "head": [
+    "prima",
+    "dopo"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "un **buon** amico (affidabile)",
+     "un amico **buono** (gentile)"
+    ],
+    [
+     "un **pover'**uomo (da compatire)",
+     "un uomo **povero** (senza soldi)"
+    ],
+    [
+     "un **vecchio** amico (di lunga data)",
+     "un amico **vecchio** (anziano)"
+    ],
+    [
+     "un **grande** uomo (importante)",
+     "un uomo **grande** (alto)"
+    ]
+   ]
+  }
+ ]
+}

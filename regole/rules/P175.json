@@ -1,0 +1,54 @@
+{
+ "id": "P175",
+ "titolo": "Infinito come nome",
+ "livello": "B2",
+ "idea": "L'infinito può fare da soggetto o da nome, con o senza articolo. Una tabella con le forme e un'avvertenza sul registro.",
+ "descrizione": {
+  "nucleo": "L'infinito presente può funzionare da nome: Non dimenticare il passato è un dovere. Con l'articolo diventa un vero sostantivo: il passare del tempo, il mangiare.",
+  "test": [
+   "Soggetto: Dormire è importante.",
+   "Con articolo: il vivere, il leggere, il sapere.",
+   "Dopo preposizione: con il passare del tempo."
+  ],
+  "eccezioni": [
+   "Alcuni infiniti sono nomi a pieno titolo: il dovere, il piacere, il sapere."
+  ],
+  "trappole": [
+   "Troppi «il fare» in scritto suonano burocratici."
+  ],
+  "esempi": [
+   "Dormire è importante.",
+   "Non dimenticare il passato è un dovere.",
+   "Con il passare del tempo."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "L'infinito come nome",
+   "sub": "Soggetto o sostantivo."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "SENZA ARTICOLO",
+    "CON ARTICOLO"
+   ],
+   "l": [
+    [
+     "**Dormire** è importante.",
+     "**Leggere** è bello."
+    ],
+    [
+     "il **passare** del tempo",
+     "il **vivere** sano"
+    ]
+   ]
+  }
+ ]
+}

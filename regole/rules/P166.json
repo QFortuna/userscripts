@@ -1,0 +1,65 @@
+{
+ "id": "P166",
+ "titolo": "A meno che (non) + congiuntivo",
+ "livello": "B2",
+ "idea": "A meno che introduce un'eccezione che bloccherebbe l'azione principale. Uno schema con la frase base e la frase eccezione.",
+ "descrizione": {
+  "nucleo": "A meno che (non) presenta una condizione che impedirebbe l'azione e vuole il congiuntivo: Vengo con voi a meno che io non faccia tardi al lavoro. Il non è facoltativo.",
+  "test": [
+   "Faccio X, tranne se Y: X a meno che (non) Y.",
+   "Con soggetto diverso o uguale: congiuntivo."
+  ],
+  "eccezioni": [
+   "Il non è il «non» pleonastico: non nega, serve solo da rinforzo."
+  ],
+  "trappole": [
+   "«A meno che faccio» → a meno che faccia."
+  ],
+  "esempi": [
+   "Vengo a meno che non faccia tardi.",
+   "Esco a meno che piova."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "A meno che",
+   "sub": "L'unica eccezione."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Vengo",
+     "g"
+    ],
+    [
+     "a meno che (non)",
+     "o"
+    ],
+    [
+     "faccia tardi",
+     "r"
+    ]
+   ],
+   "cap": [
+    "faccio",
+    "eccetto se",
+    "ostacolo"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**a meno che + congiuntivo**",
+    "il **non** è facoltativo"
+   ]
+  }
+ ]
+}

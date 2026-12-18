@@ -1,0 +1,79 @@
+{
+ "id": "P170",
+ "titolo": "Congiuntivo trapassato",
+ "livello": "B2",
+ "idea": "Il congiuntivo trapassato (avessi, fossi + participio) è il passato del passato dopo un principale al passato. Una tabella e due esempi.",
+ "descrizione": {
+  "nucleo": "Il congiuntivo trapassato si forma con avessi / fossi + participio e indica un'azione anteriore a quella del verbo principale al passato: Pensavo che non avesse funzionato.",
+  "test": [
+   "Avere: avessi, avessi, avesse, avessimo, aveste, avessero.",
+   "Essere: fossi, fossi, fosse, fossimo, foste, fossero."
+  ],
+  "eccezioni": [
+   "Usato anche nel periodo ipotetico dell'irrealtà: Se avessi studiato…"
+  ],
+  "trappole": [
+   "«Pensavo che aveva» → pensavo che avesse."
+  ],
+  "esempi": [
+   "Pensavo che non avesse funzionato.",
+   "Credevo che fosse già partito."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Congiuntivo trapassato",
+   "sub": "Avessi / fossi + participio."
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "avere",
+    "essere"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "io/tu",
+     "**avessi** mangiato",
+     "**fossi** partito/a"
+    ],
+    [
+     "lui/lei",
+     "**avesse** mangiato",
+     "**fosse** partito/a"
+    ],
+    [
+     "noi",
+     "**avessimo** mangiato",
+     "**fossimo** partiti/e"
+    ],
+    [
+     "voi",
+     "**aveste** mangiato",
+     "**foste** partiti/e"
+    ],
+    [
+     "loro",
+     "**avessero** mangiato",
+     "**fossero** partiti/e"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "l": [
+    "Pensavo che **fosse** già **partito**."
+   ]
+  }
+ ]
+}

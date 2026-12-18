@@ -1,0 +1,73 @@
+{
+ "id": "P180",
+ "titolo": "Nonostante, attraverso, contro, eccetto, entro",
+ "livello": "B2",
+ "idea": "Cinque preposizioni meno comuni, ognuna con la sua domanda: nonostante (ostacolo), attraverso (passaggio), contro (opposizione), eccetto (esclusione), entro (limite di tempo).",
+ "descrizione": {
+  "nucleo": "Altre preposizioni semplici: nonostante (malgrado), attraverso (da una parte all'altra), contro (opposizione), eccetto (tranne), entro (non oltre un limite di tempo).",
+  "test": [
+   "Nonostante + nome: nonostante la pioggia.",
+   "Attraverso + nome: attraverso la città.",
+   "Contro + nome o pronome: contro il muro, contro di me.",
+   "Eccetto + nome: tutti eccetto Luca.",
+   "Entro + data o tempo: entro venerdì, entro due ore."
+  ],
+  "eccezioni": [
+   "Entro non indica durata: entro due ore (non oltre) ≠ in due ore (durata)."
+  ],
+  "trappole": [
+   "«Entro di due ore» → entro due ore."
+  ],
+  "esempi": [
+   "Esco nonostante la pioggia.",
+   "Passo attraverso il parco.",
+   "Tutti eccetto Luca.",
+   "Consegna entro venerdì."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Preposizioni meno comuni",
+   "sub": "Cinque modi di legare."
+  },
+  {
+   "t": "table",
+   "head": [
+    "prep.",
+    "significa",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**nonostante**",
+     "malgrado",
+     "**nonostante** la pioggia"
+    ],
+    [
+     "**attraverso**",
+     "da parte a parte",
+     "**attraverso** il parco"
+    ],
+    [
+     "**contro**",
+     "opposizione",
+     "**contro** il muro"
+    ],
+    [
+     "**eccetto**",
+     "tranne",
+     "tutti **eccetto** Luca"
+    ],
+    [
+     "**entro**",
+     "non oltre",
+     "**entro** venerdì"
+    ]
+   ]
+  }
+ ]
+}

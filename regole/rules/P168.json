@@ -1,0 +1,55 @@
+{
+ "id": "P168",
+ "titolo": "Come se + congiuntivo",
+ "livello": "B2",
+ "idea": "Come se descrive un'ipotesi irreale e vuole sempre il congiuntivo imperfetto o trapassato. Una tabella con le due scelte.",
+ "descrizione": {
+  "nucleo": "Come se introduce un paragone irreale e vuole il congiuntivo imperfetto (contemporaneo) o trapassato (anteriore): Mi trattava come se fossi suo figlio. Faceva come se non avesse capito.",
+  "test": [
+   "Contemporaneo: come se + imperfetto: come se fosse.",
+   "Anteriore: come se + trapassato: come se avesse capito.",
+   "Non si usa il presente."
+  ],
+  "eccezioni": [
+   "Con il condizionale: come se sarebbe è errore."
+  ],
+  "trappole": [
+   "«Come se è» → come se fosse."
+  ],
+  "esempi": [
+   "Mi tratta come se fossi suo figlio.",
+   "Parla come se sapesse tutto.",
+   "Fa come se non avesse sentito."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Come se",
+   "sub": "Sempre l'irreale."
+  },
+  {
+   "t": "table",
+   "head": [
+    "momento",
+    "tempo",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "stesso",
+     "imperfetto",
+     "come se **fosse** mio figlio"
+    ],
+    [
+     "prima",
+     "trapassato",
+     "come se **avesse capito**"
+    ]
+   ]
+  }
+ ]
+}

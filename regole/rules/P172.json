@@ -1,0 +1,92 @@
+{
+ "id": "P172",
+ "titolo": "Gerundio presente",
+ "livello": "B2",
+ "idea": "Il gerundio presente dice «mentre», «come» o «perché» con una sola parola. Una tabella con le tre funzioni e le terminazioni -ando / -endo.",
+ "descrizione": {
+  "nucleo": "Il gerundio presente (-ando per -are, -endo per -ere e -ire) ha valore di tempo (L'ho incontrato camminando), di modo (ha passato la serata leggendo) o di causa (essendo in due…).",
+  "test": [
+   "Tempo: contemporaneo = mentre.",
+   "Modo: come, in che modo.",
+   "Causa: perché.",
+   "Stesso soggetto della principale."
+  ],
+  "eccezioni": [
+   "Irregolari: fare facendo, dire dicendo, bere bevendo, porre ponendo."
+  ],
+  "trappole": [
+   "«Camminando» con soggetto diverso è errato: Mentre io camminavo, lui…"
+  ],
+  "esempi": [
+   "L'ho incontrato camminando.",
+   "Ha passato la serata leggendo.",
+   "Essendo in due, abbiamo diviso il conto."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Gerundio presente",
+   "sub": "-ando · -endo"
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "-are",
+    "-ere",
+    "-ire"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "gerundio",
+     "parl**ando**",
+     "prend**endo**",
+     "dorm**endo**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "table",
+   "head": [
+    "valore",
+    "esempio"
+   ],
+   "c": "g",
+   "hc": "p",
+   "rows": [
+    [
+     "tempo",
+     "L'ho incontrato **camminando**."
+    ],
+    [
+     "modo",
+     "Ha passato la serata **leggendo**."
+    ],
+    [
+     "causa",
+     "**Essendo** in due, dividiamo."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Irregolari**",
+    "facendo · dicendo · bevendo"
+   ]
+  }
+ ]
+}

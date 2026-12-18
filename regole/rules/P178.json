@@ -1,0 +1,54 @@
+{
+ "id": "P178",
+ "titolo": "Participio come aggettivo e come tempo",
+ "livello": "B2",
+ "idea": "Il participio passato fa due altre cose oltre al passato prossimo: aggettivo (una situazione voluta) e tempo assoluto (fatta la spesa, sono tornato). Due colonne.",
+ "descrizione": {
+  "nucleo": "Il participio passato può funzionare da aggettivo: una situazione voluta, un libro letto. Può anche introdurre una frase temporale assoluta: Fatta la spesa, sono tornato a casa.",
+  "test": [
+   "Aggettivo: concorda con il nome: una porta chiusa.",
+   "Assoluto: participio + nome (concorda): Finita la lezione, usciamo.",
+   "Equivale a «dopo che»: dopo che ho fatto la spesa."
+  ],
+  "eccezioni": [
+   "Il nome nel participio assoluto non è il soggetto della principale."
+  ],
+  "trappole": [
+   "«Fatto la spesa» senza concordanza: fatta la spesa."
+  ],
+  "esempi": [
+   "Una situazione voluta.",
+   "Fatta la spesa, sono tornato a casa.",
+   "Finita la lezione, usciamo."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Participio",
+   "sub": "Aggettivo o «dopo che»."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "AGGETTIVO",
+    "TEMPO"
+   ],
+   "l": [
+    [
+     "una porta **chiusa**",
+     "una situazione **voluta**"
+    ],
+    [
+     "**Fatta** la spesa, torno",
+     "**Finita** la lezione, usciamo"
+    ]
+   ]
+  }
+ ]
+}

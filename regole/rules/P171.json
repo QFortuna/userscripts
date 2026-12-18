@@ -1,0 +1,73 @@
+{
+ "id": "P171",
+ "titolo": "Gerundio passato",
+ "livello": "B2",
+ "idea": "Il gerundio passato (avendo / essendo + participio) mette un'azione prima dell'altra: causa o tempo. Una frase con due slot e le due funzioni.",
+ "descrizione": {
+  "nucleo": "Il gerundio passato (avendo / essendo + participio) indica un'azione conclusa prima della principale, con valore di tempo o di causa: Avendo finito il lavoro, posso andarmene. Essendo arrivato tardi, non ho trovato posto.",
+  "test": [
+   "Stesso soggetto nelle due parti.",
+   "Equivale a «dopo che» (tempo) o «perché» (causa)."
+  ],
+  "eccezioni": [
+   "Con i pronomi: avendolo visto, essendosi alzato."
+  ],
+  "trappole": [
+   "«Avendo finito» ≠ «finendo»: il primo è anteriore, il secondo contemporaneo."
+  ],
+  "esempi": [
+   "Avendo finito il lavoro, posso andarmene.",
+   "Essendo arrivato tardi, non ho trovato posto."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Avendo · essendo + participio",
+   "sub": "Prima di un'altra azione."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Avendo finito",
+     "b"
+    ],
+    [
+     "posso andarmene",
+     "g"
+    ]
+   ],
+   "cap": [
+    "prima",
+    "poi"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "TEMPO",
+    "CAUSA"
+   ],
+   "l": [
+    [
+     "**Avendo finito**, esco",
+     "(dopo che ho finito)"
+    ],
+    [
+     "**Essendo arrivato** tardi, non ho posto",
+     "(perché sono arrivato tardi)"
+    ]
+   ]
+  }
+ ]
+}
