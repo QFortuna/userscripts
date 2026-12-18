@@ -1,0 +1,17 @@
+{"id":"R0033","titolo":"C'è / ci sono (non «si trova») per dire che qualcosa esiste","livello":"B1",
+"idea":"Due colonne di funzione (presentare qualcosa di nuovo / dire dove sta qualcosa di noto): l'errore usa si trova per presentare, e la divisione in due funzioni lo spiega.",
+"descrizione":{
+"nucleo":"Per dire che qualcosa esiste o per presentarlo si usa c'è o ci sono. Si trova indica dove sta una cosa già nota: il museo si trova in centro.",
+"test":["Stai presentando qualcosa di nuovo o dicendo che esiste? C'è, ci sono: nella stanza c'è una scrivania; ci sono due momenti rischiosi.","Stai dicendo dove sta una cosa già nota? Si trova, è: la banca si trova in via Roma; dov'è la banca?","Il verbo concorda con la cosa che c'è: c'è un libro, ci sono due libri."],
+"eccezioni":["Si trovano due nomi può avere un valore diverso: si trovano per caso (= capitano).","In registri formali si trova è usato anche per presentare: nel testo si trovano due errori; nel parlato si preferisce ci sono."],
+"trappole":["«Si trovano due momenti rischiosi» suona come un testo scritto formale: ci sono due momenti rischiosi.","«Nella stanza si trova una quantità» → nella stanza c'è una quantità."],
+"esempi":["Ci sono due momenti molto rischiosi.","Nella stanza c'è una quantità di libri.","Il museo si trova in centro.","Dov'è la stazione?"],
+"nota":"Uso corrente; scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"C'è o si trova?","sub":"Presentare o localizzare."},
+{"t":"swap","p":[["si trovano due momenti","ci sono due momenti"],["si trova una quantità","c'è una quantità"]]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","b"],"h":["COSA NUOVA → c'è","COSA NOTA → dove sta"],"l":[["c'è una scrivania","ci sono due libri","c'era un cane"],["il museo si trova in centro","la banca è in via Roma","dov'è la stazione?"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Si trova non presenta: dice dove sta."]}
+]}

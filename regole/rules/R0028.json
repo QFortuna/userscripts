@@ -1,0 +1,21 @@
+{"id":"R0028","titolo":"A lei piace (non «lei piace»)","livello":"A2",
+"idea":"Una frase-stampo con i tre ruoli di piacere (a CHI · piace · COSA) e un aiuto dalla lingua madre: l'ucraino «мені подобається» ha la stessa struttura, quindi l'errore sparisce se si pensa alla propria lingua.",
+"descrizione":{
+"nucleo":"Piacere non funziona come «любити/to like»: la persona a cui piace qualcosa è all'indiretto (a lei, le, mi, ti), e quello che piace è il soggetto: A lei piace interrompere. Ha la stessa struttura di «мені подобається».",
+"test":["Chi prova il gusto? A + persona o pronome indiretto: a lei, a Paolo, le, gli, mi, ti, ci, vi.","Che cosa piace? È il soggetto: piace + singolare o infinito (mi piace il caffè, mi piace leggere); piacciono + plurale (mi piacciono i libri).","Costruisci: [a chi] piace/piacciono [cosa]: a Maria piace il caffè."],
+"eccezioni":["Il pronome indiretto ha forma breve (mi, ti, gli, le, ci, vi) e forma con a (a me, a te, a lui, a lei, a noi, a voi, a loro): a lei piace = le piace.","Lei piace (senza a) vuol dire che lei piace a qualcun altro: Lei piace a Paolo."],
+"trappole":["«Lei piace interrompere» è sbagliato: a lei piace interrompere.","Con i verbi come piacere (mancare, servire, bastare, dispiacere) l'ordine è lo stesso."],
+"esempi":["A lei piace interrompere gli altri.","Mi piace leggere.","Ai bambini piacciono i giochi.","Lei piace a tutti (tutti la trovano simpatica)."],
+"nota":"Regola standard (Serianni); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Piacere","sub":"Come «мені подобається»."},
+{"t":"swap","bad":"lei piace interrompere","good":"a lei piace interrompere"},
+{"t":"gap","n":14},
+{"t":"frame","s":[["A lei","b"],["piace","o"],["leggere","g"]],"cap":["a chi","piace","cosa"],"size":32},
+{"t":"gap","n":8},
+{"t":"frame","s":[["Mi","b"],["piacciono","o"],["i libri","g"]],"cap":["a me","piacciono","cosa (plurale)"],"size":32},
+{"t":"gap","n":8},
+{"t":"card","c":"p","l":["**Мені подобається кава**","mi piace il caffè","(тобі → ti · їй → le · нам → ci)"]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","«Lei piace» = qualcuno la trova piacevole.","Per dire che a lei piace serve **a lei** o **le**."]}
+]}

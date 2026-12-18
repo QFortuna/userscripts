@@ -1,0 +1,19 @@
+{"id":"R0032","titolo":"Tutto quello che (non «tutto che»)","livello":"B1",
+"idea":"Un solo stampo con quattro caselle (tutto · quello · che · frase): l'errore è saltare la casella «quello», perché in altre lingue «tutto che» funziona; la scheda mostra che «che» da solo non basta.",
+"descrizione":{
+"nucleo":"Per dire «tutto ciò che» servono tre parole: tutto quello che, tutto ciò che. Che da solo non può seguire tutto perché il relativo ha bisogno di quello o ciò.",
+"test":["Parli di cose? Tutto quello che o tutto ciò che: faccio tutto quello che mi pesa.","Parli di persone? Tutti quelli che o tutti coloro che: tutti quelli che mi conoscono.","Vuoi dire «qualunque cosa»? Qualsiasi cosa, tutto quanto: faccio qualsiasi cosa."],
+"eccezioni":["Tutto ciò che è più formale; tutto quanto si usa in registro più alto.","Senza che: faccio tutto = faccio ogni cosa, è una frase intera."],
+"trappole":["«Tutto che» non esiste: serve quello o ciò prima di che.","Tutto quello che vuole il verbo al singolare o al plurale a seconda: tutto quello che faccio, tutte quelle che faccio."],
+"esempi":["Io faccio tutto quello che mi pesa.","Tutto ciò che dici è vero.","Tutti quelli che lo conoscono lo amano.","Faccio qualsiasi cosa."],
+"nota":"Regola standard; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Tutto quello che","sub":"Quattro caselle, non tre."},
+{"t":"swap","bad":"tutto che mi pesa","good":"tutto quello che mi pesa"},
+{"t":"gap","n":14},
+{"t":"frame","s":[["tutto","b"],["quello","o"],["che","p"],["mi pesa","g"]],"cap":["1","2 serve!","3","4"],"size":28},
+{"t":"gap","n":10},
+{"t":"table","head":["cose","persone"],"c":"b","hc":"p","rows":[["tutto **quello** che","tutti **quelli** che"],["tutto **ciò** che","tutti **coloro** che"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Dopo «tutto» il relativo vuole quello o ciò."]}
+]}

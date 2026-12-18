@@ -1,0 +1,19 @@
+{"id":"R0029","titolo":"Vuole (indicativo), non «voglia», per un fatto","livello":"A2",
+"idea":"Due colonne per tipo di verbo principale (fatto → indicativo, desiderio/opinione → congiuntivo): l'errore è usare il congiuntivo dopo un verbo che riporta un fatto, quindi si divide per significato del verbo prima della «che».",
+"descrizione":{
+"nucleo":"Dopo dire, sapere, vedere, capire + che, quando riporti un fatto, il verbo va all'indicativo: ha detto che vuole. Il congiuntivo si usa per desiderio, dubbio, opinione: voglio che tu venga.",
+"test":["Il verbo principale riporta un fatto (dire, sapere, vedere, capire, scoprire, sentire)? Indicativo: ha detto che lei vuole i filtrini.","Esprime volontà, speranza, ordine (volere, sperare, preferire, esigere)? Congiuntivo: voglio che tu venga.","Esprime un'opinione o un dubbio (credere, pensare, dubitare, sembrare)? Congiuntivo: penso che sia giusto."],
+"eccezioni":["Dopo dire il congiuntivo si usa solo se dire vuol dire ordinare: dice che tu venga? (più raro).","Voglia è anche un nome (la voglia = desiderio): ho voglia di caffè."],
+"trappole":["«Ha detto che voglia da me i filtrini» è sbagliato: ha detto che vuole.","Non basta vedere che: guarda il significato del verbo principale."],
+"esempi":["Ha detto che vuole da me i filtrini.","Sai che lei vuole partire?","Voglio che tu venga.","Penso che lei voglia partire."],
+"nota":"Regola standard (Serianni, Treccani «congiuntivo»); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Vuole o voglia?","sub":"Fatto → indicativo."},
+{"t":"swap","bad":"ha detto che voglia","good":"ha detto che vuole"},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","p"],"h":["FATTO → vuole","DESIDERIO, OPINIONE → voglia"],"l":[["dire che","sapere che","vedere che","capire che"],["volere che","sperare che","credere che","pensare che"]]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","p"],"l":[["ha detto che **vuole**","so che **vuole**"],["voglio che **tu venga**","penso che **voglia**"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Guarda il verbo prima di «che», non la parola «che»."]}
+]}

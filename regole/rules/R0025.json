@@ -1,0 +1,17 @@
+{"id":"R0025","titolo":"Su con siti e social (su YouTube, su Facebook)","livello":"A2",
+"idea":"Tabella «dove» → preposizione: per i social e i siti la preposizione è una sola (su), l'errore è scegliere in o a per analogia con i luoghi; la tabella mostra anche gli altri casi per non estendere su a tutto.",
+"descrizione":{
+"nucleo":"Con le piattaforme online (social, siti, app di video) si usa su: ho scritto su Facebook, l'ho visto su YouTube, cerco su Google.",
+"test":["È un social, un sito o una piattaforma? Su: su Instagram, su Facebook, su YouTube, su Google, su Amazon.","È un sito che si chiama con il nome comune? Sul sito: l'ho letto sul sito del comune; sul web, su Internet.","È un gruppo o una chat? In: nel gruppo, in chat; con le app di messaggi si dice anche su WhatsApp, su Telegram.","Vuoi dire il mezzo? Per: per email, per telefono; oppure via email, via chat."],
+"eccezioni":["Nell'app si può dire sia nell'app sia sull'app; sul telefono e sullo schermo indicano il dispositivo.","In rete e in Internet si trovano in uso formale; su Internet è la forma più comune."],
+"trappole":["«In Facebook», «al Facebook», «in YouTube» non si dicono.","Con su e l'articolo: su + il = sul (sul sito), su + la = sulla (sulla pagina)."],
+"esempi":["Ho scritto su Facebook un annuncio.","Ho visto il video su YouTube.","L'ho trovato sul sito del comune.","Ti scrivo su WhatsApp."],
+"nota":"Uso corrente; scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"Su Facebook, su YouTube","sub":"Le piattaforme vogliono «su»."},
+{"t":"swap","p":[["in Instagram","su Instagram"],["al Facebook","su Facebook"]]},
+{"t":"gap","n":14},
+{"t":"table","head":["dove","si dice","esempio"],"c":"b","hc":"p","rows":[["social, video","**su** + nome","su YouTube"],["sito","**sul** sito","sul sito del comune"],["internet","**su** Internet","cerco su Internet"],["gruppo, chat","**in** chat · **nel** gruppo","nel gruppo"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Mai «in Facebook», mai «al Facebook»."]}
+]}
