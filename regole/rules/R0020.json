@@ -1,0 +1,19 @@
+{"id":"R0020","titolo":"«Non» prima del pronome: non mi","livello":"A2",
+"idea":"Una fila di slot con l'ordine fisso NON → pronome → verbo: l'errore è un problema di ordine, quindi la scheda mostra l'ordine come tre caselle numerate.",
+"descrizione":{
+"nucleo":"La negazione non sta sempre prima di tutto: non mi piace, non lo so, non ti ho visto. I pronomi (mi, ti, lo, la, ci, ne) vengono dopo non e prima del verbo.",
+"test":["Scrivi non per primo.","Poi metti i pronomi (mi, ti, lo, la, li, ci, ne), nell'ordine: indiretto prima del diretto (me lo, te la).","Poi il verbo (o l'ausiliare): non me lo ha detto."],
+"eccezioni":["Con l'infinito e l'imperativo negativo il pronome può andare dopo: non dirmelo (oppure non me lo dire); non sapevo come farlo.","Con i verbi modali il pronome può stare prima o dopo: non lo voglio fare / non voglio farlo."],
+"trappole":["«Mi non piace» è sbagliato: non mi piace.","Nelle frasi subordinate l'ordine è lo stesso: che non mi hanno pagato (non «che mi non hanno pagato»)."],
+"esempi":["Non mi piace assolutamente.","Non lo so.","Non ti ho visto ieri.","So che non mi hanno pagato."],
+"nota":"Regola standard della grammatica italiana; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Non + pronome + verbo","sub":"L'ordine è sempre questo."},
+{"t":"swap","p":[["mi non piace","non mi piace"],["che mi non hanno pagato","che non mi hanno pagato"]]},
+{"t":"gap","n":14},
+{"t":"frame","s":[["1 non","o"],["2 mi","b"],["3 piace","g"]],"size":32},
+{"t":"gap","n":8},
+{"t":"frame","s":[["non","o"],["me lo","b"],["ha detto","g"]],"cap":["1","2 pronomi","3 verbo"],"size":30},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Il pronome non precede mai non:","non mi · non lo · non ti · non ne"]}
+]}

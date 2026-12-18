@@ -1,0 +1,17 @@
+{"id":"R0019","titolo":"Pensare a; che cosa pensi di (non «per»)","livello":"B1",
+"idea":"Tre strade da «pensare» (a / di / che) con la domanda che le distingue e la coppia ci/ne che le sostituisce: l'errore è mettere per, e la logica si capisce solo se si vede cosa sostituisce ci e ne.",
+"descrizione":{
+"nucleo":"Pensare a = avere in mente (penso a te). Pensare di + infinito = avere l'intenzione (penso di partire). Che cosa pensi di… = chiedere un'opinione. Mai per.",
+"test":["Qualcosa o qualcuno che occupa la mente? Pensare a: penso a mio padre; non voglio pensare ai problemi. Si sostituisce con ci: ci penso.","Un'intenzione, un progetto? Pensare di + infinito: penso di cambiare lavoro.","Un'opinione su qualcuno o qualcosa? Pensare di: che cosa pensi di Paolo? Che ne pensi? (ne = di questo).","Un'opinione espressa con una frase? Pensare che + congiuntivo: penso che sia giusto."],
+"eccezioni":["Pensare a si usa anche per ricordare o considerare: pensa a quello che dici.","Pensarci su: ci devo pensare su."],
+"trappole":["«Pensare per» e «cosa ne pensi per» non esistono: serve a (pensare a) o di (pensare di).","Ci sostituisce a + cosa; ne sostituisce di + cosa: penso ai problemi → ci penso; che cosa pensi di questo? → che ne pensi?"],
+"esempi":["Non voglio pensare ai miei problemi.","Penso di cambiare casa.","Che cosa pensi di questo libro? Che ne pensi?","Penso che sia una buona idea."],
+"nota":"Regola standard (Serianni, Treccani «pensare»); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Pensare a, di o che?","sub":"Cambia la domanda, cambia la preposizione."},
+{"t":"swap","p":[["pensare per i problemi","pensare ai problemi"],["cosa ne pensi per","che cosa pensi di"]]},
+{"t":"gap","n":14},
+{"t":"table","head":["domanda","si dice","e con ci/ne"],"c":"b","hc":"p","rows":[["a cosa pensi?","penso **a** te","**ci** penso"],["cosa intendi fare?","penso **di** partire","—"],["che opinione hai?","che cosa pensi **di** Paolo?","**ne** pensi?"],["cosa credi?","penso **che** sia giusto","—"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Per non c'è mai: a = in mente, di = opinione o intenzione."]}
+]}
