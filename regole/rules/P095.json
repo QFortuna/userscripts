@@ -1,0 +1,85 @@
+{
+ "id": "P095",
+ "titolo": "Da di fine, senza articolo",
+ "livello": "B1",
+ "idea": "«Da» dice a che cosa serve un oggetto: carta da lettere = carta per scrivere lettere. Una tabella oggetto → a che serve, e la regola: da + nome, senza articolo.",
+ "descrizione": {
+  "nucleo": "Da indica la destinazione o lo scopo di un oggetto: carta da lettere, ferro da stiro, racchetta da tennis, tazza da tè. Dopo da non si mette l'articolo.",
+  "test": [
+   "Per che cosa serve? nome + da + nome: occhiali da sole.",
+   "Nome + da + infinito: cose da mangiare (quello che si può mangiare)."
+  ],
+  "eccezioni": [
+   "Alcuni usano per o di: borsa per la spesa, bicchiere di vino (contenuto)."
+  ],
+  "trappole": [
+   "«Carta per lettere» non è sbagliato, ma l'italiano usa carta da lettere.",
+   "Non confondere: una tazza da tè (serve per il tè) e una tazza di tè (contiene tè)."
+  ],
+  "esempi": [
+   "Ho comprato una racchetta da tennis.",
+   "Abbiamo un ferro da stiro.",
+   "Cerco occhiali da sole."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Oggetto + da + scopo",
+   "sub": "A che cosa serve?"
+  },
+  {
+   "t": "table",
+   "head": [
+    "oggetto",
+    "serve per"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "carta **da** lettere",
+     "scrivere lettere"
+    ],
+    [
+     "ferro **da** stiro",
+     "stirare"
+    ],
+    [
+     "racchetta **da** tennis",
+     "giocare a tennis"
+    ],
+    [
+     "occhiali **da** sole",
+     "il sole"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "DA = per",
+    "DI = contiene"
+   ],
+   "l": [
+    [
+     "tazza **da** tè",
+     "(serve per il tè)"
+    ],
+    [
+     "tazza **di** tè",
+     "(c'è del tè)"
+    ]
+   ]
+  }
+ ]
+}

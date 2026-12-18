@@ -1,0 +1,75 @@
+{
+ "id": "P096",
+ "titolo": "Isole piccole senza articolo",
+ "livello": "B1",
+ "idea": "Le isole piccole si comportano come le città: nessun articolo. Una mappa a due colonne piccole/grandi con la regola della dimensione.",
+ "descrizione": {
+  "nucleo": "I nomi di isole piccole non hanno articolo: Capri, Ischia, Procida, Murano. Le isole grandi sì: la Sicilia, la Sardegna, la Corsica.",
+  "test": [
+   "L'isola è piccola? Come una città: vado a Capri, vivo a Ischia (con a).",
+   "L'isola è grande? Come un paese: la Sicilia, vado in Sicilia (con in).",
+   "Pantelleria, Lampedusa, Elba: isole piccole."
+  ],
+  "eccezioni": [
+   "L'Elba (isola) ha l'articolo: l'isola d'Elba; con a: all'Elba."
+  ],
+  "trappole": [
+   "«Vado in Capri» e «a Sicilia»: Capri con a, Sicilia con in."
+  ],
+  "esempi": [
+   "Domani vado a Capri.",
+   "In estate vivo a Ischia.",
+   "La Sicilia è la più grande."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Isole",
+   "sub": "Piccole come città, grandi come paesi."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "PICCOLE",
+    "GRANDI"
+   ],
+   "l": [
+    [
+     "Capri",
+     "Ischia",
+     "Murano",
+     "→ **a** Capri"
+    ],
+    [
+     "la Sicilia",
+     "la Sardegna",
+     "la Corsica",
+     "→ **in** Sicilia"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "vado in Capri",
+     "vado a Capri"
+    ],
+    [
+     "vado a Sicilia",
+     "vado in Sicilia"
+    ]
+   ]
+  }
+ ]
+}
