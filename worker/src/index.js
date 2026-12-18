@@ -200,6 +200,14 @@ class App {
       case 'impostazioni':
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
         return { lingua: await this.setting(LANG_KEY) };
+      case 'labLog': {   // diagnostics from the userscript (call watcher): kept as one setting, newest at the end, last ~12000 chars
+        const cur = await this.setting('lab_log');
+        const add = (Array.isArray(d.lines) ? d.lines : []).map(x => String(x).slice(0, 300)).join('\n');
+        const v = (cur + '\n' + add).slice(-12000);
+        await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'lab_log', v).run();
+        return true;
+      }
+      case 'leggiLabLog': return (await this.setting('lab_log')).split('\n');   // read-only
       // --- admin ---
       case 'datiNotte': return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.96
+// @version      1.97
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -594,12 +594,36 @@
     try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
   }
   const USER_SEL = '[data-testid="user-message"]';
+  // --- automatic diagnostics: short lines about what the call watcher sees and decides go to the Worker (read by Claude, not by you) ---
+  let dbgBuf = [], dbgTimer = 0;
+  function dbg(msg) {
+    dbgBuf.push(new Date().toISOString().slice(11, 19) + ' ' + msg);
+    if (dbgBuf.length > 60) dbgBuf.shift();
+    if (dbgTimer) return;
+    dbgTimer = setTimeout(() => {
+      dbgTimer = 0;
+      const url = gmGet('quizUrl', ''), token = gmGet('quizToken', '');
+      if (!url || !token || typeof GM_xmlhttpRequest !== 'function' || !dbgBuf.length) return;
+      const lines = dbgBuf; dbgBuf = [];
+      GM_xmlhttpRequest({ method: 'POST', url, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, anonymous: true, timeout: 15000,
+        data: JSON.stringify({ token, azione: 'labLog', v: '1.97', lines }), onerror: () => {}, ontimeout: () => {} });
+    }, 4000);
+  }
+  let lastSig = '', lastBeat = 0;
   let callPath = '', callBase = false, callPending = '';
   const userMsgs = () => [...document.querySelectorAll(USER_SEL)].filter(e => e.isConnected);
   const recentTyped = [];
   function scanCall() {
-    if (!quizOn || !document.body) return;
+    if (!document.body) return;
     const list = userMsgs();
+    const lastEl = list[list.length - 1], lastTxt = lastEl ? elementText(lastEl) : '';
+    const sig = [quizOn, location.pathname, list.length, document.querySelectorAll('.epitaxy-user-turn').length, hashOf(lastTxt), callBase].join('|');
+    if (sig !== lastSig || Date.now() - lastBeat > 60000) {
+      lastSig = sig; lastBeat = Date.now();
+      dbg('scan v1.97 quizOn=' + quizOn + ' path=' + location.pathname.slice(0, 60) + ' userMsgs=' + list.length + ' userTurns=' + document.querySelectorAll('.epitaxy-user-turn').length
+        + ' base=' + callBase + ' sent=' + loadSent().size + ' last="' + lastTxt.slice(0, 70) + '" lastKnown=' + (lastTxt ? loadSent().has(hashOf(lastTxt)) : '-'));
+    }
+    if (!quizOn) return;
     if (callPath !== location.pathname || !callBase) {   // a new chat opened: what is there already is old
       callPath = location.pathname; callBase = true; callPending = '';
       const set = loadSent(); list.forEach(e => set.add(hashOf(elementText(e))));
@@ -609,19 +633,21 @@
     const last = list[list.length - 1];                  // old messages loaded above are not new; the new one is the last
     if (!last) return;
     const text = elementText(last);
-    if (!text || text.split(/\s+/).length < 4) return;
+    if (!text || text.split(/\s+/).length < 4) { dbg('skip: short/empty'); return; }
     const h = hashOf(text);
     if (loadSent().has(h)) { callPending = ''; return; }
-    if (callPending !== h) { callPending = h; return; }  // the text must stay the same for one more round
+    if (callPending !== h) { callPending = h; dbg('new text seen, waiting one round'); return; }  // the text must stay the same for one more round
     callPending = '';
     // the same text as a message that was just typed or dictated here (small differences in spaces and marks)
     const n = norm(text);
-    if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { rememberSent(text); return; }
+    if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { rememberSent(text); dbg('skip: same as a typed text'); return; }
     rememberSent(text);
+    dbg('SENDING call text: ' + text.slice(0, 80));
     sendToQuiz(text);
   }
   // a timer, not a reaction to page changes: the call page changes all the time and would never be quiet
-  setTimeout(() => setInterval(scanCall, 2000), 5000);
+  dbg('start v1.97 ' + location.href.slice(0, 80));
+  setTimeout(() => setInterval(() => { try { scanCall(); } catch (e) { dbg('ERROR ' + e); } }, 2000), 5000);
 
   function checkGrammar(text) {
     if (!grammarOn && !quizOn) return;
