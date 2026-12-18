@@ -1240,6 +1240,13 @@ function startPending(send, undo, plain) {
     var lk = el('button', { class: 'link', style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:5;background:var(--bg);padding:4px 10px', text: 'annulla',
       on: function () { var p = PEND; if (!p) return; PEND = null; clearTimeout(p.t); lk.remove(); undo(); } });
     document.body.appendChild(lk);
+    setTimeout(function () {   // after the next question is drawn: vertically centred between the bottom of the card and the top of the buttons
+      var fb = document.querySelector('.fixbar'), m = document.getElementById('main');
+      if (!fb || !m || !lk.parentNode) return;
+      var top = fb.getBoundingClientRect().top, bot = m.getBoundingClientRect().bottom;
+      var mid = (Math.min(bot, top) + top) / 2;
+      lk.style.bottom = 'auto'; lk.style.top = (mid - lk.offsetHeight / 2) + 'px';
+    }, 0);
     PEND = { send: send, box: lk, t: setTimeout(flushPending, 6000) };
     return;
   }
@@ -1250,7 +1257,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 99;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 100;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
