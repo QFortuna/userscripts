@@ -1203,10 +1203,10 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 92, QUIZ_AT = '19:17';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 93;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
-  v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
+  v.textContent = 'v. ' + QUIZ_VER;
   v.onclick = function () {
     if (/↻/.test(v.textContent)) { location.reload(); return; }   // new version available: reload
     var d = document, el = d.documentElement;
