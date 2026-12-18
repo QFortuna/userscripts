@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.94
+// @version      1.95
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -582,15 +582,61 @@
     });
   }
 
+  // --- VOICE CALL: your own spoken words appear on the page as your messages, without Enter or a send button.
+  // Watch the page: a new message of yours at the bottom of the chat that was not typed here goes to the quiz too.
+  // Only your messages (never Claude's). Each text is sent once (remembered by content, also across reloads).
+  const norm = t => String(t || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const hashOf = t => { let h = 5381; const n = norm(t); for (let i = 0; i < n.length; i++) h = ((h << 5) + h + n.charCodeAt(i)) | 0; return String(h) + ':' + n.length; };
+  let sentSet = null;
+  const loadSent = () => { if (!sentSet) { try { sentSet = new Set(JSON.parse(gmGet('sentHashes', '[]'))); } catch (e) { sentSet = new Set(); } } return sentSet; };
+  function rememberSent(text) {
+    const set = loadSent(); set.add(hashOf(text));
+    try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
+  }
+  const USER_SEL = '[data-testid="user-message"]';
+  let callTimer = 0, callPath = '', callBase = false;
+  const userMsgs = () => [...document.querySelectorAll(USER_SEL)].filter(e => e.isConnected);
+  function scanCall() {
+    callTimer = 0;
+    if (!quizOn || !document.body) return;
+    const list = userMsgs();
+    if (callPath !== location.pathname || !callBase) {   // a new chat opened: what is there already is old
+      callPath = location.pathname; callBase = true;
+      const set = loadSent(); list.forEach(e => set.add(hashOf(elementText(e))));
+      try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
+      return;
+    }
+    const last = list[list.length - 1];                  // old messages loaded above are not new; the new one is the last
+    if (!last) return;
+    const text = elementText(last);
+    if (!text || text.split(/\s+/).length < 4) return;
+    const h = hashOf(text);
+    if (loadSent().has(h)) return;
+    // the same text as a message that was just typed or dictated here (small differences in spaces and marks)
+    const n = norm(text);
+    if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { rememberSent(text); return; }
+    rememberSent(text);
+    sendToQuiz(text);
+  }
+  const recentTyped = [];
+  const schedCall = () => { clearTimeout(callTimer); callTimer = setTimeout(scanCall, callBase ? 2500 : 5000); };
+  const startCallWatch = () => {
+    if (!document.body) return setTimeout(startCallWatch, 500);
+    new MutationObserver(schedCall).observe(document.body, { childList: true, subtree: true, characterData: true });
+    schedCall();
+  };
+  startCallWatch();
+
   function checkGrammar(text) {
     if (!grammarOn && !quizOn) return;
     if (Date.now() - lastCheck < 3000 && (!text || text === lastText)) return;   // Enter and click of the same send
     lastCheck = Date.now(); lastText = text;
+    if (text) { recentTyped.push({ t: Date.now(), n: norm(text) }); if (recentTyped.length > 20) recentTyped.shift(); }
     // every step says what happens (a silent failure would be invisible)
     const who = grammarOn ? 'Grammar check' : 'Quiz';   // with the grammar check off, the notices are the quiz's own
     if (!text) return toast(who + ': message text not found');
     if (text.split(/\s+/).length < 4) return toast(who + ': under 4 words, skipped');
-    if (quizOn) sendToQuiz(text);
+    if (quizOn) { rememberSent(text); sendToQuiz(text); }
     if (!grammarOn) return;
     const key = gmGet('geminiKey', '');
     if (!key) return toast('Grammar check: no Gemini key (Tampermonkey menu)');
