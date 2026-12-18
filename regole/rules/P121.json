@@ -1,0 +1,59 @@
+{
+ "id": "P121",
+ "titolo": "Con + astratto come avverbio",
+ "livello": "B1",
+ "idea": "Con + nome sostituisce un avverbio in -mente. Una tabella a coppie: avverbio ↔ con + nome, senza articolo.",
+ "descrizione": {
+  "nucleo": "Con + nome astratto serve come modo: con attenzione = attentamente, con piacere = volentieri, con calma = tranquillamente. È più naturale e meno pesante degli avverbi in -mente.",
+  "test": [
+   "Come? con + nome senza articolo: con attenzione.",
+   "Quasi sempre un nome astratto: amore, cura, piacere, calma, fatica."
+  ],
+  "eccezioni": [
+   "Con l'aggettivo l'articolo torna: con grande attenzione, con molta calma."
+  ],
+  "trappole": [
+   "«Con l'attenzione» in senso generico non va: con attenzione."
+  ],
+  "esempi": [
+   "Lavora con attenzione.",
+   "Lo faccio con piacere.",
+   "Parla con calma."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Con + nome = avverbio",
+   "sub": "Più naturale del -mente."
+  },
+  {
+   "t": "table",
+   "head": [
+    "avverbio",
+    "con + nome"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "attentamente",
+     "**con** attenzione"
+    ],
+    [
+     "volentieri",
+     "**con** piacere"
+    ],
+    [
+     "tranquillamente",
+     "**con** calma"
+    ],
+    [
+     "faticosamente",
+     "**con** fatica"
+    ]
+   ]
+  }
+ ]
+}

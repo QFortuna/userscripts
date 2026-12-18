@@ -1,0 +1,98 @@
+{
+ "id": "P112",
+ "titolo": "Trapassato prossimo",
+ "livello": "B1",
+ "idea": "Il trapassato è il «passato del passato»: una linea del tempo con due eventi, A già successo prima di B. Una frase divisa in due e la forma: avevo / ero + participio.",
+ "descrizione": {
+  "nucleo": "Il trapassato prossimo (imperfetto di avere o essere + participio) indica un'azione conclusa prima di un'altra azione passata: Quando sono arrivato, il film era già cominciato.",
+  "test": [
+   "Due azioni nel passato: quale era già successa? Quella al trapassato.",
+   "Forma: avevo mangiato, eri partito, avevamo finito.",
+   "L'ausiliare è lo stesso del passato prossimo; con essere il participio concorda."
+  ],
+  "eccezioni": [
+   "Spesso c'è già, appena, non… ancora: Non avevo ancora mangiato."
+  ],
+  "trappole": [
+   "«Quando sono arrivato, il film è già cominciato» è confuso: era già cominciato.",
+   "Non usare il trapassato se non c'è un secondo punto di riferimento."
+  ],
+  "esempi": [
+   "Il film era già cominciato.",
+   "Avevo già mangiato.",
+   "Quando sono arrivata, Luca era già partito."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Trapassato prossimo",
+   "sub": "Prima di un altro passato."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "il film era già cominciato",
+     "b"
+    ],
+    [
+     "quando sono arrivato",
+     "g"
+    ]
+   ],
+   "cap": [
+    "prima (A)",
+    "poi (B)"
+   ],
+   "size": 22
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "avere",
+    "essere"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "io",
+     "**avevo** mangiato",
+     "**ero** andato/a"
+    ],
+    [
+     "tu",
+     "**avevi** mangiato",
+     "**eri** andato/a"
+    ],
+    [
+     "lui/lei",
+     "**aveva** mangiato",
+     "**era** andato/a"
+    ],
+    [
+     "noi",
+     "**avevamo** mangiato",
+     "**eravamo** andati/e"
+    ],
+    [
+     "voi",
+     "**avevate** mangiato",
+     "**eravate** andati/e"
+    ],
+    [
+     "loro",
+     "**avevano** mangiato",
+     "**erano** andati/e"
+    ]
+   ]
+  }
+ ]
+}

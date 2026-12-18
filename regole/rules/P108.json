@@ -1,0 +1,90 @@
+{
+ "id": "P108",
+ "titolo": "Futuro anteriore",
+ "livello": "B1",
+ "idea": "Due azioni nel futuro: la prima viene prima e usa il futuro anteriore. Una linea del tempo con due punti, A (finito) → B (poi), e il secondo uso: ipotesi sul passato.",
+ "descrizione": {
+  "nucleo": "Il futuro anteriore (avrò / sarò + participio) indica un'azione futura completata prima di un'altra azione futura: Dopo che mi sarò laureato, viaggerò molto. Serve anche per supporre qualcosa nel passato: Sarà partito verso le nove.",
+  "test": [
+   "Prima azione futura finita → futuro anteriore; seconda → futuro semplice.",
+   "Con dopo che, quando, appena, non appena: Non appena avrò finito il lavoro ti telefonerò.",
+   "Supposizione sul passato: Sarà partito (= probabilmente è partito)."
+  ],
+  "eccezioni": [
+   "L'ausiliare segue le stesse regole del passato prossimo: avrò mangiato, sarò andato."
+  ],
+  "trappole": [
+   "«Quando finirò, ti chiamerò» è accettabile nel parlato, ma «quando avrò finito» è più preciso.",
+   "Il futuro anteriore da solo (senza seconda azione) di solito è una supposizione."
+  ],
+  "esempi": [
+   "Dopo che avrò finito, uscirò.",
+   "Sarà partito verso le nove.",
+   "Non appena sarò arrivato ti scrivo."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Futuro anteriore",
+   "sub": "Prima di un altro futuro."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "avrò finito",
+     "b"
+    ],
+    [
+     "ti telefonerò",
+     "g"
+    ]
+   ],
+   "cap": [
+    "prima (A)",
+    "poi (B)"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "table",
+   "head": [
+    "uso",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "prima di un futuro",
+     "Dopo che mi **sarò laureato**, viaggerò."
+    ],
+    [
+     "non appena",
+     "Non appena **avrò finito**, ti chiamo."
+    ],
+    [
+     "supposizione",
+     "**Sarà partito** verso le nove."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**avrò / sarò + participio**",
+    "avrò mangiato · sarò andato"
+   ]
+  }
+ ]
+}

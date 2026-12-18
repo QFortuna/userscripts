@@ -1,0 +1,72 @@
+{
+ "id": "P123",
+ "titolo": "Di: paragone, partitivo, argomento, età",
+ "livello": "B1",
+ "idea": "Di ha sei compiti nuovi. Una tabella con la domanda e l'esempio: più grande di me, dei mobili, ho deciso di partire, pieno di, un libro di storia, un bambino di dieci anni.",
+ "descrizione": {
+  "nucleo": "Di indica il paragone (più grande di me), il partitivo (dei mobili), introduce infiniti (ho deciso di partire), esprime abbondanza (pieno di), argomento (un libro di storia) ed età (un bambino di dieci anni).",
+  "test": [
+   "Paragone: più/meno + aggettivo + di + nome/pronome.",
+   "Abbondanza: pieno di, ricco di, un sacco di.",
+   "Argomento: parlare di, un libro di storia.",
+   "Età: un bambino di dieci anni.",
+   "Infinito: decidere di, sembrare di, finire di."
+  ],
+  "eccezioni": [
+   "Con due verbi o due aggettivi il paragone usa che: è più bello che utile."
+  ],
+  "trappole": [
+   "«Più grande che me»: più grande di me.",
+   "«Un libro su storia» → un libro di storia."
+  ],
+  "esempi": [
+   "È più grande di me.",
+   "Ho deciso di partire domani.",
+   "La stanza è piena di libri.",
+   "Un libro di storia."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Di",
+   "sub": "Più usi di quanto sembri."
+  },
+  {
+   "t": "table",
+   "head": [
+    "uso",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "paragone",
+     "più grande **di** me"
+    ],
+    [
+     "partitivo",
+     "volevo comprare **dei** mobili"
+    ],
+    [
+     "infinito",
+     "ho deciso **di** partire"
+    ],
+    [
+     "abbondanza",
+     "pieno **di** libri"
+    ],
+    [
+     "argomento",
+     "un libro **di** storia"
+    ],
+    [
+     "età",
+     "un bambino **di** dieci anni"
+    ]
+   ]
+  }
+ ]
+}

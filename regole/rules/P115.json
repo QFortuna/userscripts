@@ -1,0 +1,64 @@
+{
+ "id": "P115",
+ "titolo": "Pare, sembra + infinito",
+ "livello": "B1",
+ "idea": "Pare e sembra seguiti dall'infinito: due soggetti uguali, nessun «che». Una frase che si accorcia: Sembra che ami → Sembra amare.",
+ "descrizione": {
+  "nucleo": "Con pare e sembra, se il soggetto della frase dipendente coincide con la persona di cui si parla, si può usare l'infinito: Pare avere pochi anni. Sembra amare gli animali.",
+  "test": [
+   "Soggetto uguale: infinito (Sembra stanco → sembra essere stanco).",
+   "Soggetto diverso: che + congiuntivo: Mi sembra che tu sia stanco."
+  ],
+  "eccezioni": [
+   "Con il passato: sembra aver capito, pare avere avuto fortuna."
+  ],
+  "trappole": [
+   "«Pare che avere»: o infinito o che + congiuntivo.",
+   "Sembra + aggettivo diretto: sembra stanco (senza essere)."
+  ],
+  "esempi": [
+   "Pare avere pochi anni.",
+   "Sembra amare gli animali.",
+   "Sembra aver capito."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Sembra + infinito",
+   "sub": "Stesso soggetto: niente che."
+  },
+  {
+   "t": "table",
+   "head": [
+    "con che",
+    "con infinito"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "Sembra che ami gli animali.",
+     "Sembra **amare** gli animali."
+    ],
+    [
+     "Pare che abbia pochi anni.",
+     "Pare **avere** pochi anni."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Soggetto diverso**",
+    "Mi sembra **che tu sia** stanco."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "id": "P109",
+ "titolo": "Imperativo completo: pronomi, negativo, Lei",
+ "livello": "B1",
+ "idea": "I pronomi si attaccano all'imperativo (dimmi, fallo) e nel negativo possono andare prima o dopo. Una tabella: affermativo / negativo con il pronome, e la regola del raddoppio.",
+ "descrizione": {
+  "nucleo": "L'imperativo si usa per ordini, consigli, inviti. Con tu, noi e voi i pronomi si attaccano in coda: dimmi, fallo, portiamolo, mangiatela. Nel negativo possono stare prima o dopo: non dirmelo / non me lo dire.",
+  "test": [
+   "Affermativo: verbo + pronome attaccato: dammelo, dillo.",
+   "Con va', fa', di', da', sta': raddoppia la consonante: dammi, dimmi, fallo.",
+   "Negativo con tu: non + infinito (+ pronome attaccato): non farlo.",
+   "Con Lei: il pronome va davanti: Mi dica, lo prenda."
+  ],
+  "eccezioni": [
+   "Con gli imperativi monosillabici (di', fa', da', va', sta') raddoppia la consonante: di' + mi = dimmi; con gli → digli (nessun raddoppio)."
+  ],
+  "trappole": [
+   "«Mi dai» è presente, non imperativo: dammi.",
+   "«Non fallo»: non farlo."
+  ],
+  "esempi": [
+   "Dimmi la verità.",
+   "Fallo subito.",
+   "Non farlo!",
+   "Mi dica."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Imperativo + pronome",
+   "sub": "In coda, con raddoppio."
+  },
+  {
+   "t": "table",
+   "head": [
+    "affermativo",
+    "negativo"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**dimmi**",
+     "non dirmi · non mi dire"
+    ],
+    [
+     "**fallo**",
+     "non farlo · non lo fare"
+    ],
+    [
+     "**dammelo**",
+     "non darmelo · non me lo dare"
+    ],
+    [
+     "**portiamolo**",
+     "non portiamolo"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Con Lei il pronome va prima**",
+    "Mi **dica**! · Lo **prenda**."
+   ]
+  }
+ ]
+}

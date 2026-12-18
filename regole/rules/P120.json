@@ -1,0 +1,63 @@
+{
+ "id": "P120",
+ "titolo": "A: distribuzione, distanza, età, fine",
+ "livello": "B1",
+ "idea": "A fa quattro mestieri meno noti: «per ogni» (al mese), «a quanto sta» (a dieci metri), l'età (a diciassette anni) e lo scopo con verbi (aiutare a). Una tabella domanda → esempio.",
+ "descrizione": {
+  "nucleo": "A ha altri usi frequenti: distributivo (mille euro al mese), distanza (a dieci metri, a mezz'ora dal centro), età (a diciassette anni), fine con alcuni verbi (aiutare a, imparare a).",
+  "test": [
+   "Quanto per ogni unità? a + articolo: due volte alla settimana, mille euro al mese.",
+   "A che distanza? a + distanza: a dieci metri, a due ore da qui.",
+   "A quale età? a + età: a diciassette anni.",
+   "Con aiutare, imparare, cominciare: a + infinito."
+  ],
+  "eccezioni": [
+   "Con la distanza si aggiunge da per indicare il punto di partenza: a dieci metri dal centro."
+  ],
+  "trappole": [
+   "«Con diciassette anni»: a diciassette anni.",
+   "«Per mese»: al mese."
+  ],
+  "esempi": [
+   "Guadagna mille euro al mese.",
+   "Abito a dieci minuti dal centro.",
+   "Ho lasciato casa a diciassette anni.",
+   "Ti aiuto a fare i compiti."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "A",
+   "sub": "Quattro usi più avanzati."
+  },
+  {
+   "t": "table",
+   "head": [
+    "domanda",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**ogni?**",
+     "mille euro **al** mese"
+    ],
+    [
+     "**quanto lontano?**",
+     "**a** dieci metri dal centro"
+    ],
+    [
+     "**che età?**",
+     "**a** diciassette anni"
+    ],
+    [
+     "**a che scopo?**",
+     "ti aiuto **a** fare i compiti"
+    ]
+   ]
+  }
+ ]
+}
