@@ -176,6 +176,8 @@ class Svg:
         self.y += b.get('n', 16)
 
     def b_card(self, b):
+        if isinstance(b.get('head'), str):
+            b = dict(b, l=[b['head']] + list(b['l']), head=True)
         self.y += self.box_lines(self.y, b.get('c', 'b'), b['l'], b.get('size', 28), bold_first=b.get('head', False), dash=b.get('dash', False))
 
     def b_arrow(self, b):

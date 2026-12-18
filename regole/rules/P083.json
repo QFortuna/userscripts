@@ -1,0 +1,79 @@
+{
+ "id": "P083",
+ "titolo": "In: luoghi, modo, tempo",
+ "livello": "A2",
+ "idea": "In è la preposizione dei luoghi in cui si sta dentro o dei luoghi naturali, e di molte espressioni di modo e di tempo. Tre blocchi con i loro esempi chiave.",
+ "descrizione": {
+  "nucleo": "In si usa per luoghi urbani e naturali (in centro, in piscina, in biblioteca, in montagna), per il modo (in ritardo, in orario, in fretta) e per il tempo (in inverno, in settembre, in due ore).",
+  "test": [
+   "Luogo (stato e moto): vivo in centro, vado in piscina.",
+   "Modo: arrivo in ritardo, sono in orario.",
+   "Tempo: stagioni e mesi (in inverno), durata (finisco in due ore)."
+  ],
+  "eccezioni": [
+   "Le città si dicono con a: a Roma, a Milano.",
+   "Alcuni luoghi vogliono a: a scuola, a casa, a teatro."
+  ],
+  "trappole": [
+   "«In la biblioteca»: in biblioteca, senza articolo.",
+   "«In due ore» (durata) ≠ «fra due ore» (fra due ore da adesso)."
+  ],
+  "esempi": [
+   "Vado in biblioteca.",
+   "Siamo in ritardo.",
+   "In estate vado in montagna.",
+   "Finisco in due ore."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "In",
+   "sub": "Luogo, modo, tempo."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "o",
+    "b"
+   ],
+   "h": [
+    "LUOGO",
+    "MODO",
+    "TEMPO"
+   ],
+   "l": [
+    [
+     "**in** centro",
+     "**in** piscina",
+     "**in** montagna"
+    ],
+    [
+     "**in** ritardo",
+     "**in** orario",
+     "**in** fretta"
+    ],
+    [
+     "**in** inverno",
+     "**in** settembre",
+     "**in** due ore"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "in la biblioteca",
+     "in biblioteca"
+    ]
+   ]
+  }
+ ]
+}

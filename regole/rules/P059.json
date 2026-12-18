@@ -1,0 +1,103 @@
+{
+ "id": "P059",
+ "titolo": "Questo e quello come pronomi",
+ "livello": "A2",
+ "idea": "Vicino o lontano, ma senza nome: lo schema è una linea con me da una parte e la cosa dall'altra, e la regola che il pronome ha forme proprie (quello, quelli) diverse dall'aggettivo (quel, quei).",
+ "descrizione": {
+  "nucleo": "Questo indica ciò che è vicino a chi parla, quello ciò che è lontano. Come pronomi stanno da soli, senza nome: Questo è mio, quello è tuo. Cambiano genere e numero: questo/questa/questi/queste, quello/quella/quelli/quelle.",
+  "test": [
+   "Il nome è già stato detto? Uso il pronome: Quale libro? Quello.",
+   "Il nome è presente? Allora è aggettivo: quel libro, quei libri (forme del bel/quel di P055)."
+  ],
+  "eccezioni": [
+   "Davanti a una frase relativa: Quello che dici è vero (= la cosa che)."
+  ],
+  "trappole": [
+   "«Quel è mio» no: il pronome è quello, mai «quel» da solo.",
+   "Plurale maschile pronome: quelli (non «quei»)."
+  ],
+  "esempi": [
+   "Questo è il mio telefono, quello è il tuo.",
+   "Quale scegli? Questa o quella?",
+   "Quelli sono i miei amici."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Questo · quello",
+   "sub": "Vicino a me · lontano da me."
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "vicino",
+    "lontano"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "m. sing.",
+     "**questo**",
+     "**quello**"
+    ],
+    [
+     "f. sing.",
+     "**questa**",
+     "**quella**"
+    ],
+    [
+     "m. plur.",
+     "**questi**",
+     "**quelli**"
+    ],
+    [
+     "f. plur.",
+     "**queste**",
+     "**quelle**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "AGGETTIVO (c'è il nome)",
+    "PRONOME (senza nome)"
+   ],
+   "l": [
+    [
+     "**quel** libro",
+     "**quei** libri"
+    ],
+    [
+     "**quello**",
+     "**quelli**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "Quel è mio",
+     "Quello è mio"
+    ]
+   ]
+  }
+ ]
+}

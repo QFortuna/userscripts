@@ -1,0 +1,67 @@
+{
+ "id": "P069",
+ "titolo": "Posso, vuoi, devo: chiedere e offrire",
+ "livello": "A2",
+ "idea": "I modali non servono solo a dire «posso» o «devo»: nelle domande diventano gesti sociali. Una tabella: funzione → frase da dire.",
+ "descrizione": {
+  "nucleo": "Potere, volere e dovere fanno cose pratiche: chiedere un permesso (Posso entrare?), chiedere un favore (Puoi aiutarmi?), offrire (Vuoi un caffè?), congedarsi (Devo andare).",
+  "test": [
+   "Permesso: posso + infinito?",
+   "Richiesta cortese: puoi / potresti + infinito?",
+   "Offerta: vuoi + nome / infinito?",
+   "Congedo: devo andare."
+  ],
+  "eccezioni": [
+   "Il condizionale (potrei, vorrei, dovrei) rende la frase ancora più gentile o più prudente."
+  ],
+  "trappole": [
+   "«Voglio un caffè?» come offerta suona strano: Vuoi un caffè?",
+   "«Devo» + obbligo forte; per un consiglio: dovresti."
+  ],
+  "esempi": [
+   "Posso entrare?",
+   "Puoi aiutarmi?",
+   "Vuoi un caffè?",
+   "Devo andare, scusa."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Modali che fanno qualcosa",
+   "sub": "Chiedere, offrire, congedarsi."
+  },
+  {
+   "t": "table",
+   "head": [
+    "voglio…",
+    "dico"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "permesso",
+     "**Posso** entrare?"
+    ],
+    [
+     "un favore",
+     "**Puoi** aiutarmi?"
+    ],
+    [
+     "offrire",
+     "**Vuoi** un caffè?"
+    ],
+    [
+     "andare via",
+     "**Devo** andare."
+    ],
+    [
+     "consigliare",
+     "**Dovresti** riposare."
+    ]
+   ]
+  }
+ ]
+}

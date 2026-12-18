@@ -1,0 +1,86 @@
+{
+ "id": "P077",
+ "titolo": "Dentro, dietro, sopra, sotto, durante, secondo",
+ "livello": "A2",
+ "idea": "Sei preposizioni, due famiglie: quattro di luogo (con i loro opposti sopra/sotto, dentro/dietro) e due che non c'entrano col luogo (durante = tempo, secondo = opinione). Due colonne.",
+ "descrizione": {
+  "nucleo": "Dentro, dietro, sopra e sotto indicano posizione: dentro la scatola, dietro la porta, sopra il tavolo, sotto il letto. Durante indica la durata di un evento (durante la lezione); secondo introduce una fonte o un'opinione (secondo me, secondo il medico).",
+  "test": [
+   "Luogo: dentro/dietro/sopra/sotto + nome, senza altra preposizione.",
+   "Con un pronome si aggiunge di: dietro di me, sopra di noi.",
+   "Tempo: durante + evento (non verbo): durante la cena.",
+   "Opinione: secondo + persona: secondo te."
+  ],
+  "eccezioni": [
+   "Dentro e fuori possono avere a: dentro a una scatola; sopra a e sotto a esistono in uso comune."
+  ],
+  "trappole": [
+   "«Durante che dormo» no: mentre dormo oppure durante il sonno.",
+   "«Secondo di me»: secondo me, senza di."
+  ],
+  "esempi": [
+   "Il gatto è sotto il letto.",
+   "Durante la lezione non parlo.",
+   "Secondo me hai ragione.",
+   "Dietro di te c'è una porta."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Dentro · dietro · sopra · sotto",
+   "sub": "+ durante e secondo."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "LUOGO",
+    "ALTRO"
+   ],
+   "l": [
+    [
+     "**dentro** la scatola",
+     "**dietro** la porta",
+     "**sopra** il tavolo",
+     "**sotto** il letto"
+    ],
+    [
+     "**durante** la lezione",
+     "(= per tutta la lezione)",
+     "**secondo** me",
+     "(= penso che)"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Con i pronomi: di**",
+    "dietro **di** me · sopra **di** noi"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "secondo di me",
+     "secondo me"
+    ]
+   ]
+  }
+ ]
+}

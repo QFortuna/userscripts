@@ -1,0 +1,83 @@
+{
+ "id": "P064",
+ "titolo": "Pronomi tonici: me, te, lui, lei, noi, voi, loro",
+ "livello": "A2",
+ "idea": "Le forme brevi (mi, ti) non reggono l'accento. Quando serve enfasi, o dopo una preposizione, si usano le forme tonica: a me, per te. Una tabella: debole → forte.",
+ "descrizione": {
+  "nucleo": "Le forme toniche me, te, lui, lei, noi, voi, loro si usano dopo una preposizione (con me, per te) e quando si vuole dare forza al pronome: Chiama me, non lui.",
+  "test": [
+   "Dopo preposizione: sempre tonica: con me, da te, per lei.",
+   "Per dare enfasi o contrasto: A me piace, a te no.",
+   "Con anche e solo: Anche te, solo lui."
+  ],
+  "eccezioni": [
+   "Dopo secondo, come, quanto: come me, secondo te."
+  ],
+  "trappole": [
+   "«Con io», «per tu»: errore; dopo preposizione: con me, per te.",
+   "«Come io» no: come me."
+  ],
+  "esempi": [
+   "Vieni con me?",
+   "Questo è per te.",
+   "A me piace il caffè, a te no.",
+   "Chiama me, non lui."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Me · te · lui · lei",
+   "sub": "Dopo preposizione e per enfasi."
+  },
+  {
+   "t": "table",
+   "head": [
+    "debole",
+    "forte"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "mi dai",
+     "dai **a me**"
+    ],
+    [
+     "ti vedo",
+     "vedo **te**"
+    ],
+    [
+     "gli parlo",
+     "parlo **a lui**"
+    ],
+    [
+     "le scrivo",
+     "scrivo **a lei**"
+    ],
+    [
+     "ci chiamano",
+     "chiamano **noi**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "con io",
+     "con me"
+    ],
+    [
+     "come io",
+     "come me"
+    ]
+   ]
+  }
+ ]
+}

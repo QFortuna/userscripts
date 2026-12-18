@@ -1,0 +1,101 @@
+{
+ "id": "P065",
+ "titolo": "Pronomi possessivi: il mio, la tua",
+ "livello": "A2",
+ "idea": "Il possessivo senza nome tiene l'articolo: la scena è due oggetti, il mio e il tuo, con il nome omesso. Una tabella con le sei persone al maschile e al femminile.",
+ "descrizione": {
+  "nucleo": "Quando il nome è già stato detto, il possessivo resta da solo con l'articolo: La mia macchina è rossa, la tua è blu. Il possessivo pronome concorda con il nome omesso.",
+  "test": [
+   "Il nome è omesso? Articolo + possessivo: il mio, la mia, i miei, le mie.",
+   "Dopo essere si può omettere l'articolo: Questo è mio / è il mio."
+  ],
+  "eccezioni": [
+   "Con i parenti al singolare: mia madre, ma la mia (pronome) con articolo."
+  ],
+  "trappole": [
+   "«Questo libro è mio libro»: se il nome c'è, è aggettivo; se manca, è pronome.",
+   "Il possessivo concorda col nome omesso, non con il possessore: la mia (macchina) anche se parla un uomo."
+  ],
+  "esempi": [
+   "La mia macchina è rossa, la tua è blu.",
+   "Questo è il mio, quello è il tuo.",
+   "Le sue scarpe sono nuove, le mie no."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Il mio · la tua",
+   "sub": "Senza nome, con articolo."
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "il",
+    "la",
+    "i",
+    "le"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "io",
+     "**mio**",
+     "**mia**",
+     "**miei**",
+     "**mie**"
+    ],
+    [
+     "tu",
+     "**tuo**",
+     "**tua**",
+     "**tuoi**",
+     "**tue**"
+    ],
+    [
+     "lui/lei",
+     "**suo**",
+     "**sua**",
+     "**suoi**",
+     "**sue**"
+    ],
+    [
+     "noi",
+     "**nostro**",
+     "**nostra**",
+     "**nostri**",
+     "**nostre**"
+    ],
+    [
+     "voi",
+     "**vostro**",
+     "**vostra**",
+     "**vostri**",
+     "**vostre**"
+    ],
+    [
+     "loro",
+     "**loro**",
+     "**loro**",
+     "**loro**",
+     "**loro**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "l": [
+    "La mia macchina è rossa,",
+    "**la tua** è blu."
+   ]
+  }
+ ]
+}

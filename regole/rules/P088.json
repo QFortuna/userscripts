@@ -1,0 +1,72 @@
+{
+ "id": "P088",
+ "titolo": "Avverbi di direzione: destra, sinistra, dritto",
+ "livello": "A2",
+ "idea": "Indicare la strada è una piccola mappa: dritto, a destra, a sinistra, in fondo. Uno schema con le quattro direzioni e i punti cardinali accanto.",
+ "descrizione": {
+  "nucleo": "Per indicare una direzione si usano a destra, a sinistra, dritto, in fondo, e i punti cardinali a nord, a sud, a est, a ovest.",
+  "test": [
+   "Strada: Vada dritto, poi giri a destra.",
+   "Posizione: la farmacia è a sinistra.",
+   "Geografia: Venezia è a nord, Napoli a sud."
+  ],
+  "eccezioni": [
+   "Con nome: a destra del bar; con pronome: a destra di me."
+  ],
+  "trappole": [
+   "«Sulla destra» è possibile, ma più lungo: a destra.",
+   "«Dritto» (direzione) ≠ «diritto» (la legge)."
+  ],
+  "esempi": [
+   "Vada dritto.",
+   "Giri a sinistra.",
+   "È in fondo alla strada.",
+   "Milano è a nord."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Dove? Come arrivo?",
+   "sub": "Direzioni."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "STRADA",
+    "PUNTI CARDINALI"
+   ],
+   "l": [
+    [
+     "**dritto**",
+     "a **destra**",
+     "a **sinistra**",
+     "in **fondo**"
+    ],
+    [
+     "a **nord**",
+     "a **sud**",
+     "a **est**",
+     "a **ovest**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "Vada **dritto**, poi giri",
+    "a **destra**."
+   ]
+  }
+ ]
+}
