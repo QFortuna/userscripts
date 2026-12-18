@@ -326,7 +326,7 @@ function show() {
     }
     if (spieg) fb.appendChild(el('div', { style: 'margin-top:8px', text: spieg }));
     // the rule is shown as a scheme only: open after a wrong answer, behind the 📐 / ✏️ buttons after a right one. Without a scheme: its name and text.
-    if (hasScheme(it.regola.id, it.regola.nome)) {
+    if (!ok) { if (hasScheme(it.regola.id, it.regola.nome)) {
       if (q.tipo === 'scelta') {   // choices: «schema ✏️» sits on the right of the line with the two small links
         var sv = schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello, fb);
         // «schema» is a normal centred button; the pencil sits next to the gear
@@ -338,7 +338,7 @@ function show() {
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
       el('b', { text: it.regola.nome }),
-      it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null]));
+      it.regola.spiegazione ? el('div', { text: it.regola.spiegazione }) : null])); }   // right answer: no rule at all
     fbBox.appendChild(fb);
     actions.innerHTML = '';
     var next;
@@ -1203,7 +1203,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 91, QUIZ_AT = '03:25';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 92, QUIZ_AT = '19:17';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
