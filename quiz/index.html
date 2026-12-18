@@ -947,6 +947,7 @@ function mapInfo(it) {
       el('button', { class: 'link', style: 'float:right', text: 'chiudi', on: function () { document.getElementById('mapInfo').remove(); } })]),
     el('div', { style: 'margin:6px 0' }, [el('b', { text: it.n })])]);
   if (it.e) inn.appendChild(el('div', { class: 'dim', style: 'font-size:15px', text: 'Esempio: ' + it.e }));
+  if (DESC[it.i] && SCH && SCH[it.i]) { var rb = el('div', { class: 'rule' }, [el('div', { class: 'dim', text: 'Spiegazione di questo punto' })]); rb.appendChild(schemaView(it.i, it.n, false, it.l)); inn.appendChild(rb); }
   if (!it.rs.length) inn.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola su questo punto. Compare quando sbagli qui nei tuoi testi, oppure la mettiamo in programma noi.' }));
   it.rs.forEach(function (r) {
     var info = r.stato === 'nuova' ? 'nuova' : r.stato === 'la so già' ? 'la so già' : 'prossima ' + fmt(r.prossima) + ' · memoria ' + (r.stabilita < 1 ? 'meno di un giorno' : Math.round(r.stabilita) + (Math.round(r.stabilita) === 1 ? ' giorno' : ' giorni'));
@@ -1200,7 +1201,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 89, QUIZ_AT = '03:07';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 90, QUIZ_AT = '03:14';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;

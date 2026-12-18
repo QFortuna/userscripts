@@ -1,0 +1,15 @@
+{"id":"P018","titolo":"Pronomi interrogativi (chi, che cosa, quanto, quale)","livello":"A1",
+"idea":"Tabella «cosa chiedi → pronome → esempio»: la scelta dipende da cosa si vuole sapere (persona, cosa, quantità, scelta), quindi la scheda parte dalla domanda.",
+"descrizione":{
+"nucleo":"I pronomi interrogativi stanno da soli, senza nome: chi (persona), che cosa o cosa (cosa), quanto (quantità), quale (scelta).",
+"test":["Chi chiedi di una persona? Chi: Chi è? Chi viene?","Che cosa chiedi di una cosa? Che cosa, cosa, che: Che cosa vuoi? Cosa fai?","Quanto? Quanto: Quanto costa? Quanto vuoi?","Quale tra alcuni? Quale/quali: Quale preferisci?"],
+"eccezioni":["Chi è sempre singolare: chi è? (anche se aspetti più persone).","Quale è qual davanti a è: qual è? (senza apostrofo)."],
+"trappole":["«Che chi è?» non esiste: chi è?","«Quanto costano?» si usa con il plurale: quanto costano le mele?"],
+"esempi":["Chi sei?","Che cosa fai?","Quanto costa?","Quale preferisci?"],
+"nota":"Uso standard; scritto da conoscenza."},
+"svg":[
+{"t":"title","x":"Chi, che cosa, quale","sub":"Dipende da cosa chiedi."},
+{"t":"table","head":["chiedi","pronome","esempio"],"c":"b","hc":"p","rows":[["una persona","**chi**","Chi è?"],["una cosa","**che cosa**, cosa","Che cosa vuoi?"],["una quantità","**quanto**","Quanto costa?"],["una scelta","**quale**, quali","Quale preferisci?"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","qual è: senza apostrofo (qual = quale)."]}
+]}

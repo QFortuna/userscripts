@@ -1,0 +1,15 @@
+{"id":"P004","titolo":"Avverbi di base (modo, luogo, tempo, quantità, giudizio)","livello":"A0",
+"idea":"Una tabella con la domanda a cui risponde ogni tipo di avverbio (come? dove? quando? quanto? quanto è sicuro?): il tipo si riconosce dalla domanda.",
+"descrizione":{
+"nucleo":"L'avverbio dà un'informazione in più sul verbo: come, dove, quando, quanto. Non cambia mai (non ha genere né numero).",
+"test":["Come? Modo: bene, male, piano, in fretta, volentieri.","Dove? Luogo: qui, qua, lì, là, vicino, lontano.","Quando? Tempo: oggi, ieri, domani, ora, sempre, mai, spesso.","Quanto? Quantità: molto, poco, troppo, tanto, abbastanza.","Quanto è sicuro? Giudizio: forse, certo, sicuramente, davvero."],
+"eccezioni":["Molti avverbi in -mente derivano dall'aggettivo: lentamente, facilmente.","Bene e male sono gli avverbi di buono e cattivo: parlo bene, non «parlo buono»."],
+"trappole":["L'avverbio non cambia: «parlo moltI» è sbagliato, parlo molto.","Non confondere buono (aggettivo) e bene (avverbio)."],
+"esempi":["Parlo bene italiano.","Abito qui.","Domani lavoro molto.","Forse vengo."],
+"nota":"Classificazione standard (Serianni); scritta da conoscenza."},
+"svg":[
+{"t":"title","x":"Gli avverbi","sub":"Non cambiano mai."},
+{"t":"table","head":["domanda","tipo","esempi"],"c":"b","hc":"p","rows":[["come?","modo","bene, male, piano"],["dove?","luogo","qui, lì, vicino"],["quando?","tempo","oggi, ieri, sempre"],["quanto?","quantità","molto, poco, troppo"],["sicuro?","giudizio","forse, certo"]]},
+{"t":"gap","n":14},
+{"t":"swap","p":[["parlo buono","parlo bene"],["lavoro moltI","lavoro molto"]]}
+]}

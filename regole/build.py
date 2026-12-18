@@ -234,7 +234,7 @@ class Svg:
         # column widths by longest cell word/line
         need = [max(wid(re.sub(r'\*\*|\{[aonrgk]\||\}', '', str(r[i])), size, True) for r in ([b['head']] + b['rows'])) + 28 for i in range(cols)]
         strip = lambda t: re.sub(r'\*\*|\{[aonrgk]\||\}', '', str(t))
-        minw = [max(max(wid(w, size, True) for w in strip(r[i]).split()) for r in ([b['head']] + b['rows'])) + 26 for i in range(cols)]
+        minw = [max(max([wid(w, size, True) for w in strip(r[i]).split()] or [0]) for r in ([b['head']] + b['rows'])) + 26 for i in range(cols)]
         if sum(need) <= CW:
             ws = [n + (CW - sum(need)) / cols for n in need]
         else:
@@ -360,7 +360,7 @@ class Svg:
 
 def main():
     only = set(sys.argv[1:])
-    files = sorted(glob.glob(os.path.join(HERE, 'rules', 'R*.json')))
+    files = sorted(glob.glob(os.path.join(HERE, 'rules', '[RP]*.json')))
     os.makedirs(os.path.join(ROOT, 'quiz', 'schemi'), exist_ok=True)
     os.makedirs(os.path.join(ROOT, 'quiz', 'regole'), exist_ok=True)
     ids_s, ids_r = set(), set()
@@ -376,7 +376,7 @@ def main():
     for kind, ext, ids in (('schemi', '.svg', ids_s), ('regole', '.json', ids_r)):
         dd = os.path.join(ROOT, 'quiz', kind)
         for fn in os.listdir(dd):
-            if re.match(r'^R\d+' + re.escape(ext) + '$', fn):
+            if re.match(r'^[RP]\d+' + re.escape(ext) + '$', fn):
                 ids.add(fn[:-len(ext)])
     json.dump(sorted(ids_s), open(os.path.join(ROOT, 'quiz', 'schemi', 'index.json'), 'w'))
     json.dump(sorted(ids_r), open(os.path.join(ROOT, 'quiz', 'regole', 'index.json'), 'w'))

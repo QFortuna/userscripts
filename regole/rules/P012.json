@@ -1,0 +1,17 @@
+{"id":"P012","titolo":"Aggettivi indefiniti (poco, molto, tanto)","livello":"A1",
+"idea":"Tabella delle quattro uscite con un esempio per riga: poco, molto, tanto, troppo concordano con il nome come ogni aggettivo, e l'errore tipico è lasciarli invariabili.",
+"descrizione":{
+"nucleo":"Poco, molto, tanto, troppo, parecchio davanti a un nome sono aggettivi e concordano: molta fame, molti amici. Davanti a un aggettivo o un verbo sono avverbi e non cambiano: molto stanco, parlo molto.",
+"test":["C'è un nome dopo? Concorda: poca acqua, pochi amici, molte case.","C'è un aggettivo o un verbo? Invariabile: molto stanca, lavoro molto.","Un po' di + nome per una quantità piccola: un po' di zucchero."],
+"eccezioni":["Poco ha anche il valore di «quasi niente»: ho poco tempo = ne ho quasi nessuno.","Tutti e quattro cambiano: tanto, tanta, tanti, tante; troppo, troppa, troppi, troppe."],
+"trappole":["«Molto amici» → molti amici.","«Molti stanchi» ha senso diverso da «molto stanchi»."],
+"esempi":["Ho poca fame e molti amici.","Mangia troppa pasta.","Ci sono tante case.","Sono molto stanca."],
+"nota":"Regola standard; scritta da conoscenza."},
+"svg":[
+{"t":"title","x":"Poco, molto, tanto","sub":"Davanti a un nome concordano."},
+{"t":"table","head":["m. sing.","f. sing.","m. pl.","f. pl."],"c":"b","hc":"p","rows":[["poco","poca","pochi","poche"],["molto","molta","molti","molte"],["tanto","tanta","tanti","tante"],["troppo","troppa","troppi","troppe"]],"size":24},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","b"],"h":["+ NOME: concorda","+ aggettivo: non cambia"],"l":[["molta fame","molti amici","poca acqua"],["molto stanca","molto bello","lavoro molto"]]},
+{"t":"gap","n":14},
+{"t":"swap","bad":"molto amici","good":"molti amici"}
+]}

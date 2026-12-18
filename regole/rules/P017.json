@@ -1,0 +1,17 @@
+{"id":"P017","titolo":"Pronomi indefiniti (nessuno, niente)","livello":"A1",
+"idea":"Coppie di opposti (qualcuno/nessuno, qualcosa/niente) più la regola «dopo il verbo serve non»: i pronomi negativi si ricordano come contrari dei positivi, e la scheda li affianca.",
+"descrizione":{
+"nucleo":"Nessuno vuol dire nessuna persona, niente (o nulla) vuol dire nessuna cosa. Il loro contrario è qualcuno (persona) e qualcosa (cosa).",
+"test":["Persona: qualcuno / nessuno.","Cosa: qualcosa / niente (o nulla).","Dopo il verbo servono non: non c'è nessuno; non ho niente. Prima del verbo no: nessuno è venuto."],
+"eccezioni":["Nessuno e niente non hanno plurale.","Niente e nulla sono sinonimi, nulla è più formale."],
+"trappole":["«Ho niente» → non ho niente.","«Nessuno non è venuto» → nessuno è venuto."],
+"esempi":["C'è qualcuno? No, non c'è nessuno.","Hai qualcosa? No, non ho niente.","Nessuno è venuto.","Niente è perduto."],
+"nota":"Regola standard; scritta da conoscenza."},
+"svg":[
+{"t":"title","x":"Qualcuno, nessuno","sub":"Persone e cose, sì e no."},
+{"t":"table","head":["","sì","no"],"c":"b","hc":"p","rows":[["persona","**qualcuno**","**nessuno**"],["cosa","**qualcosa**","**niente**"]]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","g"],"h":["dopo il verbo: non","prima del verbo: senza non"],"l":[["non c'è **nessuno**","non ho **niente**"],["**nessuno** è venuto","**niente** è perduto"]]},
+{"t":"gap","n":14},
+{"t":"swap","p":[["ho niente","non ho niente"],["nessuno non è venuto","nessuno è venuto"]]}
+]}
