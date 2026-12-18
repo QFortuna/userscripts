@@ -1,0 +1,92 @@
+{
+ "id": "P042",
+ "titolo": "Domande con parola interrogativa",
+ "livello": "A1",
+ "idea": "Una domanda parziale = parola interrogativa + frase. Dieci parole su una griglia: ognuna con la sua risposta tipo (dove → luogo, quando → tempo…), perché la domanda decide la risposta.",
+ "descrizione": {
+  "nucleo": "Le domande parziali cercano un'informazione precisa e cominciano con una parola interrogativa: come, dove, quando, perché, quanto, chi, che cosa, quale. La risposta non è sì/no ma il dato richiesto.",
+  "test": [
+   "Dove? luogo: Dove abiti? A Roma.",
+   "Quando? tempo: Quando parti? Domani.",
+   "Come? modo: Come stai? Bene.",
+   "Perché? causa: Perché studi? Perché mi piace.",
+   "Quanto/quanti? quantità: Quanto costa?",
+   "Chi? persona: Chi è?",
+   "Che cosa? cosa: Che cosa mangi?",
+   "Quale/quali? scelta: Quale preferisci?"
+  ],
+  "eccezioni": [
+   "Che cosa si può abbreviare in che o cosa: Che fai? Cosa fai?",
+   "Perché si usa sia per domandare che per rispondere."
+  ],
+  "trappole": [
+   "«Che» da solo vuole il verbo: che fai?, non «che tu»."
+  ],
+  "esempi": [
+   "Dove abiti?",
+   "Quando parti?",
+   "Come ti chiami?",
+   "Perché studi italiano?"
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Parole interrogative",
+   "sub": "La domanda decide la risposta."
+  },
+  {
+   "t": "table",
+   "head": [
+    "domanda",
+    "cerco",
+    "risposta"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**Dove**?",
+     "luogo",
+     "a Roma"
+    ],
+    [
+     "**Quando**?",
+     "tempo",
+     "domani"
+    ],
+    [
+     "**Come**?",
+     "modo",
+     "bene"
+    ],
+    [
+     "**Perché**?",
+     "causa",
+     "perché mi piace"
+    ],
+    [
+     "**Quanto**?",
+     "quantità",
+     "tre euro"
+    ],
+    [
+     "**Chi**?",
+     "persona",
+     "Marco"
+    ],
+    [
+     "**Che cosa**?",
+     "cosa",
+     "un caffè"
+    ],
+    [
+     "**Quale**?",
+     "scelta",
+     "questo"
+    ]
+   ]
+  }
+ ]
+}

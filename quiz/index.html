@@ -823,7 +823,7 @@ function fillDesc(box, r) {
   if (d.nota) box.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;font-size:13px', text: d.nota }));
 }
 // the scheme of a rule: open = shown at once, else behind a button
-function schemaView(id, nome, open, liv, host) {   // host: where the picture goes (then the buttons can live elsewhere)
+function schemaView(id, nome, open, liv, host, openDesc) {   // host: where the picture goes (then the buttons can live elsewhere)
   var d = el('div', { style: 'margin-top:10px' }), img = null;
   var toggle = el('button', { class: 'link', text: '\ud83d\udcd0 schema', on: function () {
     if (img) { img.remove(); img = null; return; }
@@ -835,12 +835,14 @@ function schemaView(id, nome, open, liv, host) {   // host: where the picture go
   d.appendChild(toggle);
   if (DESC[id]) {
     var dbox = null;
-    d.appendChild(el('button', { class: 'link', text: 'descrizione', on: function () {
+    var dbtn = el('button', { class: 'link', text: 'descrizione', on: function () {
       if (dbox) { dbox.remove(); dbox = null; return; }
       dbox = el('div', { class: 'rule' }); dbox.style.cssText = 'margin:8px 0;text-align:left';
       (host || d).appendChild(dbox); dbox.textContent = 'Carico…';
       fetch('regole/' + id + '.json?v=' + QUIZ_VER).then(function (x) { return x.json(); }).then(function (r) { if (dbox) fillDesc(dbox, r); }, function () { if (dbox) dbox.textContent = 'Non riesco a caricare la descrizione.'; });
-    } }));
+    } });
+    d.appendChild(dbtn);
+    if (openDesc) dbtn.onclick();
   }
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
   if (open) toggle.onclick();
@@ -947,12 +949,12 @@ function mapInfo(it) {
       el('button', { class: 'link', style: 'float:right', text: 'chiudi', on: function () { document.getElementById('mapInfo').remove(); } })]),
     el('div', { style: 'margin:6px 0' }, [el('b', { text: it.n })])]);
   if (it.e) inn.appendChild(el('div', { class: 'dim', style: 'font-size:15px', text: 'Esempio: ' + it.e }));
-  if (DESC[it.i] && SCH && SCH[it.i]) { var rb = el('div', { class: 'rule' }, [el('div', { class: 'dim', text: 'Spiegazione di questo punto' })]); rb.appendChild(schemaView(it.i, it.n, false, it.l)); inn.appendChild(rb); }
+  if (DESC[it.i] && SCH && SCH[it.i]) { var rb = el('div', { class: 'rule' }, [el('div', { class: 'dim', text: 'Spiegazione di questo punto' })]); rb.appendChild(schemaView(it.i, it.n, false, it.l, null, true)); inn.appendChild(rb); }
   if (!it.rs.length) inn.appendChild(el('p', { class: 'dim', text: 'Ancora nessuna regola su questo punto. Compare quando sbagli qui nei tuoi testi, oppure la mettiamo in programma noi.' }));
   it.rs.forEach(function (r) {
     var info = r.stato === 'nuova' ? 'nuova' : r.stato === 'la so già' ? 'la so già' : 'prossima ' + fmt(r.prossima) + ' · memoria ' + (r.stabilita < 1 ? 'meno di un giorno' : Math.round(r.stabilita) + (Math.round(r.stabilita) === 1 ? ' giorno' : ' giorni'));
     var box = el('div', { class: 'rule' }, [el('div', {}, [el('b', { text: r.nome })]), el('div', { class: 'dim', text: info + ' · giuste ' + r.giuste + ' · sbagliate ' + r.sbagliate })]);
-    if (hasScheme(r.id, r.nome)) box.appendChild(schemaView(r.id, r.nome, false, r.livello));
+    if (hasScheme(r.id, r.nome)) box.appendChild(schemaView(r.id, r.nome, false, r.livello, null, true));
     inn.appendChild(box);
   });
   var p = el('div'); p.id = 'mapInfo'; p.appendChild(inn);
@@ -1201,7 +1203,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 90, QUIZ_AT = '03:14';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 91, QUIZ_AT = '03:25';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;

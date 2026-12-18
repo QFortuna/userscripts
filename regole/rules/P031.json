@@ -1,0 +1,108 @@
+{
+ "id": "P031",
+ "titolo": "Con: compagnia",
+ "livello": "A1",
+ "idea": "Una frase con la persona accanto: «con» come segno di unione tra due soggetti. Lo schema mostra io + lui, e le forme articolate (col, con la) come variante di scrittura.",
+ "descrizione": {
+  "nucleo": "Con indica la compagnia: vado a scuola con Mario. Dopo con si mette la persona (o la cosa) con cui si è insieme.",
+  "test": [
+   "Chi è insieme a me nell'azione? con + persona.",
+   "Con i pronomi: con me, con te, con lui, con lei, con noi, con voi, con loro."
+  ],
+  "eccezioni": [
+   "Con + articolo si può contrarre (col, colla), ma oggi si scrive e si dice quasi sempre con il, con la, con i."
+  ],
+  "trappole": [
+   "«Con io», «con tu»: dopo preposizione vogliono me e te (con me, con te).",
+   "«Con» non è «per»: Il regalo è per Luca (vantaggio), non con Luca."
+  ],
+  "esempi": [
+   "Vado a scuola con Mario.",
+   "Esci con me?",
+   "Parlo con lei.",
+   "Vivo con i miei genitori."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Con = insieme a",
+   "sub": "Compagnia."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Vado a scuola",
+     "g"
+    ],
+    [
+     "con",
+     "b"
+    ],
+    [
+     "Mario",
+     "g"
+    ]
+   ],
+   "cap": [
+    "azione",
+    "insieme",
+    "persona"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "table",
+   "head": [
+    "con + pronome",
+    ""
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "con **me**",
+     "Esci con me?"
+    ],
+    [
+     "con **te**",
+     "Vengo con te."
+    ],
+    [
+     "con **lui / lei**",
+     "Parlo con lei."
+    ],
+    [
+     "con **noi / voi**",
+     "Mangiate con noi?"
+    ],
+    [
+     "con **loro**",
+     "Vado con loro."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "con io",
+     "con me"
+    ],
+    [
+     "con tu",
+     "con te"
+    ]
+   ]
+  }
+ ]
+}

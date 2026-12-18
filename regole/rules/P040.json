@@ -1,0 +1,114 @@
+{
+ "id": "P040",
+ "titolo": "Frasi enunciative: affermativa e negativa",
+ "livello": "A1",
+ "idea": "L'ordine italiano base è soggetto-verbo-resto, e la negazione si fa con un solo «non» davanti al verbo. Una striscia di slot (soggetto · non · verbo · resto) mostra le due versioni a confronto.",
+ "descrizione": {
+  "nucleo": "La frase enunciativa dice un fatto. L'ordine base è soggetto + verbo + complemento: Marco beve il caffè. La negativa si fa con non davanti al verbo: Marco non beve il caffè.",
+  "test": [
+   "Affermativa: soggetto (spesso sottinteso) + verbo + resto.",
+   "Negativa: non subito prima del verbo (e prima dei pronomi): non lo so.",
+   "Con pronome complemento: Non + pronome + verbo: non lo vedo."
+  ],
+  "eccezioni": [
+   "Con parole come mai, niente, nessuno, la doppia negazione è normale: non vedo nessuno.",
+   "Se la parola negativa viene prima del verbo, non si usa non: nessuno è venuto."
+  ],
+  "trappole": [
+   "«Non sono bevo»: il non sta prima del verbo coniugato, non si mette ausiliare e participio in mezzo.",
+   "Il soggetto si omette: Non parlo italiano (non «io non parlo»)."
+  ],
+  "esempi": [
+   "Parlo italiano.",
+   "Non parlo russo.",
+   "Non lo vedo.",
+   "Mario non è qui."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Frase semplice",
+   "sub": "Soggetto · verbo · resto"
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Marco",
+     "g"
+    ],
+    [
+     "beve",
+     "b"
+    ],
+    [
+     "il caffè",
+     "o"
+    ]
+   ],
+   "cap": [
+    "soggetto",
+    "verbo",
+    "resto"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "Marco",
+     "g"
+    ],
+    [
+     "non",
+     "r"
+    ],
+    [
+     "beve",
+     "b"
+    ],
+    [
+     "il caffè",
+     "o"
+    ]
+   ],
+   "cap": [
+    "soggetto",
+    "NO",
+    "verbo",
+    "resto"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "vedo non lo",
+     "non lo vedo"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 6
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Un solo non**",
+    "Non vedo **nessuno** · Non so **niente**"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "id": "P032",
+ "titolo": "Di: provenienza",
+ "livello": "A1",
+ "idea": "Un'unica domanda («di dove sei?») con la risposta fissa «sono di + città»; accanto, il confronto con «dalla/dall'» che serve per paesi (B1) e movimento.",
+ "descrizione": {
+  "nucleo": "Di dice la provenienza, soprattutto la città: Sono di Berlino. Di dove sei? Si usa con le città, non con i paesi (per i paesi: vengo dall'Italia, sono italiano).",
+  "test": [
+   "Parlo di una città? Sono di + città: Sono di Roma.",
+   "Parlo di un paese? Uso la nazionalità o da: Sono italiano / Vengo dall'Italia."
+  ],
+  "eccezioni": [
+   "In una frase come «di dove sei?» si può rispondere anche con l'aggettivo: Sono italiana."
+  ],
+  "trappole": [
+   "«Sono da Roma» suona straniero: la forma comune è sono di Roma."
+  ],
+  "esempi": [
+   "Sono di Kyiv.",
+   "Di dove sei?",
+   "Lei è di Torino."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Sono di…",
+   "sub": "Da dove vieni? La città."
+  },
+  {
+   "t": "card",
+   "c": "p",
+   "l": [
+    "**Di dove sei?**"
+   ]
+  },
+  {
+   "t": "arrow",
+   "l": "",
+   "n": 30
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "l": [
+    "**Sono di** Kyiv.",
+    "**Sono di** Berlino."
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "CITTÀ",
+    "PAESE"
+   ],
+   "l": [
+    [
+     "sono **di** Roma"
+    ],
+    [
+     "sono italiano",
+     "vengo **dall'** Italia"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "Sono da Roma",
+     "Sono di Roma"
+    ]
+   ]
+  }
+ ]
+}

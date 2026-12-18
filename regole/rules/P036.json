@@ -1,0 +1,91 @@
+{
+ "id": "P036",
+ "titolo": "Preposizioni semplici",
+ "livello": "A1",
+ "idea": "Nove parole piccole: una mappa. Ogni preposizione sta nella sua domanda-chiave (dove, da dove, di chi, con chi), non in un elenco alfabetico.",
+ "descrizione": {
+  "nucleo": "Le preposizioni semplici sono di, a, da, in, con, su, per, tra, fra. Sono parole invariabili che legano un nome o un pronome al resto della frase e portano il senso (luogo, tempo, appartenenza, compagnia…).",
+  "test": [
+   "Di: appartenenza, materia, origine: il libro di Anna.",
+   "A: destinazione, tempo, destinatario: vado a Roma, a luglio, do un libro a Marco.",
+   "Da: provenienza, punto di partenza: vengo da Milano.",
+   "In: luogo chiuso o paese: in casa, in Italia.",
+   "Con: compagnia, mezzo: con Anna.",
+   "Su: sopra: sul tavolo.",
+   "Per: vantaggio, scopo, direzione.",
+   "Tra/fra: in mezzo: tra due case, fra dieci minuti."
+  ],
+  "eccezioni": [
+   "Tra e fra sono equivalenti; si scelgono per suono (tra fratelli, fra Franco e Fabio)."
+  ],
+  "trappole": [
+   "In italiano la preposizione cambia secondo il verbo: pensare a, parlare di, dipendere da."
+  ],
+  "esempi": [
+   "Il libro di Anna.",
+   "Vado a Roma.",
+   "Vengo da Milano.",
+   "Siamo in casa."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Le nove preposizioni",
+   "sub": "Ognuna risponde a una domanda."
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "domanda",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**di**",
+     "di chi? di che cosa?",
+     "il libro **di** Anna"
+    ],
+    [
+     "**a**",
+     "verso / quando?",
+     "vado **a** Roma"
+    ],
+    [
+     "**da**",
+     "da dove?",
+     "vengo **da** Milano"
+    ],
+    [
+     "**in**",
+     "dove?",
+     "sono **in** casa"
+    ],
+    [
+     "**con**",
+     "con chi?",
+     "**con** Anna"
+    ],
+    [
+     "**su**",
+     "sopra?",
+     "**su** un tavolo"
+    ],
+    [
+     "**per**",
+     "per chi? a che scopo?",
+     "**per** te"
+    ],
+    [
+     "**tra / fra**",
+     "in mezzo",
+     "**tra** due case"
+    ]
+   ]
+  }
+ ]
+}

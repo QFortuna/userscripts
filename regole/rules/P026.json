@@ -1,0 +1,77 @@
+{
+ "id": "P026",
+ "titolo": "Imperativo di cortesia: scusi, andiamo",
+ "livello": "A1",
+ "idea": "Quattro formule che si usano subito, prima di imparare tutto l'imperativo: una scheda per situazione (attirare l'attenzione, invitare, proporre), scusa/scusi collegati a tu/Lei.",
+ "descrizione": {
+  "nucleo": "Alcune forme di imperativo servono già in A1 come formule: scusa (a un amico) e scusi (a una persona a cui dai del Lei) per attirare l'attenzione o chiedere perdono; andiamo! per invitare o proporre «noi».",
+  "test": [
+   "Parlo con un amico? Scusa. Con uno sconosciuto o un adulto formale? Scusi.",
+   "Propongo di fare qualcosa insieme? Forma «noi»: andiamo, mangiamo, cominciamo."
+  ],
+  "eccezioni": [
+   "Per fare domande a più persone: scusate (voi)."
+  ],
+  "trappole": [
+   "Scusa/scusi non è «sorry» per tutto: per un errore grave meglio mi dispiace."
+  ],
+  "esempi": [
+   "Scusi, dov'è la stazione?",
+   "Scusa, hai un minuto?",
+   "Andiamo!",
+   "Mangiamo insieme?"
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Formule di cortesia",
+   "sub": "Scusa · scusi · andiamo"
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "TU",
+    "LEI"
+   ],
+   "l": [
+    [
+     "**Scusa**, hai l'ora?"
+    ],
+    [
+     "**Scusi**, ha l'ora?"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "head": "NOI = andiamo!",
+   "l": [
+    "**Andiamo** al cinema?",
+    "**Mangiamo** qualcosa."
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Scuse gravi**",
+    "mi dispiace · scusami"
+   ]
+  }
+ ]
+}

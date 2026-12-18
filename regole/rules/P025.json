@@ -1,0 +1,85 @@
+{
+ "id": "P025",
+ "titolo": "Vorrei: chiedere con cortesia",
+ "livello": "A1",
+ "idea": "Due modi di chiedere la stessa cosa: «voglio» suona secco, «vorrei» suona gentile. Un confronto affiancato con la reazione di chi ascolta e i due usi (cosa + infinito).",
+ "descrizione": {
+  "nucleo": "Vorrei (condizionale di volere) è il modo gentile di dire voglio. Si usa per ordinare, chiedere o dire un desiderio: Vorrei un caffè. Vorrei sapere l'orario.",
+  "test": [
+   "Chiedo qualcosa a una persona che non conosco o che serve me? Vorrei.",
+   "Voglio resta per decisioni tue: Voglio cambiare lavoro."
+  ],
+  "eccezioni": [
+   "Con più persone: vorremmo (noi), vorrebbero (loro)."
+  ],
+  "trappole": [
+   "«Voglio un caffè» al bar non è sbagliato ma suona brusco: meglio vorrei.",
+   "Dopo vorrei: nome (un caffè) o infinito (parlare), non «che» + indicativo."
+  ],
+  "esempi": [
+   "Vorrei un caffè, per favore.",
+   "Vorrei prenotare un tavolo.",
+   "Vorrei sapere dov'è la stazione."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Vorrei",
+   "sub": "Il modo gentile di chiedere."
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "Voglio un caffè.",
+     "Vorrei un caffè."
+    ],
+    [
+     "Voglio prenotare.",
+     "Vorrei prenotare."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "VORREI + nome",
+    "VORREI + infinito"
+   ],
+   "l": [
+    [
+     "un caffè",
+     "un tavolo",
+     "due biglietti"
+    ],
+    [
+     "sapere",
+     "prenotare",
+     "parlare con…"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Al bar, in negozio, al telefono**",
+    "di solito: vorrei… + per favore"
+   ]
+  }
+ ]
+}

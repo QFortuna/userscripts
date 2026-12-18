@@ -1,0 +1,80 @@
+{
+ "id": "P029",
+ "titolo": "Senza",
+ "livello": "A1",
+ "idea": "Senza è l'opposto di con: una coppia di mini-scene affiancate. Due usi: senza + nome, senza + infinito (e la negazione che non si raddoppia).",
+ "descrizione": {
+  "nucleo": "Senza significa «non con»: un caffè senza zucchero, esco senza ombrello. Si usa con un nome o con l'infinito: senza parlare. Non si dice «senza non».",
+  "test": [
+   "Voglio dire «con» al contrario? Senza + nome o infinito.",
+   "Dopo senza non va un altro «non»: Senza dire niente (non «senza non dire niente»)."
+  ],
+  "eccezioni": [
+   "Con i pronomi: senza di me, senza di te (con di)."
+  ],
+  "trappole": [
+   "Senza + infinito, non «senza che» (quello si usa col soggetto diverso, B1)."
+  ],
+  "esempi": [
+   "Un tè senza zucchero.",
+   "Esco senza ombrello.",
+   "Parte senza salutare."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Con ↔ senza",
+   "sub": "Senza = non con."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "r"
+   ],
+   "h": [
+    "CON",
+    "SENZA"
+   ],
+   "l": [
+    [
+     "caffè **con** zucchero",
+     "vado **con** Anna",
+     "esco **con** l'ombrello"
+    ],
+    [
+     "caffè **senza** zucchero",
+     "vado **senza** Anna",
+     "esco **senza** ombrello"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "card",
+   "c": "b",
+   "head": "SENZA + infinito",
+   "l": [
+    "Parte **senza** salutare.",
+    "Lo fa **senza** pensare."
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Con i pronomi: di**",
+    "senza di me · senza di te"
+   ]
+  }
+ ]
+}
