@@ -1,0 +1,67 @@
+{
+ "id": "P130",
+ "titolo": "Però, tuttavia, comunque, invece",
+ "livello": "B1",
+ "idea": "Quattro modi di dire «ma», con quattro sfumature: contrasto semplice, contrasto forte, nonostante tutto, confronto tra due soggetti. Una tabella connettore → quando si usa.",
+ "descrizione": {
+  "nucleo": "Le congiunzioni avversative oppongono due idee: però è un «ma» più leggero (Uscirei, però fa troppo freddo); tuttavia è più formale; comunque dice «in ogni caso»; invece confronta due soggetti diversi (Carlo è rimasto a casa, invece Maria è venuta).",
+  "test": [
+   "Ma + contrasto semplice: però.",
+   "Contrasto forte, in scritto: tuttavia.",
+   "«In ogni caso»: comunque.",
+   "Due soggetti a confronto: invece (spesso in seconda posizione)."
+  ],
+  "eccezioni": [
+   "Però può stare in mezzo alla frase: Il film è bello, ma lungo → è bello, lungo però."
+  ],
+  "trappole": [
+   "«Invece» non è «instead of» in senso di scambio: Invece di uscire, resto a casa è un altro uso.",
+   "Dopo però, tuttavia, invece c'è la virgola."
+  ],
+  "esempi": [
+   "Uscirei, però fa troppo freddo.",
+   "Carlo è rimasto, invece Maria è venuta.",
+   "Era tardi, tuttavia abbiamo aspettato."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Però · tuttavia · comunque · invece",
+   "sub": "Quattro modi di dire «ma»."
+  },
+  {
+   "t": "table",
+   "head": [
+    "connettore",
+    "uso",
+    "esempio"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "**però**",
+     "ma, leggero",
+     "Uscirei, **però** fa freddo."
+    ],
+    [
+     "**tuttavia**",
+     "ma, formale",
+     "È tardi, **tuttavia** aspetto."
+    ],
+    [
+     "**comunque**",
+     "in ogni caso",
+     "**Comunque** vada, ti chiamo."
+    ],
+    [
+     "**invece**",
+     "due a confronto",
+     "Carlo resta, **invece** Maria viene."
+    ]
+   ]
+  }
+ ]
+}

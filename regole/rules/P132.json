@@ -1,0 +1,70 @@
+{
+ "id": "P132",
+ "titolo": "Né… né, o… o, sia… sia",
+ "livello": "B1",
+ "idea": "Le correlative lavorano a coppie: due scelte, entrambe negate, o una sola. Tre carte con la coppia e il suo significato.",
+ "descrizione": {
+  "nucleo": "Né… né nega due cose insieme: Non è né un film di avventura né di spionaggio. O… o presenta due alternative: o resti o vai. Sia… sia (che) unisce due cose affermate: sia tu sia io.",
+  "test": [
+   "Nego due cose: né… né (con non davanti al verbo).",
+   "Una o l'altra: o… o.",
+   "Entrambe: sia… sia, sia… che."
+  ],
+  "eccezioni": [
+   "Né… né all'inizio non vuole non: Né lui né lei sanno la verità."
+  ],
+  "trappole": [
+   "«Non è né A, né B» con virgola sbagliata: senza virgola prima di né."
+  ],
+  "esempi": [
+   "Non è né caldo né freddo.",
+   "O resti o vai.",
+   "Sia tu sia io lo sappiamo."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Coppie di congiunzioni",
+   "sub": "Si usano sempre in due."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "r",
+    "o",
+    "g"
+   ],
+   "h": [
+    "NÉ… NÉ",
+    "O… O",
+    "SIA… SIA"
+   ],
+   "l": [
+    [
+     "non è **né** A **né** B",
+     "né lui né lei"
+    ],
+    [
+     "**o** resti **o** vai"
+    ],
+    [
+     "**sia** tu **sia** io"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "b",
+   "l": [
+    "**Con il verbo prima: non + né… né**",
+    "**Né** lui **né** lei sanno la verità."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "id": "P139",
+ "titolo": "Penso che + congiuntivo presente",
+ "livello": "B1",
+ "idea": "I verbi di opinione aprono la porta al congiuntivo. Una tabella con le terminazioni del presente e un elenco di innesti: penso che, credo che, spero che, voglio che.",
+ "descrizione": {
+  "nucleo": "Dopo verbi di opinione, speranza, desiderio e dubbio si usa che + congiuntivo: Penso che sia un ragazzo intelligente. Spero che tu stia bene. Voglio che tu venga.",
+  "test": [
+   "-are: -i (io, tu, lui/lei): parli, parli, parli.",
+   "-ere / -ire: -a: prenda, dorma.",
+   "Irregolari: essere sia, avere abbia, andare vada, fare faccia, venire venga, stare stia, dire dica."
+  ],
+  "eccezioni": [
+   "Se il soggetto è lo stesso, si usa l'infinito: Penso di essere stanco (non che io sia)."
+  ],
+  "trappole": [
+   "«Penso che è» in parlato è comune ma scorretto in scritto: Penso che sia.",
+   "«Spero che stai»: spero che tu stia."
+  ],
+  "esempi": [
+   "Penso che sia un ragazzo intelligente.",
+   "Spero che tu stia bene.",
+   "Voglio che tu venga con me."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Che + congiuntivo",
+   "sub": "Penso · credo · spero · voglio."
+  },
+  {
+   "t": "table",
+   "head": [
+    "",
+    "-are",
+    "-ere",
+    "-ire"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "io/tu/lui",
+     "parl**i**",
+     "prend**a**",
+     "dorm**a**"
+    ],
+    [
+     "noi",
+     "parl**iamo**",
+     "prend**iamo**",
+     "dorm**iamo**"
+    ],
+    [
+     "voi",
+     "parl**iate**",
+     "prend**iate**",
+     "dorm**iate**"
+    ],
+    [
+     "loro",
+     "parl**ino**",
+     "prend**ano**",
+     "dorm**ano**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "head": "IRREGOLARI",
+   "l": [
+    "sia · abbia · vada · faccia · venga · stia"
+   ]
+  }
+ ]
+}
