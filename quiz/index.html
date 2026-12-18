@@ -130,7 +130,7 @@
 <script>
 // Static quiz page. Talks to the quiz Worker (worker/) with fetch.
 
-var S = { items: [], i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [] };
+var S = { items: [], i: 0, n: 0, cur: null, rep: false, again: [], first: 0, done: 0, wrong: [], mastered: [] };
 var main = document.getElementById('main');
 
 function el(tag, attrs, kids) {
@@ -209,7 +209,7 @@ function startQuiz(auto) {
   if (!CFG.url || !CFG.secret) return showSettings();
   tab('quiz'); clear(); main.textContent = 'Carico…';
   call('apiSessione', [], function (s) {
-    S = { items: s.items, i: 0, again: [], first: 0, done: 0, wrong: [], mastered: [], info: s };
+    S = { items: s.items, i: 0, n: 0, cur: null, rep: false, again: [], first: 0, done: 0, wrong: [], mastered: [], info: s };
     if (!s.items.length) return openLampo();   // quiz done (or nothing to review): Lampo, never the quiz screen again today
     show();
   }, fail);
@@ -230,7 +230,7 @@ function quizSave(done) {
   try {
     var st = { day: new Date().toDateString(), ts: Date.now() };
     if (done) st.done = true;
-    else st = { day: st.day, ts: st.ts, items: S.items, again: S.again.map(function (x) { return S.items.indexOf(x); }), i: S.i, first: S.first, done: S.done,
+    else st = { v: 2, n: S.n, day: st.day, ts: st.ts, items: S.items, again: (S.rep && S.cur ? [S.cur] : []).concat(S.again).map(function (x) { return S.items.indexOf(x); }), i: S.i, first: S.first, done: S.done,
       wrong: S.wrong, mastered: S.mastered, info: S.info };
     localStorage.setItem('quiz.corsa', JSON.stringify(st));
     api('quizSalva', { corsa: st }).catch(function () {});
@@ -242,35 +242,50 @@ function quizBest(cb) {
   api('quizLeggi', {}).then(function (r) { return r; }, function () { return null; }).then(function (r) {
     var best = loc;
     if (r && (!best || (r.ts || 0) > (best.ts || 0))) best = r;
-    if (!best || best.day !== today || best.done || !best.items || best.i >= best.items.length + best.again.length) return cb(null);
-    if (!best.i) return cb(null);   // nothing answered yet: take a fresh run from the server (it may have new limits or new rules)
+    if (!best || best.day !== today || best.done || !best.items) return cb(null);
+    if (best.v === 2 ? (best.i >= best.items.length && !best.again.length) : best.i >= best.items.length + best.again.length) return cb(null);
+    if (!best.i && !best.n) return cb(null);   // nothing answered yet: take a fresh run from the server (it may have new limits or new rules)
     try { localStorage.setItem('quiz.corsa', JSON.stringify(best)); } catch (e) {}
     cb(best);
   });
 }
 function quizResume(d) {
   KEYS = null;
-  S = { items: d.items, i: d.i, again: d.again.map(function (k) { return d.items[k]; }), first: d.first, done: d.done, wrong: d.wrong, mastered: d.mastered, info: d.info };
+  var ag = d.again.map(function (k) { return d.items[k]; }), ii = d.i;
+  if (d.v !== 2 && ii > d.items.length) { ag = ag.slice(ii - d.items.length); ii = d.items.length; }   // run saved by the old queue (wrong ones all at the end)
+  S = { items: d.items, i: ii, n: d.n || 0, cur: null, rep: false, again: ag, first: d.first, done: d.done, wrong: d.wrong, mastered: d.mastered, info: d.info };
   tab('quiz'); show();
 }
 // the Quiz tab: pick up the run in progress (here, or started on another device), else start a fresh one
 function openQuiz() {
   if (!CFG.url || !CFG.secret) return showSettings();
   if (LZ) { clearTimeout(LZ.t); LZ = null; }   // leaving Lampo (the run is saved): otherwise the Lampo tab stays dead
-  if (S && S.i < total()) { tab('quiz'); return show(); }
+  if (S && left()) { tab('quiz'); return show(); }
   tab('quiz'); clear(); main.textContent = 'Carico…';
   quizBest(function (d) { if (d) quizResume(d); else startQuiz(); });
 }
 
-function current() { return S.i < S.items.length ? S.items[S.i] : S.again[S.i - S.items.length]; }
-function total() { return S.items.length + S.again.length; }
+// Anki-like queue: a wrong card comes back after AGAIN_GAP other cards, mixed in with the fresh ones; when no fresh card is left it comes early
+var AGAIN_GAP = 4;
+function left() { return !!S.cur || S.i < S.items.length || S.again.length > 0; }
+function againAdd(it) { it.due = S.n + 1 + AGAIN_GAP; S.again.push(it); }
+function againDel(it) { var k = S.again.indexOf(it); if (k >= 0) S.again.splice(k, 1); }
+function pick() {
+  S.cur = null; S.rep = false;
+  S.again = S.again.filter(function (x) { return !x.skip; });
+  for (var j = 0; j < S.again.length; j++) if ((S.again[j].due || 0) <= S.n) { S.cur = S.again.splice(j, 1)[0]; S.rep = true; return; }
+  while (S.i < S.items.length && S.items[S.i].skip) S.i++;
+  if (S.i < S.items.length) { S.cur = S.items[S.i]; return; }
+  if (S.again.length) { S.cur = S.again.shift(); S.rep = true; }
+}
 
 function show() {
-  var it = current();
+  if (!S.cur) pick();
+  var it = S.cur;
   if (!it) return finish();
-  if (it.skip) { S.i++; return show(); }   // rule thrown away earlier today
+  if (it.skip) { if (!S.rep) S.i++; S.cur = null; return show(); }   // rule thrown away earlier today
   quizSave();
-  var repeat = S.i >= S.items.length;
+  var repeat = S.rep;
   var q = repeat && it.riserva ? it.riserva : it.domanda;
   it.shown = q;
   clear();
@@ -278,8 +293,8 @@ function show() {
   (function () {
     var nu = 0, du = 0, ag = 0, n = S.items.length;
     for (var k = S.i; k < n; k++) { var x = S.items[k]; if (x.skip) continue; if (x.regola.stato === 'nuova') nu++; else du++; }
-    for (var k2 = Math.max(0, S.i - n); k2 < S.again.length; k2++) ag++;
-    var cur = S.i >= n ? 'r' : (it.regola.stato === 'nuova' ? 'n' : 'd');
+    ag = S.again.length + (repeat ? 1 : 0);
+    var cur = repeat ? 'r' : (it.regola.stato === 'nuova' ? 'n' : 'd');
     var c = document.getElementById('count'); c.textContent = '';
     c.appendChild(el('span', { class: 'chip', style: 'margin-right:14px', text: it.regola.livello || '?' }));   // level chip next to the counts
     [['n', nu, '#4a90e2', 'nuove'], ['r', ag, '#d9534f', 'in ripetizione'], ['d', du, '#2fa76a', 'da ripassare']].forEach(function (t, j) {
@@ -307,7 +322,7 @@ function show() {
   function verdict(ok, givenText) {
     answered = true; given = givenText; wasOk = ok;
     if (!repeat) { it.voto = ok ? (hinted ? 2 : 3) : 1; if (ok) S.first++; else S.wrong.push(it.regola.nome); }
-    if (!ok && !repeat) S.again.push(it);
+    if (!ok && !repeat) againAdd(it);
     var fb = el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') });
     if (q.tipo !== 'scelta') fb.appendChild(el('b', { class: ok ? 'ok' : 'bad', text: ok ? '\u2713 Giusto' : '\u2717 Non è giusto' }));   // for choices the labels sit on the options themselves
     if (!ok && q.tipo !== 'scelta') fb.appendChild(el('div', {}, ['Giusto: ', el('b', { text: q.risposte[0] })]));
@@ -378,8 +393,9 @@ function show() {
   }
   function advance(override, noUndo) {
     flushPending();
+    var snap = { i: S.i, n: S.n, again: S.again.slice() };   // for «annulla»
     if (override) {
-      if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); S.again.pop(); }
+      if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); againDel(it); }
       it.aggiungi = given;
     }
     var send = function () {
@@ -394,7 +410,7 @@ function show() {
     };
     if (override) {   // «Ho ragione io» accepted: the save waits a few seconds so «annulla» can still take it back
       var undo = function () {
-        if (!repeat) { it.voto = 1; S.first--; S.wrong.push(it.regola.nome); S.again.push(it); }
+        if (!repeat) { it.voto = 1; S.first--; S.wrong.push(it.regola.nome); againAdd(it); }
         it.aggiungi = '';
         if (!repeat && !it.skip) call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: 1, aggiungi: '' }]);
       };
@@ -402,12 +418,12 @@ function show() {
     } else if (noUndo || it.skip) send();
     else {   // plain «avanti» / «facile»: the save waits a few seconds; a small «annulla» link brings the question back
       var back = function () {
-        if (!repeat) { it.voto = 0; if (wasOk) S.first--; else { S.wrong.pop(); S.again.pop(); } }
-        S.i--; show();
+        if (!repeat) { it.voto = 0; if (wasOk) S.first--; else { S.wrong.pop(); againDel(it); } }
+        S.i = snap.i; S.n = snap.n; S.again = snap.again.filter(function (x) { return x !== it; }); S.cur = it; S.rep = repeat; show();
       };
       startPending(send, back, true);
     }
-    S.i++; show();
+    S.n++; if (!repeat) S.i++; S.cur = null; show();
   }
 
   if (q.tipo === 'scelta') {
@@ -1264,7 +1280,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 101;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 102;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
