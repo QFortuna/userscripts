@@ -1,0 +1,78 @@
+{
+ "id": "P051",
+ "titolo": "Qualche, ogni, alcuni: senza articolo",
+ "livello": "A2",
+ "idea": "Qualche sembra plurale ma vuole il singolare. La scheda mette a confronto tre indefiniti e il numero del nome che seguono, con l'errore più comune: qualche + plurale.",
+ "descrizione": {
+  "nucleo": "Gli aggettivi indefiniti qualche, ogni, nessun si usano senza articolo e davanti a un nome singolare: qualche amico, ogni giorno. Alcuni è plurale: alcuni amici.",
+  "test": [
+   "Qualche + singolare: qualche amico (= alcuni amici).",
+   "Ogni + singolare: ogni giorno, ogni persona.",
+   "Alcuni/alcune + plurale: alcune volte."
+  ],
+  "eccezioni": [
+   "Qualche non ha plurale e non si usa con nomi non numerabili (ma: un po' di latte)."
+  ],
+  "trappole": [
+   "«Qualche amici» è sbagliato: qualche amico o alcuni amici.",
+   "«Ogni giorni» no: ogni giorno oppure tutti i giorni."
+  ],
+  "esempi": [
+   "Ho qualche amico a Roma.",
+   "Ogni mattina bevo un caffè.",
+   "Ci sono alcuni problemi."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Qualche · ogni · alcuni",
+   "sub": "Il nome dopo non è sempre come sembra."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "b",
+    "g"
+   ],
+   "h": [
+    "QUALCHE",
+    "OGNI",
+    "ALCUNI"
+   ],
+   "l": [
+    [
+     "+ singolare",
+     "qualche **amico**"
+    ],
+    [
+     "+ singolare",
+     "ogni **giorno**"
+    ],
+    [
+     "+ plurale",
+     "alcuni **amici**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "qualche amici",
+     "qualche amico"
+    ],
+    [
+     "ogni giorni",
+     "ogni giorno"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "id": "P048",
+ "titolo": "Articolo nelle date",
+ "livello": "A2",
+ "idea": "Una data ha un solo schema fisso: il + numero + mese (+ anno). Lo mostro come uno stampo a slot, con le due varianti con il giorno della settimana e con il primo del mese.",
+ "descrizione": {
+  "nucleo": "Per dire la data si usa il + numero cardinale + mese: Oggi è il 5 febbraio. Il giorno della settimana può precedere senza articolo: lunedì 5 febbraio.",
+  "test": [
+   "Giorno + mese: il 5 febbraio, il 14 aprile.",
+   "Primo del mese: il primo (ordinale): il primo maggio.",
+   "Con anno: il 10 giugno 2027 (senza l'articolo davanti all'anno).",
+   "Con giorno della settimana: lunedì 5 febbraio oppure lunedì, il 5 febbraio."
+  ],
+  "eccezioni": [
+   "Davanti a un numero che comincia con vocale non si elide (il 8 → l'8): l'8 marzo."
+  ],
+  "trappole": [
+   "«Il cinque di febbraio» si usa in scrittura formale; nel parlato basta il 5 febbraio.",
+   "«In 2027» non esiste: nel 2027."
+  ],
+  "esempi": [
+   "Oggi è il 18 dicembre.",
+   "L'esame è il 10 giugno 2027.",
+   "Sono nato il 3 marzo."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "La data",
+   "sub": "Uno stampo fisso."
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "il",
+     "b"
+    ],
+    [
+     "18",
+     "g"
+    ],
+    [
+     "dicembre",
+     "o"
+    ]
+   ],
+   "cap": [
+    "art.",
+    "giorno",
+    "mese"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "frame",
+   "s": [
+    [
+     "il",
+     "b"
+    ],
+    [
+     "10",
+     "g"
+    ],
+    [
+     "giugno",
+     "o"
+    ],
+    [
+     "2027",
+     "w"
+    ]
+   ],
+   "cap": [
+    "art.",
+    "giorno",
+    "mese",
+    "anno"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 12
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "o"
+   ],
+   "h": [
+    "PRIMO",
+    "8 MARZO"
+   ],
+   "l": [
+    [
+     "il **primo** maggio",
+     "(ordinale)"
+    ],
+    [
+     "**l'**8 marzo",
+     "(l' + vocale)"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "in 2027",
+     "nel 2027"
+    ]
+   ]
+  }
+ ]
+}

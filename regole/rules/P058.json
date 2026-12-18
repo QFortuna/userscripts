@@ -1,0 +1,97 @@
+{
+ "id": "P058",
+ "titolo": "Pronomi combinati: me lo, te la, glielo",
+ "livello": "A2",
+ "idea": "Due pronomi in fila: prima la persona (a chi), poi la cosa (che cosa). Una tabella mostra come mi/ti/ci/vi diventano me/te/ce/ve e come gli/le diventano glie- attaccato.",
+ "descrizione": {
+  "nucleo": "Quando un pronome indiretto (mi, ti, gli, le, ci, vi) e uno diretto (lo, la, li, le, ne) stanno insieme, il primo cambia e si uniscono: mi + lo = me lo; gli + lo = glielo.",
+  "test": [
+   "Indiretto + diretto: me lo, te la, ce li, ve le.",
+   "Gli o le + diretto: si scrive in una parola: glielo, gliela, glieli, gliele, gliene.",
+   "Ordine fisso: prima chi (a chi), poi cosa."
+  ],
+  "eccezioni": [
+   "Con l'infinito e l'imperativo vanno attaccati: dammelo, vendimela, portarglielo.",
+   "Nei tempi composti l'ausiliare segue: me l'ha detto."
+  ],
+  "trappole": [
+   "«Lo mi dai?»: l'ordine è me lo dai?",
+   "Con voi/noi: ce lo diamo, ve lo dico."
+  ],
+  "esempi": [
+   "Me lo dai?",
+   "Te la porto domani.",
+   "Glielo dico io.",
+   "Ce l'hanno detto ieri."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Me lo · te la · glielo",
+   "sub": "Prima la persona, poi la cosa."
+  },
+  {
+   "t": "table",
+   "head": [
+    "a chi",
+    "+ lo",
+    "+ la",
+    "+ li",
+    "+ le"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "mi",
+     "**me lo**",
+     "**me la**",
+     "**me li**",
+     "**me le**"
+    ],
+    [
+     "ti",
+     "**te lo**",
+     "**te la**",
+     "**te li**",
+     "**te le**"
+    ],
+    [
+     "gli / le",
+     "**glielo**",
+     "**gliela**",
+     "**glieli**",
+     "**gliele**"
+    ],
+    [
+     "ci",
+     "**ce lo**",
+     "**ce la**",
+     "**ce li**",
+     "**ce le**"
+    ],
+    [
+     "vi",
+     "**ve lo**",
+     "**ve la**",
+     "**ve li**",
+     "**ve le**"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "l": [
+    "**Con l'infinito: attaccati**",
+    "portar**glielo** · dar**melo**"
+   ]
+  }
+ ]
+}

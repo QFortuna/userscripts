@@ -1,0 +1,105 @@
+{
+ "id": "P045",
+ "titolo": "Plurali particolari: -ca/-ga, -co/-go, -cia/-gia, -io, invariabili",
+ "livello": "A2",
+ "idea": "I plurali irregolari si dividono in poche famiglie, ognuna con la sua domanda sul suono: la consonante dura resta dura (amica → amiche), l'accento decide per -co/-go. Una tabella per famiglia, con l'errore tipico e la forma giusta.",
+ "descrizione": {
+  "nucleo": "Il plurale normale cambia la vocale finale (-o → -i, -a → -e, -e → -i). Alcune terminazioni però cambiano anche la grafia per conservare il suono: amica → amiche, lago → laghi. Altre parole non cambiano affatto.",
+  "test": [
+   "-ca / -ga diventano -che / -ghe: amica → amiche, riga → righe.",
+   "-co / -go con accento sulla penultima sillaba diventano -chi / -ghi: pacco → pacchi, lago → laghi.",
+   "-co / -go con accento sulla terzultima sillaba diventano -ci / -gi: medico → medici, psicologo → psicologi.",
+   "-cia / -gia dopo vocale fanno -cie / -gie (camicia → camicie, valigia → valigie); dopo consonante fanno -ce / -ge (arancia → arance, pioggia → piogge).",
+   "-io con i tonica: -ii (zio → zii); con i atona: -i (figlio → figli, studio → studi)."
+  ],
+  "eccezioni": [
+   "Amico → amici, nemico → nemici, greco → greci (ma: porco → porci, carico → carichi).",
+   "Invariabili: città, università, caffè, bar, sport, film, computer, tram, foto, auto, moto, radio."
+  ],
+  "trappole": [
+   "Mai «amice», «lagi»: il plurale mantiene il suono /k/ o /g/ dove c'è h.",
+   "Un caffè, due caffè: la forma non cambia, cambia solo l'articolo (i caffè)."
+  ],
+  "esempi": [
+   "Ho due amiche.",
+   "Ci sono molti laghi in Italia.",
+   "I miei amici sono simpatici.",
+   "Due caffè, per favore."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Plurali con regola in più",
+   "sub": "Il suono resta com'è."
+  },
+  {
+   "t": "table",
+   "head": [
+    "singolare",
+    "plurale",
+    "perché"
+   ],
+   "c": "b",
+   "hc": "p",
+   "rows": [
+    [
+     "ami**ca**",
+     "ami**che**",
+     "dura → h"
+    ],
+    [
+     "ri**ga**",
+     "ri**ghe**",
+     "dura → h"
+    ],
+    [
+     "pa**cco**",
+     "pa**cchi**",
+     "accento in mezzo"
+    ],
+    [
+     "me**dico**",
+     "me**dici**",
+     "accento all'inizio"
+    ],
+    [
+     "camici**a**",
+     "camici**e**",
+     "dopo vocale"
+    ],
+    [
+     "aranci**a**",
+     "aranc**e**",
+     "dopo consonante"
+    ],
+    [
+     "zi**o**",
+     "zi**i**",
+     "i accentata"
+    ],
+    [
+     "figli**o**",
+     "figl**i**",
+     "i non accentata"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "head": "INVARIABILI",
+   "l": [
+    "il caffè → i **caffè**",
+    "la città → le **città**",
+    "lo sport → gli **sport**",
+    "la foto → le **foto**"
+   ]
+  }
+ ]
+}

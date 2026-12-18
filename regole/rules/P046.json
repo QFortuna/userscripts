@@ -1,0 +1,90 @@
+{
+ "id": "P046",
+ "titolo": "Articolo con città e paesi",
+ "livello": "A2",
+ "idea": "Le città non vogliono l'articolo, i paesi sì: una scena a due colonne, con il caso speciale di in e a (senza articolo dopo la preposizione semplice) e quello di da (con articolo: dall'Italia).",
+ "descrizione": {
+  "nucleo": "I nomi di città non hanno articolo: Roma è bella, vivo a Milano. I nomi di paesi, regioni e fiumi di solito sì: l'Italia, la Francia, gli Stati Uniti, la Toscana.",
+  "test": [
+   "Città: nessun articolo: Roma, Berlino, Kyiv.",
+   "Paese singolare: articolo: l'Italia è bella.",
+   "Dopo in: senza articolo (abito in Italia). Dopo da: con articolo (vengo dall'Italia).",
+   "Paese plurale o con nome composto: articolo anche dopo in: negli Stati Uniti."
+  ],
+  "eccezioni": [
+   "Con un aggettivo o una specificazione anche la città può avere l'articolo: la Roma antica, la Milano di oggi.",
+   "Alcune città hanno l'articolo nel nome: L'Aia, Il Cairo, La Spezia."
+  ],
+  "trappole": [
+   "«La Roma è bella» e «in l'Italia» sono sbagliati.",
+   "Con le città: vengo da Roma (provenienza), sono di Roma (origine); mai «vengo di Roma»."
+  ],
+  "esempi": [
+   "Roma è una bella città.",
+   "L'Italia è un paese bellissimo.",
+   "Vivo in Italia, ma vengo dall'Ucraina.",
+   "Vado negli Stati Uniti."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Città e paesi",
+   "sub": "La città sta da sola. Il paese vuole l'articolo."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "g",
+    "b"
+   ],
+   "h": [
+    "CITTÀ",
+    "PAESE"
+   ],
+   "l": [
+    [
+     "Roma è bella.",
+     "Vivo a Milano.",
+     "Vengo da Kyiv."
+    ],
+    [
+     "**L'**Italia è bella.",
+     "Vivo **in** Italia.",
+     "Vengo **dall'**Ucraina."
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "o",
+   "head": "PLURALI",
+   "l": [
+    "**gli** Stati Uniti",
+    "vado **negli** Stati Uniti"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "la Roma è bella",
+     "Roma è bella"
+    ],
+    [
+     "vivo in l'Italia",
+     "vivo in Italia"
+    ]
+   ]
+  }
+ ]
+}

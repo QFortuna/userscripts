@@ -1,0 +1,79 @@
+{
+ "id": "P053",
+ "titolo": "Tutto + articolo",
+ "livello": "A2",
+ "idea": "Tutto significa «intero» con il singolare e «ogni» col plurale: due frasi quasi uguali che cambiano senso. Il confronto è lo schema.",
+ "descrizione": {
+  "nucleo": "Tutto si usa con l'articolo determinativo e il nome: tutta la classe, tutto il giorno. Con il singolare significa «intero»; con il plurale significa «ogni»: tutti i giorni = ogni giorno.",
+  "test": [
+   "Tutto/tutta + articolo + nome singolare = l'intero: tutta la notte.",
+   "Tutti/tutte + articolo + nome plurale = ogni volta: tutte le sere."
+  ],
+  "eccezioni": [
+   "Tutto da solo come pronome: Tutto va bene. Tutti sanno.",
+   "Davanti a un pronome: tutti noi, tutte voi."
+  ],
+  "trappole": [
+   "«Tutto giorno», «tutti giorni»: manca l'articolo. Giusto: tutto il giorno, tutti i giorni."
+  ],
+  "esempi": [
+   "Ho studiato tutto il giorno.",
+   "Tutta la classe è qui.",
+   "Tutte le sere leggo un libro."
+  ],
+  "nota": "Regola standard; scritta da conoscenza, non verificata online."
+ },
+ "svg": [
+  {
+   "t": "title",
+   "x": "Tutto + articolo",
+   "sub": "Singolare = intero · plurale = ogni."
+  },
+  {
+   "t": "cols",
+   "c": [
+    "b",
+    "g"
+   ],
+   "h": [
+    "SINGOLARE",
+    "PLURALE"
+   ],
+   "l": [
+    [
+     "tutto **il** giorno",
+     "(il giorno intero)"
+    ],
+    [
+     "tutti **i** giorni",
+     "(ogni giorno)"
+    ]
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 10
+  },
+  {
+   "t": "card",
+   "c": "g",
+   "l": [
+    "tutta **la** classe · tutta **la** notte",
+    "tutte **le** sere · tutti **gli** amici"
+   ]
+  },
+  {
+   "t": "gap",
+   "n": 8
+  },
+  {
+   "t": "swap",
+   "p": [
+    [
+     "tutto giorno",
+     "tutto il giorno"
+    ]
+   ]
+  }
+ ]
+}
