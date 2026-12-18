@@ -1,0 +1,17 @@
+{"id":"R0044","titolo":"La regola (femminile): la regola, le regole","livello":"A1",
+"idea":"Una piccola tabella singolare/plurale con tutte le forme da imparare e le eccezioni in -a maschili: l'errore è sbagliare articolo e plurale, e la tabella li mette in fila.",
+"descrizione":{
+"nucleo":"Regola è femminile: la regola, una regola, la stessa regola, le regole. I nomi in -a sono quasi sempre femminili e al plurale fanno -e.",
+"test":["Singolare: la regola, una regola, questa regola, la stessa regola.","Plurale: le regole, queste regole, due regole.","Aggettivi e participi femminili: la regola nuova, le regole nuove."],
+"eccezioni":["Nomi in -a maschili: il problema, il tema, il sistema, il poeta, il pianeta.","Plurale dei nomi in -ca e -ga: -che, -ghe (la banca → le banche, la riga → le righe)."],
+"trappole":["«Nello stesso regola» e «i regole» sono sbagliati: nella stessa regola, le regole.","Con gli errori di genere guarda l'articolo: la, una, la stessa."],
+"esempi":["Ma conti con FSRS come apprendo le regole.","Questa è la stessa regola.","Una regola nuova ogni giorno.","Le regole sono tre."],
+"nota":"Regola standard; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"La regola","sub":"Nome in -a: femminile."},
+{"t":"swap","p":[["nello stesso regola","nella stessa regola"],["i regole","le regole"]]},
+{"t":"gap","n":14},
+{"t":"table","head":["singolare","plurale"],"c":"b","hc":"p","rows":[["**la** regola","**le** regole"],["**una** regola","**due** regole"],["**questa** regola","**queste** regole"],["**la stessa** regola","**le stesse** regole"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Eccezioni in -a maschili**","il problema · il tema · il sistema","il poeta · il pianeta"]}
+]}

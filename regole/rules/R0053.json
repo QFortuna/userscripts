@@ -1,0 +1,17 @@
+{"id":"R0053","titolo":"Nomi in -ione femminili: questa funzione","livello":"A1",
+"idea":"Un confronto -zione (femminile) / -one (maschile) con coppie vicine: la terminazione è un indizio fidato e le eccezioni sono una famiglia a parte.",
+"descrizione":{
+"nucleo":"I nomi in -zione, -sione, -gione sono femminili: la funzione, questa funzione, una funzione. I nomi in -one sono invece quasi sempre maschili.",
+"test":["Il nome finisce in -zione, -sione, -gione? Femminile: la funzione, la situazione, la stazione, la ragione.","Il nome finisce in -one (non -ione)? Quasi sempre maschile: il pallone, il bastone, il limone, il padrone.","Concordi aggettivo e articolo: questa funzione utile, una funzione nuova."],
+"eccezioni":["Il sostantivo maschile in -ione è raro: il vermiglione.","Alcuni nomi in -one sono femminili: la canzone, la prigione, la stagione."],
+"trappole":["«Questo funzione» → questa funzione.","Il plurale è -i: le funzioni."],
+"esempi":["Ma lascia questa funzione che fa vedere un errore.","La situazione è difficile.","Il pallone è rotondo.","Ho una soluzione."],
+"nota":"Regola standard (Treccani «genere dei nomi»); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Nomi in -ione","sub":"-zione, -sione: femminili."},
+{"t":"swap","bad":"questo funzione","good":"questa funzione"},
+{"t":"gap","n":14},
+{"t":"cols","c":["o","b"],"h":["FEMMINILI -zione","MASCHILI -one"],"l":[["la funzione","la situazione","la stazione","la ragione"],["il pallone","il bastone","il limone","il padrone"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Eccezioni**","la canzone · la prigione · la stagione"]}
+]}

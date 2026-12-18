@@ -1,0 +1,19 @@
+{"id":"R0045","titolo":"Vorrei che + congiuntivo imperfetto","livello":"B2",
+"idea":"Tabella «il verbo principale decide il tempo del congiuntivo» (voglio → presente, vorrei/volevo → imperfetto) più le tre terminazioni: l'errore è usare il presente dopo vorrei, quindi serve vedere la regola dell'accordo dei tempi in una riga.",
+"descrizione":{
+"nucleo":"Dopo vorrei che il verbo va al congiuntivo imperfetto: vorrei che tu venissi, vorrei che tu svuotassi. Dopo voglio che si usa il congiuntivo presente: voglio che tu venga.",
+"test":["Il verbo principale è al presente (voglio, spero, credo)? Congiuntivo presente: voglio che tu venga.","È al condizionale presente (vorrei) o all'imperfetto (volevo)? Congiuntivo imperfetto: vorrei che tu venissi, volevo che tu venissi.","È al condizionale passato (avrei voluto)? Congiuntivo trapassato: avrei voluto che tu fossi venuto."],
+"eccezioni":["Forme dell'imperfetto: -are → -assi (svuotassi), -ere → -essi (vedessi), -ire → -issi (venissi).","Con lo stesso soggetto si usa di + infinito: vorrei partire, non «vorrei che parta io»."],
+"trappole":["«Vorrei che tu svuoti» è sbagliato: vorrei che tu svuotassi.","Il presente indicativo dopo vorrei che non si usa."],
+"esempi":["Vorrei che tu svuotassi quello che è raccolto nella tabella.","Vorrei che tu venissi con noi.","Volevo che lui capisse.","Voglio che tu venga."],
+"nota":"Regola standard (Serianni, Treccani «congiuntivo»); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Vorrei che…","sub":"Dopo vorrei: congiuntivo imperfetto."},
+{"t":"swap","bad":"vorrei che tu svuoti","good":"vorrei che tu svuotassi"},
+{"t":"gap","n":14},
+{"t":"table","head":["principale","congiuntivo","esempio"],"c":"b","hc":"p","rows":[["**voglio** che","presente","tu venga"],["**vorrei** che","imperfetto","tu venissi"],["**volevo** che","imperfetto","tu venissi"],["**avrei voluto** che","trapassato","tu fossi venuto"]]},
+{"t":"gap","n":14},
+{"t":"table","head":["-are","-ere","-ire"],"c":"w","hc":"p","rows":[["svuot**assi**","ved**essi**","ven**issi**"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Vorrei + presente non esiste:","vorrei che tu svuoti → svuotassi."]}
+]}

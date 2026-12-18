@@ -1,0 +1,19 @@
+{"id":"R0051","titolo":"Articolo determinativo davanti al nome (il sole, il modello)","livello":"A1",
+"idea":"Una frase-stampo con la casella dell'articolo evidenziata e un ponte con la lingua madre (in ucraino l'articolo non esiste): l'errore è omettere l'articolo, quindi la scheda lo rende una casella obbligatoria e mostra le poche eccezioni.",
+"descrizione":{
+"nucleo":"In italiano il nome comune ha quasi sempre l'articolo: il sole, il modello, l'utente. In ucraino e in russo non c'è, ed è la causa dell'errore.",
+"test":["È un nome comune (cosa, animale, persona generica) singolare o plurale? Articolo: il sole, la casa, i modelli.","È un nome proprio di persona o di città? Niente articolo: Paolo, Roma.","È una professione dopo essere? Niente articolo: è medico, sono studente.","È un'espressione fissa con a o in? Niente articolo: a scuola, in palestra, a casa."],
+"eccezioni":["Con i nomi di paesi si usa l'articolo: l'Italia, la Francia.","Negli elenchi e nei titoli si può omettere: mele, pere, banane."],
+"trappole":["«Che sole è alto» manca l'articolo: che il sole è alto.","Dopo che il soggetto ha l'articolo: che il modello funziona."],
+"esempi":["Ho visto che il sole è alto.","Il modello funziona bene.","L'utente scrive un messaggio.","Paolo è medico."],
+"nota":"Regola standard; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"L'articolo c'è","sub":"Il nome comune ha quasi sempre l'articolo."},
+{"t":"swap","bad":"che sole è alto","good":"che il sole è alto"},
+{"t":"gap","n":14},
+{"t":"frame","s":[["che","b"],["il","o"],["sole","g"],["è alto","b"]],"cap":["","articolo!","nome",""],"size":30},
+{"t":"gap","n":14},
+{"t":"card","c":"p","l":["**В італійській артикль майже завжди є**","в українській артиклів немає:","il sole · la casa · i modelli"]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","b"],"h":["NIENTE articolo","CON articolo"],"l":[["Paolo","Roma","è medico","a scuola"],["il sole","la casa","l'utente","l'Italia"]]}
+]}

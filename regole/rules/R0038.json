@@ -1,0 +1,17 @@
+{"id":"R0038","titolo":"Essere con uscire e scappare","livello":"A2",
+"idea":"Una domanda sola per scegliere l'ausiliare: «il soggetto si muove o cambia?» → essere; due colonne di verbi aiutano a ricordare i più comuni.",
+"descrizione":{
+"nucleo":"I verbi di movimento e di cambiamento (uscire, scappare, andare, arrivare, partire, tornare, entrare, cadere) al passato prossimo vogliono essere: sono uscito, sono scappato. Il participio concorda con il soggetto.",
+"test":["Il soggetto si muove o cambia luogo o stato (uscire, scappare, andare, venire, arrivare, partire, tornare, entrare, cadere, nascere, morire)? Essere: sono uscito.","Il soggetto fa un'azione senza cambiare luogo (mangiare, parlare, dormire, studiare, lavorare)? Avere: ho mangiato, ho dormito.","Concordi il participio con il soggetto: è uscita, sono scappati."],
+"eccezioni":["Alcuni verbi hanno entrambi gli ausiliari: ho salito le scale (transitivo, con oggetto), sono salito sul treno.","Camminare, viaggiare, correre vogliono avere: ho camminato, ho viaggiato."],
+"trappole":["«Ho uscito» e «ho scappato» sono sbagliati: sono uscito, sono scappato.","Con un oggetto diretto alcuni verbi cambiano ausiliare (ho passato le vacanze, sono passato da te)."],
+"esempi":["Stamattina non sono uscito.","Sono scappati subito.","Ho mangiato presto.","Ha camminato per un'ora."],
+"nota":"Regola standard (Serianni); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Essere o avere?","sub":"Il soggetto si muove? → essere."},
+{"t":"swap","p":[["ho uscito","sono uscito"],["ho scappato","sono scappato"]]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","b"],"h":["ESSERE (si muove)","AVERE (non cambia luogo)"],"l":[["uscire","scappare","andare","arrivare","partire","tornare"],["mangiare","dormire","parlare","camminare","lavorare"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Con essere il participio concorda:","è uscita · sono scappati"]}
+]}

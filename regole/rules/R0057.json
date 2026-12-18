@@ -1,0 +1,17 @@
+{"id":"R0057","titolo":"Trovarsi bene: ci vuole il si (si sono trovati)","livello":"A2",
+"idea":"Tabella persona → presente e passato di trovarsi bene con una riga distinta sul significato: l'errore è togliere il pronome, e il confronto con trovare (cercare e trovare) mostra la differenza.",
+"descrizione":{
+"nucleo":"Trovarsi bene vuol dire stare bene in un posto o con qualcuno. È riflessivo: mi trovo bene, si sono trovati bene. Con essere al passato prossimo.",
+"test":["Presente: mi trovo, ti trovi, si trova, ci troviamo, vi trovate, si trovano + bene o male.","Passato prossimo: mi sono trovato, ti sei trovato, si è trovato, ci siamo trovati, vi siete trovati, si sono trovati.","Trovare senza si è un altro verbo: ho trovato un libro."],
+"eccezioni":["Trovarsi vuol dire anche essere in un luogo: si trova in centro (vedi la regola su c'è e si trova).","Si trovano si usa anche per «capitano»: si trovano per caso."],
+"trappole":["«Sono trovato bene» manca il pronome: mi sono trovato bene.","Trovare e trovarsi non sono lo stesso verbo: ho trovato un amico, mi trovo bene con lui."],
+"esempi":["Dopo loro si sono trovati bene in pensionato.","Mi trovo bene in questa città.","Ci siamo trovati subito.","Ho trovato un libro."],
+"nota":"Uso corrente (Treccani «trovare»); scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"Trovarsi bene","sub":"Riflessivo: ci vuole il pronome."},
+{"t":"swap","p":[["sono trovato bene","mi sono trovato bene"],["loro sono trovato bene","loro si sono trovati bene"]]},
+{"t":"gap","n":14},
+{"t":"table","head":["soggetto","presente","passato"],"c":"b","hc":"p","rows":[["io","**mi** trovo","**mi sono** trovato"],["tu","**ti** trovi","**ti sei** trovato"],["lui, lei","**si** trova","**si è** trovato"],["noi","**ci** troviamo","**ci siamo** trovati"],["loro","**si** trovano","**si sono** trovati"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Trovare = cercare e trovare.","Trovarsi bene = stare bene."]}
+]}

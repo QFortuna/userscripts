@@ -1,0 +1,19 @@
+{"id":"R0048","titolo":"Fare fatica a (non «avere fatica»)","livello":"A2",
+"idea":"Una frase-stampo con verbo fisso (fare) e a davanti all'infinito, più le alternative: l'errore sostituisce fare con avere (calco), quindi si colora il verbo.",
+"descrizione":{
+"nucleo":"Per dire che qualcosa è difficile si dice fare fatica a + infinito (o avere difficoltà a): faccio fatica a capire.",
+"test":["Fare fatica a + infinito: faccio fatica a capire, fai fatica a dormire.","Avere difficoltà a + infinito: ho difficoltà a capire.","Con un nome: mi costa fatica, è faticoso: mi costa fatica studiare."],
+"eccezioni":["Stentare a + infinito è letterario: stento a crederci.","Si può usare anche con un sostantivo: fa fatica con la matematica."],
+"trappole":["«Ho fatica a capire» → faccio fatica a capire.","Dopo fatica c'è sempre a: non «faccio fatica capire»."],
+"esempi":["Allora, faccio fatica a capire.","Faccio fatica a svegliarmi.","Ho difficoltà a parlare.","Mi costa fatica uscire."],
+"nota":"Uso corrente (Treccani); scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"Fare fatica a…","sub":"Il verbo è fare, non avere."},
+{"t":"swap","bad":"ho fatica a capire","good":"faccio fatica a capire"},
+{"t":"gap","n":14},
+{"t":"frame","s":[["Faccio","b"],["fatica","o"],["a","p"],["capire","g"]],"cap":["fare","fatica","sempre a","infinito"],"size":28},
+{"t":"gap","n":14},
+{"t":"card","c":"b","l":["**Alternative**","ho difficoltà **a** capire","mi costa fatica capire"]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Avere fatica non esiste: fare fatica."]}
+]}

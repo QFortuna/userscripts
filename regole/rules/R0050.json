@@ -1,0 +1,19 @@
+{"id":"R0050","titolo":"Non c'è niente da + infinito","livello":"A2",
+"idea":"Una frase-stampo di cinque caselle numerate (non · c'è · niente · da · infinito): l'errore è omettere non e c'è, quindi la scheda mostra tutte le parti obbligatorie.",
+"descrizione":{
+"nucleo":"Per dire «non c'è niente da fare» servono non, c'è, niente e da + infinito: non c'è niente da salvare.",
+"test":["Costruisci: non + c'è + niente + da + infinito.","Con avere: non ho niente da dire, non ho niente da mangiare.","In senso positivo: c'è qualcosa da, ho molto da fare."],
+"eccezioni":["Niente da solo può bastare nella risposta: Cosa c'è da salvare? Niente.","Con nessuno: non c'è nessuno da chiamare."],
+"trappole":["«Che niente da salvare» manca non e c'è: che non c'è niente da salvare.","Niente dopo il verbo vuole non davanti: non ho niente."],
+"esempi":["Mi dice che non c'è niente da salvare.","Non c'è niente da fare.","Non ho niente da dire.","C'è qualcosa da mangiare?"],
+"nota":"Uso corrente; scritto da conoscenza, non verificato online."},
+"svg":[
+{"t":"title","x":"Non c'è niente da…","sub":"Cinque pezzi, nessuno manca."},
+{"t":"swap","bad":"che niente da salvare","good":"che non c'è niente da salvare"},
+{"t":"gap","n":14},
+{"t":"frame","s":[["non","o"],["c'è","b"],["niente","p"],["da","y"],["salvare","g"]],"cap":["1","2","3","4","5"],"size":28},
+{"t":"gap","n":14},
+{"t":"card","c":"b","l":["**Con avere**","non ho niente **da** dire","non ho niente **da** mangiare"]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Niente dopo il verbo vuole non davanti."]}
+]}

@@ -1,0 +1,19 @@
+{"id":"R0039","titolo":"Accordo del participio con essere","livello":"A2",
+"idea":"Una frase con il soggetto evidenziato e la finale del participio colorata, più la tabella delle quattro finali: l'errore è lasciare -i dove il soggetto è femminile, quindi si mostra quale parola comanda.",
+"descrizione":{
+"nucleo":"Con essere il participio concorda con il soggetto: la donna è arrivata, le donne sono arrivate. Anche quando il soggetto viene dopo il verbo: è passata una settimana.",
+"test":["Trova il soggetto, anche se sta dopo il verbo.","Maschile singolare -o (è arrivato), femminile singolare -a (è arrivata), maschile plurale -i (sono arrivati), femminile plurale -e (sono arrivate).","Gruppo misto: maschile plurale (sono arrivati Paolo e Maria)."],
+"eccezioni":["Con avere il participio non concorda: hanno visto tre donne.","Con i pronomi lo, la, li, le prima di avere concorda con il pronome: le ho viste."],
+"trappole":["«Tre donne che sono arrivati» è sbagliato: le donne sono arrivate.","Con una frase relativa guarda il nome a cui si riferisce: tre donne che sono arrivate."],
+"esempi":["Oggi ho visto tre donne che sono arrivate a casa mia.","È passata una settimana.","Sono arrivati Paolo e Maria.","Le ho viste ieri."],
+"nota":"Regola standard (Serianni); scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Sono arrivate","sub":"Il participio segue il soggetto."},
+{"t":"swap","bad":"tre donne sono arrivati","good":"tre donne sono arrivate"},
+{"t":"gap","n":14},
+{"t":"table","head":["soggetto","participio"],"c":"b","hc":"p","rows":[["lui","è arrivat**o**"],["lei","è arrivat**a**"],["loro (maschile)","sono arrivat**i**"],["loro (femminile)","sono arrivat**e**"]]},
+{"t":"gap","n":14},
+{"t":"card","c":"g","l":["**Anche se il soggetto viene dopo**","è passat**a** una settimana","sono arrivat**e** due lettere"]},
+{"t":"gap","n":14},
+{"t":"card","c":"o","l":["**Trappola**","Con avere il participio non concorda:","ho visto tre donne."]}
+]}

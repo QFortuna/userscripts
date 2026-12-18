@@ -1,0 +1,17 @@
+{"id":"R0043","titolo":"Da + persona (vado dal medico)","livello":"A2",
+"idea":"Due strade da «andare» a seconda della destinazione: una persona (da) o un luogo (a, in): l'errore è usare la preposizione dei luoghi con una persona, quindi si mostra la destinazione come bivio.",
+"descrizione":{
+"nucleo":"Per andare da una persona, o nel suo studio o a casa sua, si usa da: vado dal medico, da Paolo, dal sindaco. Per un luogo si usa a o in: vado al bar, in farmacia.",
+"test":["La destinazione è una persona o un professionista? Da: da Paolo, dal medico, dal dentista, da mia madre.","È un luogo? A o in: al bar, in farmacia, a scuola, in centro.","Con l'articolo: da + il = dal, da + la = dalla, da + i = dai."],
+"eccezioni":["Da + me/te/lui significa «a casa mia/tua/sua»: vieni da me stasera.","Da vale anche «presso» nei negozi di persone: dal panettiere, dal fruttivendolo."],
+"trappole":["«Al medico», «al Patrizia», «al sindaco» sono sbagliati: dal medico, da Patrizia, dal sindaco.","Con i nomi propri non c'è l'articolo: da Patrizia (non «dalla Patrizia» in registro standard)."],
+"esempi":["Ieri sono andato da Patrizia.","Vado dal medico.","Vieni da me stasera?","Vado al bar."],
+"nota":"Regola standard; scritta da conoscenza, non verificata online."},
+"svg":[
+{"t":"title","x":"Vado da… o a…?","sub":"Persona o luogo?"},
+{"t":"swap","p":[["al medico","dal medico"],["al Patrizia","da Patrizia"],["al sindaco","dal sindaco"]]},
+{"t":"gap","n":14},
+{"t":"cols","c":["g","b"],"h":["PERSONA → da","LUOGO → a, in"],"l":[["da Paolo","dal medico","dal dentista","da me"],["al bar","in farmacia","a scuola","in centro"]]},
+{"t":"gap","n":16},
+{"t":"card","c":"o","l":["**Trappola**","Da + il = dal · da + la = dalla","vado **dal** medico"]}
+]}
