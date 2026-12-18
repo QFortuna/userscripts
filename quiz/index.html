@@ -24,7 +24,7 @@
   .wrap { max-width:720px; margin:0 auto; padding:16px; }
   /* the tab bar lives at the bottom of the page: Quiz + Lampo centred, version and gear on the right; the counts stay on top */
   nav { position:fixed; left:0; right:0; bottom:0; z-index:3; background:var(--bg); border-top:1px solid var(--line); display:flex; justify-content:center; gap:8px; min-height:54px; padding:10px 16px calc(10px + env(safe-area-inset-bottom)); }   /* min-height: the buttons inside are absolutely positioned, with the Quiz tab hidden the bar would collapse */
-  nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:16px; cursor:pointer; }
+  nav button { background:none; border:1px solid var(--line); color:var(--dim); padding:6px 14px; border-radius:999px; font-size:16px; font-weight:300; cursor:pointer; }
   nav button.on { color:var(--text); border-color:var(--accent); }
   #tSet { position:absolute; right:16px; top:10px; }
   #tQuiz[hidden] { display:none; }
@@ -40,7 +40,7 @@
   html.eink .sq[data-s=n]::after { content:'n'; } html.eink .sq[data-s=r]::after { content:'!'; } html.eink .sq[data-s=l]::after { content:'\b7'; } html.eink .sq[data-s=d]::after { content:'\2713'; }
   html.eink .sq[data-s=n], html.eink .sq[data-s=r], html.eink .sq[data-s=l], html.eink .sq[data-s=d] { background:#fff; color:#000; border:2px solid #000; } html.eink .sq[data-s=d] { background:#ddd; }
   #modeBtn { position:absolute; right:66px; top:10px; }
-  nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:16px; border:1px solid var(--line); border-radius:999px; padding:0 12px; background:none; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }   /* a real button: no text selection / Google search on tap */
+  nav .ver { position:absolute; left:16px; top:10px; height:32px; display:flex; align-items:center; white-space:nowrap; color:var(--dim); font-size:16px; font-weight:300; border:1px solid var(--line); border-radius:999px; padding:0 12px; background:none; cursor:pointer; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:manipulation; }   /* a real button: no text selection / Google search on tap */
   #top { position:relative; min-height:26px; text-align:right; margin-bottom:6px; }
   #top .count { color:var(--dim); font-size:15px; }   /* top right, its right edge on the card's edge */
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
@@ -1203,7 +1203,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 95;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 96;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
