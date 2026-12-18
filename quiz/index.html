@@ -706,6 +706,7 @@ document.addEventListener('keydown', function (e) {
 
 // ---- rules
 var SCH = null;   // ids of the rules that have a ready-made scheme (quiz/schemi/index.json)
+var DESC = {};   // ids of the rules that have a written description (quiz/regole/index.json)
 var SPEC = null;  // schemes written by the night task, {normalised rule name: spec}, drawn here by schemaSvg
 function normName(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function loadSchemi(cb) {
@@ -715,7 +716,10 @@ function loadSchemi(cb) {
     api('schemi').then(function (m) { SPEC = m || {}; cb(); }, function () { SPEC = {}; cb(); });
   };
   if (SCH) return withSpec();
-  fetch('schemi/index.json').then(function (x) { return x.ok ? x.json() : []; }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); withSpec(); }).catch(function () { SCH = {}; withSpec(); });
+  fetch('regole/index.json?v=' + QUIZ_VER).then(function (x) { return x.ok ? x.json() : []; }).catch(function () { return []; }).then(function (a) {
+    DESC = {}; a.forEach(function (i) { DESC[i] = 1; });
+    return fetch('schemi/index.json?v=' + QUIZ_VER).then(function (x) { return x.ok ? x.json() : []; });
+  }).then(function (a) { SCH = {}; a.forEach(function (i) { SCH[i] = 1; }); withSpec(); }).catch(function () { SCH = {}; withSpec(); });
 }
 function hasScheme(id, nome) { return !!((SCH && SCH[id]) || (SPEC && SPEC[normName(nome)])); }
 // ---- draws a scheme from {t, r, g, s, x}: same boxes and look as the ready-made ones (quiz/schemi)
@@ -800,6 +804,24 @@ function editSchema(id, nome) {   // opens a Claude chat that turns the scheme i
     : 'Ho lo schema SVG di una regola di italiano (\u00ab' + nome + '\u00bb):\n' + schemaSvg(SPEC[normName(nome)]) + '\n' + rest;
   window.open('https://claude.ai/new?q=' + encodeURIComponent(q), '_blank');
 }
+// the written description of a rule (quiz/regole/R00xx.json): core, how to decide, exceptions, traps, examples
+function fillDesc(box, r) {
+  box.textContent = '';
+  var d = r.descrizione || {};
+  var sec = function (title, items, ordered) {
+    if (!items || !items.length) return;
+    box.appendChild(el('div', { style: 'margin-top:10px;font-weight:700', text: title }));
+    var ul = el(ordered ? 'ol' : 'ul'); ul.style.cssText = 'margin:4px 0 0;padding-left:22px';
+    items.forEach(function (t) { ul.appendChild(el('li', { style: 'margin:3px 0', text: t })); });
+    box.appendChild(ul);
+  };
+  if (d.nucleo) box.appendChild(el('div', { text: d.nucleo }));
+  sec('Come capire quale', d.test, true);
+  sec('Eccezioni', d.eccezioni);
+  sec('Attenzione', d.trappole);
+  sec('Esempi', d.esempi);
+  if (d.nota) box.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;font-size:13px', text: d.nota }));
+}
 // the scheme of a rule: open = shown at once, else behind a button
 function schemaView(id, nome, open, liv, host) {   // host: where the picture goes (then the buttons can live elsewhere)
   var d = el('div', { style: 'margin-top:10px' }), img = null;
@@ -811,6 +833,15 @@ function schemaView(id, nome, open, liv, host) {   // host: where the picture go
     if (host) host.appendChild(img); else d.insertBefore(img, toggle);
   } });
   d.appendChild(toggle);
+  if (DESC[id]) {
+    var dbox = null;
+    d.appendChild(el('button', { class: 'link', text: 'descrizione', on: function () {
+      if (dbox) { dbox.remove(); dbox = null; return; }
+      dbox = el('div', { class: 'rule' }); dbox.style.cssText = 'margin:8px 0;text-align:left';
+      (host || d).appendChild(dbox); dbox.textContent = 'Carico…';
+      fetch('regole/' + id + '.json?v=' + QUIZ_VER).then(function (x) { return x.json(); }).then(function (r) { if (dbox) fillDesc(dbox, r); }, function () { if (dbox) dbox.textContent = 'Non riesco a caricare la descrizione.'; });
+    } }));
+  }
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
   if (open) toggle.onclick();
   return d;
@@ -1169,7 +1200,7 @@ document.getElementById('tMap').onclick = function () { if (document.getElementB
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 88, QUIZ_AT = '21:32';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
+var QUIZ_VER = 89, QUIZ_AT = '03:07';   // Claude bumps both on every change to this page (version +1, QUIZ_AT = Rome time of the change)
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER + ' · ' + QUIZ_AT;
