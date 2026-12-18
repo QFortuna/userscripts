@@ -230,6 +230,7 @@ class App {
         return { day, storicoOggi: st, ultimiGiorni: ult, quiz_corsa: cut(await this.setting('quiz_corsa')), lampo_corsa: cut(await this.setting('lampo_corsa')) };
       }
       case 'cercaDomande': { const t = str(d.testo).toLowerCase(); return (await this.all('SELECT id, regola_id, tipo, testo, opzioni, risposte, usata, ultima FROM domande WHERE user_id = ?', this.u)).filter(q => str(q.testo).toLowerCase().includes(t)); }   // read-only: find questions by text
+      case 'verificaRisposta': return this.verificaRisposta(str(d.domanda), str(d.risposta));
       case 'togliRisposta': {   // remove one accepted answer from a question (undo of a wrong "Ho ragione io")
         const q = (await this.all('SELECT * FROM domande WHERE user_id = ? AND id = ?', this.u, str(d.domanda)))[0];
         if (!q) throw new Error('domanda non trovata');
@@ -646,6 +647,25 @@ class App {
     if (!said) return { trascrizione: '', ok: false, spiegazione: 'Non ho sentito niente.' };
     const v = (await this.gemini([{ text: await this.judgePrompt(n, it, said) }], JUDGE_SCHEMA, VERDICT_MODELS)).data;
     return { trascrizione: said, ok: v.ok === true, spiegazione: String(v.spiegazione || '') };
+  }
+
+  // «Ho ragione io»: Gemini checks the learner's answer before it is added to the accepted ones
+  async verificaRisposta(id, risposta) {
+    const q = (await this.all('SELECT * FROM domande WHERE user_id = ? AND id = ?', this.u, id))[0];
+    if (!q) throw new Error('domanda non trovata');
+    risposta = risposta.trim();
+    if (!risposta) return { ok: false, spiegazione: 'Risposta vuota.' };
+    const good = q.tipo === 'scelta' ? parse(q.opzioni, []).filter(o => o.ok).map(o => o.t) : parse(q.risposte, []);
+    const prompt =
+      'A learner of Italian answered a quiz question. They claim their answer is also correct.\n' +
+      'Question' + (q.tipo === 'scelta' ? ' (fill the blank ___ with the answer)' : '') + ': ' + str(q.testo) + '\n' +
+      'Accepted answers:\n- ' + good.join('\n- ') + '\n' +
+      'Learner\'s answer: ' + risposta + '\n\n' +
+      'Decide if the learner\'s answer is truly correct: natural, grammatically correct Italian that fits the question and keeps the meaning the question asks for. ' +
+      'A different wording is fine if it is fully correct. A different meaning (e.g. "è molto caldo" instead of "ho caldo"), a real grammar mistake (agreement, article, preposition, tense, mood, word order, wrong word) or a missing required word makes it wrong. Ignore capitalisation, punctuation and missing accents. ' +
+      'Write "spiegazione" in Italian (simple, clear): if wrong, one short sentence naming the exact mistake and the right form; if right, an empty string.';
+    const v = (await this.gemini([{ text: prompt }], JUDGE_SCHEMA, VERDICT_MODELS)).data;
+    return { ok: v.ok === true, spiegazione: String(v.spiegazione || '') };
   }
 
   async judgePrompt(n, it, said) {

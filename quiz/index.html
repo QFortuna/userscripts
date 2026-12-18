@@ -347,7 +347,7 @@ function show() {
     if (fixEasy) { if (ok && !repeat && !hinted) fixEasy.disabled = false; }
     else if (ok && !repeat && !hinted) actions.appendChild(el('button', { class: 'btn ghost', text: 'Facile', title: 'La sapevo senza pensarci: torna più tardi',
       on: function () { it.voto = 4; advance(false); } }));
-    if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function () { advance(true); } }));
+    if (!ok && given) actions.appendChild(el('button', { class: 'btn ghost', text: 'Ho ragione io', on: function (ev) { claim(ev.currentTarget); } }));
     if (schemaBtn) { actions.appendChild(schemaBtn); actions.style.justifyContent = 'space-between'; }   // «ho ragione io» left, «schema» right
     actions2.appendChild(el('button', { class: 'link', text: 'Domanda sbagliata', on: function () {
       if (!confirm('Togliere per sempre questa domanda?')) return;
@@ -360,19 +360,39 @@ function show() {
     next.focus();
   }
 
+  // «Ho ragione io»: the server (Gemini) checks the answer first; only a really correct one is accepted
+  function claim(btn) {
+    btn.disabled = true; btn.textContent = 'controllo\u2026';
+    api('verificaRisposta', { domanda: q.id, risposta: given }).then(function (r) {
+      if (r && r.ok) return advance(true);
+      var box = el('div', { class: 'dim', style: 'margin-top:8px', text: 'No, la tua risposta non va bene.' + (r && r.spiegazione ? ' ' + r.spiegazione : '') });
+      btn.replaceWith(box);
+    }, function (e) { btn.disabled = false; btn.textContent = 'Ho ragione io'; banner('Non riesco a controllare: ' + e.message); });
+  }
   function advance(override) {
+    flushPending();
     if (override) {
       if (!repeat) { it.voto = 3; S.first++; S.wrong.pop(); S.again.pop(); }
       it.aggiungi = given;
     }
-    if (!repeat && !it.skip) {
-      var wasMastered = it.regola.stato === 'padroneggiata';
-      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: it.voto || 1, aggiungi: it.aggiungi || '' }], function (r) {
-        if (r && r.stato === 'padroneggiata' && !wasMastered) S.mastered.push(r.nome);
-      });
-    } else if (repeat && override) {
-      call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, soloAggiungi: true, aggiungi: given }]);   // only adds the answer
-    }
+    var send = function () {
+      if (!repeat && !it.skip) {
+        var wasMastered = it.regola.stato === 'padroneggiata';
+        call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: it.voto || 1, aggiungi: it.aggiungi || '' }], function (r) {
+          if (r && r.stato === 'padroneggiata' && !wasMastered) S.mastered.push(r.nome);
+        });
+      } else if (repeat && override) {
+        call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, soloAggiungi: true, aggiungi: given }]);   // only adds the answer
+      }
+    };
+    if (override) {   // «Ho ragione io» accepted: the save waits a few seconds so «annulla» can still take it back
+      var undo = function () {
+        if (!repeat) { it.voto = 1; S.first--; S.wrong.push(it.regola.nome); S.again.push(it); }
+        it.aggiungi = '';
+        if (!repeat && !it.skip) call('apiRispondi', [{ regola: it.regola.id, domanda: q.id, voto: 1, aggiungi: '' }]);
+      };
+      startPending(send, undo);
+    } else send();
     S.i++; show();
   }
 
@@ -1202,8 +1222,21 @@ document.getElementById('tQuiz').onclick = openQuiz;
 document.getElementById('tMap').onclick = function () { if (document.getElementById('tMap').className === 'on') openQuiz(); else showMap(); };
 document.getElementById('tSet').onclick = function () { if (document.getElementById('tSet').className === 'on') openQuiz(); else showSettings(); };   // the gear opens the settings, a second tap leaves them
 // version = Last-Modified of the page that is RUNNING (document.lastModified), Rome time; if the server already has a newer one, show ↻ (tap = reload)
+// pending save of an accepted «Ho ragione io» with a Gmail-style «annulla»
+var PEND = null;
+function flushPending() {
+  if (!PEND) return;
+  var p = PEND; PEND = null; clearTimeout(p.t); p.box.remove(); p.send();
+}
+function startPending(send, undo) {
+  var box = el('div', { style: 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:5;background:#222;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 2px 10px #0006' }, [
+    el('span', { text: 'Risposta accettata' }),
+    el('button', { class: 'btn ghost', style: 'color:#8ab4ff;border:0;padding:0 4px', text: 'annulla', on: function () { var p = PEND; if (!p) return; PEND = null; clearTimeout(p.t); box.remove(); undo(); } })]);
+  document.body.appendChild(box);
+  PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
+}
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 97;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 98;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
