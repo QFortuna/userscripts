@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.98
+// @version      1.99
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -597,6 +597,7 @@
   // --- automatic diagnostics: short lines about what the call watcher sees and decides go to the Worker (read by Claude, not by you) ---
   let dbgBuf = [], dbgTimer = 0;
   function dbg(msg) {
+    return;   // diagnostics switched off (v1.99); delete this line to turn them on again
     dbgBuf.push(new Date().toISOString().slice(11, 19) + ' ' + msg);
     if (dbgBuf.length > 60) dbgBuf.shift();
     if (dbgTimer) return;
