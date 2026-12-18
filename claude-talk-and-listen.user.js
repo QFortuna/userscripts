@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.97
+// @version      1.98
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -606,7 +606,7 @@
       if (!url || !token || typeof GM_xmlhttpRequest !== 'function' || !dbgBuf.length) return;
       const lines = dbgBuf; dbgBuf = [];
       GM_xmlhttpRequest({ method: 'POST', url, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, anonymous: true, timeout: 15000,
-        data: JSON.stringify({ token, azione: 'labLog', v: '1.97', lines }), onerror: () => {}, ontimeout: () => {} });
+        data: JSON.stringify({ token, azione: 'labLog', v: '1.98', lines }), onerror: () => {}, ontimeout: () => {} });
     }, 4000);
   }
   let lastSig = '', lastBeat = 0;
@@ -617,11 +617,11 @@
     if (!document.body) return;
     const list = userMsgs();
     const lastEl = list[list.length - 1], lastTxt = lastEl ? elementText(lastEl) : '';
-    const sig = [quizOn, location.pathname, list.length, document.querySelectorAll('.epitaxy-user-turn').length, hashOf(lastTxt), callBase].join('|');
+    const sig = [quizOn, location.pathname, list.length, document.querySelectorAll('.epitaxy-user-turn').length, hashOf(list.map(e => elementText(e)).join('¦')), callBase].join('|');
     if (sig !== lastSig || Date.now() - lastBeat > 60000) {
       lastSig = sig; lastBeat = Date.now();
-      dbg('scan v1.97 quizOn=' + quizOn + ' path=' + location.pathname.slice(0, 60) + ' userMsgs=' + list.length + ' userTurns=' + document.querySelectorAll('.epitaxy-user-turn').length
-        + ' base=' + callBase + ' sent=' + loadSent().size + ' last="' + lastTxt.slice(0, 70) + '" lastKnown=' + (lastTxt ? loadSent().has(hashOf(lastTxt)) : '-'));
+      dbg('scan v1.98 quizOn=' + quizOn + ' path=' + location.pathname.slice(0, 60) + ' userMsgs=' + list.length + ' userTurns=' + document.querySelectorAll('.epitaxy-user-turn').length
+        + ' base=' + callBase + ' sent=' + loadSent().size + ' all=[' + list.map(e => elementText(e).slice(0, 28)).join(' | ') + '] last="' + lastTxt.slice(0, 40) + '" lastKnown=' + (lastTxt ? loadSent().has(hashOf(lastTxt)) : '-'));
     }
     if (!quizOn) return;
     if (callPath !== location.pathname || !callBase) {   // a new chat opened: what is there already is old
@@ -630,23 +630,31 @@
       try { gmSet('sentHashes', JSON.stringify([...set].slice(-600))); } catch (e) {}
       return;
     }
-    const last = list[list.length - 1];                  // old messages loaded above are not new; the new one is the last
-    if (!last) return;
-    const text = elementText(last);
-    if (!text || text.split(/\s+/).length < 4) { dbg('skip: short/empty'); return; }
-    const h = hashOf(text);
-    if (loadSent().has(h)) { callPending = ''; return; }
-    if (callPending !== h) { callPending = h; dbg('new text seen, waiting one round'); return; }  // the text must stay the same for one more round
+    // every message of yours on the page that was not seen before (a voice call shows its phrases late and not always at the bottom).
+    // Many new ones at once = older history loaded by scrolling: those are not sent.
+    const fresh = [];
+    for (const e of list) {
+      const text = elementText(e);
+      if (!text) continue;
+      const h = hashOf(text);
+      if (!loadSent().has(h) && !fresh.some(f => f.h === h)) fresh.push({ h, text });
+    }
+    if (!fresh.length) { callPending = ''; return; }
+    const key = fresh.map(f => f.h).join(',');
+    if (callPending !== key) { callPending = key; dbg('new texts seen (' + fresh.length + '), waiting one round: ' + fresh.map(f => f.text.slice(0, 40)).join(' | ')); return; }
     callPending = '';
-    // the same text as a message that was just typed or dictated here (small differences in spaces and marks)
-    const n = norm(text);
-    if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { rememberSent(text); dbg('skip: same as a typed text'); return; }
-    rememberSent(text);
-    dbg('SENDING call text: ' + text.slice(0, 80));
-    sendToQuiz(text);
+    if (fresh.length > 3) { fresh.forEach(f => rememberSent(f.text)); dbg('skip: ' + fresh.length + ' at once = history'); return; }
+    for (const f of fresh) {
+      rememberSent(f.text);
+      if (f.text.split(/\s+/).length < 4) { dbg('skip: short: ' + f.text.slice(0, 40)); continue; }
+      const n = norm(f.text);   // the same text as one just typed or dictated here (small differences in spaces and marks)
+      if (recentTyped.some(r => Date.now() - r.t < 120000 && (r.n.includes(n) || n.includes(r.n)))) { dbg('skip: same as a typed text'); continue; }
+      dbg('SENDING call text: ' + f.text.slice(0, 80));
+      sendToQuiz(f.text);
+    }
   }
   // a timer, not a reaction to page changes: the call page changes all the time and would never be quiet
-  dbg('start v1.97 ' + location.href.slice(0, 80));
+  dbg('start v1.98 ' + location.href.slice(0, 80));
   setTimeout(() => setInterval(() => { try { scanCall(); } catch (e) { dbg('ERROR ' + e); } }, 2000), 5000);
 
   function checkGrammar(text) {
