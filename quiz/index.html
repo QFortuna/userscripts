@@ -899,6 +899,10 @@ function schemaView(id, nome, open, liv, host, openDesc) {   // host: where the 
     if (openDesc) dbtn.onclick();
   }
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
+  var qs = encodeURIComponent('schema grammatica italiana ' + nome);
+  [['Google', 'https://www.google.com/search?tbm=isch&q='], ['Pinterest', 'https://www.pinterest.com/search/pins/?q=']].forEach(function (u) {
+    d.appendChild(el('a', { class: 'link', text: '\ud83d\udd0e ' + u[0], href: u[1] + qs, target: '_blank', rel: 'noopener', title: 'Altri schemi di questa regola, disegnati da altri' }));
+  });
   if (open) toggle.onclick();
   return d;
 }
@@ -1284,7 +1288,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 104;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 105;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
