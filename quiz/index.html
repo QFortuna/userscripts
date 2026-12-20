@@ -760,6 +760,8 @@ document.addEventListener('keydown', function (e) {
 });
 
 // ---- rules
+var RIC = null;   // curated search queries per rule (quiz/ricerche.json)
+fetch('ricerche.json', { cache: 'no-cache' }).then(function (x) { return x.json(); }).then(function (m) { RIC = m; }, function () {});
 var SCH = null;   // ids of the rules that have a ready-made scheme (quiz/schemi/index.json)
 var DESC = {};   // ids of the rules that have a written description (quiz/regole/index.json)
 var SPEC = null;  // schemes written by the night task, {normalised rule name: spec}, drawn here by schemaSvg
@@ -900,9 +902,10 @@ function schemaView(id, nome, open, liv, host, openDesc) {   // host: where the 
     if (openDesc) dbtn.onclick();
   }
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
-  var qs = encodeURIComponent('schema grammatica italiana ' + nome);
   [['Google', 'https://www.google.com/search?tbm=isch&q='], ['Pinterest', 'https://www.pinterest.com/search/pins/?q=']].forEach(function (u) {
-    d.appendChild(el('a', { class: 'link', text: '\ud83d\udd0e ' + u[0], href: u[1] + qs, target: '_blank', rel: 'noopener', title: 'Altri schemi di questa regola, disegnati da altri' }));
+    var a = el('a', { class: 'link', text: '\ud83d\udd0e ' + u[0], href: u[1] + encodeURIComponent('schema grammatica italiana ' + nome), target: '_blank', rel: 'noopener', title: 'Altri schemi di questa regola, disegnati da altri' });
+    a.addEventListener('click', function () { a.href = u[1] + encodeURIComponent((RIC && RIC[id]) || ('schema grammatica italiana ' + nome)); });   // curated query per rule (quiz/ricerche.json)
+    d.appendChild(a);
   });
   if (open) toggle.onclick();
   return d;
@@ -1289,7 +1292,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 106;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 107;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
