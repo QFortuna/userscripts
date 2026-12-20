@@ -349,6 +349,7 @@ function show() {
         if (ok) tg.onclick();   // wrong answer: schemaView already opened it; right answer: open it too (no collapse button any more)
         pen.className = 'btn ghost'; pen.textContent = '\u270f\ufe0f schema'; pen.style.cssText = '';
         schemaBtn = pen;   // «modifica schema» takes the right slot
+        var sl = el('div', { style: 'text-align:center;margin-top:6px' }); [].slice.call(sv.querySelectorAll('a')).forEach(function (a) { sl.appendChild(a); }); fb.appendChild(sl);   // search links for other people's schemes
       } else fb.appendChild(schemaView(it.regola.id, it.regola.nome, !ok, it.regola.livello));
     }
     else fb.appendChild(el('div', { class: 'dim', style: 'margin-top:10px;padding-top:8px;border-top:1px solid var(--dim)' }, [
@@ -1288,7 +1289,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 105;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 106;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
