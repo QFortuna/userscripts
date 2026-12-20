@@ -464,8 +464,12 @@ function show() {
       line.appendChild(document.createTextNode(parts[0]));
       input = el('input', { type: 'text', class: 'blank', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
       line.appendChild(input);
-      line.appendChild(document.createTextNode(parts.slice(1).join('___')));
+      var tail = parts.slice(1).join('___'), note = null;
+      var mm = /\s*\(([^()]*)\)\s*$/.exec(tail);   // trailing "(preposizione + le)" goes under the box, no brackets
+      if (mm) { note = mm[1]; tail = tail.slice(0, mm.index); }
+      line.appendChild(document.createTextNode(tail));
       body.appendChild(line);
+      if (note) body.appendChild(el('div', { class: 'dim', style: 'margin-top:6px', text: note }));
     } else {
       body.appendChild(el('div', { class: 'dim', text: q.tipo === 'traduci' ? 'Traduci in italiano:' : 'Correggi l\'errore:' }));
       body.appendChild(el('div', { class: 'q', text: q.testo }));
@@ -1280,7 +1284,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 103;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 104;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
