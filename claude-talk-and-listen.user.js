@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      201
+// @version      202
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -123,7 +123,18 @@
       showEmoji(msg);
       checkGrammar(msg);
       echo();
+      noKeyboardUntil = Date.now() + 2500;   // after a tap on send the page puts the cursor back in the box: keep the keyboard closed
+      dropFocus();
+      [150, 400, 800, 1500].forEach(ms => setTimeout(dropFocus, ms));
     }
+  }, true);
+  let noKeyboardUntil = 0;
+  function dropFocus() {
+    const a = document.activeElement;
+    if (a && a !== document.body && a.matches && a.matches('[contenteditable="true"], textarea, input')) a.blur();
+  }
+  document.addEventListener('focusin', e => {
+    if (Date.now() < noKeyboardUntil && e.target.matches && e.target.matches('[contenteditable="true"], textarea, input')) e.target.blur();
   }, true);
 
   // =====================================================================
