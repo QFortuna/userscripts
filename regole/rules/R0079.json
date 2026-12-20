@@ -1,0 +1,119 @@
+{
+"id": "R0079",
+"titolo": "Non … niente: non devo ricordare niente",
+"livello": "A2",
+"idea": "Una frase con due strati: non apre prima del verbo, niente chiude dopo. Il frame fa vedere la doppia negazione, la card avverte che davanti al verbo non serve non.",
+"descrizione": {
+"nucleo": "In italiano la negazione si può raddoppiare: non + verbo + niente. Non devo ricordare niente vuol dire «nessuna cosa». La doppia negazione è normale e giusta.",
+"test": [
+"Se niente è dopo il verbo, metti non prima: non ricordo niente.",
+"Se niente è prima del verbo, non togli non: niente è difficile.",
+"Lo stesso con mai, nessuno, più: non vengo mai, non c'è nessuno, non c'è più."
+],
+"eccezioni": [
+"Con i tempi composti niente sta dopo il participio: non ho mangiato niente.",
+"Mai e niente si possono unire: non dico mai niente."
+],
+"trappole": [
+"«Devo ricordare niente» senza non non è corretto in questa posizione: non devo ricordare niente.",
+"«Non niente» non si usa: non è niente."
+],
+"esempi": [
+"Non devo ricordare niente.",
+"Non ho mangiato niente.",
+"Niente è impossibile.",
+"Non vedo nessuno."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Non … niente",
+"sub": "Doppia negazione."
+},
+{
+"t": "frame",
+"s": [
+[
+"Non",
+"o"
+],
+[
+"devo ricordare",
+"w"
+],
+[
+"niente",
+"r"
+]
+],
+"cap": [
+"prima",
+"verbo",
+"dopo"
+],
+"size": 30
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "table",
+"head": [
+"non +",
+"dopo il verbo"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"non",
+"**niente**"
+],
+[
+"non",
+"**nessuno**"
+],
+[
+"non",
+"**mai**"
+],
+[
+"non",
+"**più**"
+],
+[
+"non",
+"**ancora**"
+]
+]
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "card",
+"c": "y",
+"l": [
+"**Davanti al verbo**",
+"Niente è facile. (senza non)"
+]
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "swap",
+"p": [
+[
+"devo ricordare niente",
+"non devo ricordare niente"
+]
+]
+}
+]
+}

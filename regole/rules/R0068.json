@@ -1,0 +1,108 @@
+{
+"id": "R0068",
+"titolo": "Imperativo di togliere: togli (non «tolli»)",
+"livello": "B1",
+"idea": "Il gruppo della radice: tolg- è nelle forme io e loro, togli- nelle altre. La scala dall'infinito a togli sfata «tolli», che non esiste.",
+"descrizione": {
+"nucleo": "Togliere ha l'imperativo: tu togli, noi togliamo, voi togliete. Non esiste «tolli»: la radice è togli-, come nel presente (tu togli).",
+"test": [
+"Parti dal presente: io tolgo, tu togli, lui toglie. Per tu l'imperativo è uguale: togli!",
+"Poi noi togliamo, voi togliete.",
+"Con Lei si usa il congiuntivo: tolga."
+],
+"eccezioni": [
+"L'imperativo negativo per tu usa l'infinito: non togliere.",
+"Come togliere funzionano raccogliere (raccogli) e scegliere (scegli)."
+],
+"trappole": [
+"«Tolli» non esiste: togli.",
+"«Toglia» non va con tu: toglia è formale, per Lei (tolga)."
+],
+"esempi": [
+"Togli il filtro, per piacere.",
+"Non togliere nulla.",
+"Togliamo il filtro.",
+"Togliete le scarpe."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Togli!",
+"sub": "Imperativo di togliere."
+},
+{
+"t": "hero",
+"i": [
+{
+"l": "IO",
+"c": "w",
+"x": "tolgo",
+"k": "g"
+},
+{
+"l": "TU (IMPERATIVO)",
+"c": "g",
+"x": "togli",
+"k": "n",
+"w": 1.4
+},
+{
+"l": "LUI",
+"c": "w",
+"x": "toglie",
+"k": "g"
+}
+]
+},
+{
+"t": "gap",
+"n": 6
+},
+{
+"t": "table",
+"head": [
+"persona",
+"imperativo"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"tu",
+"**togli**"
+],
+[
+"noi",
+"**togliamo**"
+],
+[
+"voi",
+"**togliete**"
+],
+[
+"Lei (formale)",
+"**tolga**"
+],
+[
+"tu (negativo)",
+"non **togliere**"
+]
+]
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "swap",
+"p": [
+[
+"tolli",
+"togli"
+]
+]
+}
+]
+}

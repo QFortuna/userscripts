@@ -1,0 +1,103 @@
+{
+"id": "R0087",
+"titolo": "Aggettivi possessivi con l'articolo",
+"livello": "A1",
+"idea": "Tre pezzi in fila: articolo, possessivo, nome. Il frame mostra l'ordine, la tabella le forme di mio, e la card l'eccezione per la famiglia al singolare.",
+"descrizione": {
+"nucleo": "I possessivi vogliono l'articolo: il mio libro, la mia casa, i miei amici. L'ordine è articolo + possessivo + nome.",
+"test": [
+"Metti l'articolo del nome: il, la, i, le.",
+"Poi il possessivo, che concorda con il nome: mio, mia, miei, mie.",
+"Il possessivo concorda con la cosa posseduta, non con il possessore."
+],
+"eccezioni": [
+"Con i nomi di famiglia al singolare l'articolo non si mette: mio padre, mia sorella.",
+"Con loro l'articolo resta sempre: il loro padre.",
+"Con i nomi di famiglia al plurale l'articolo si mette: i miei fratelli."
+],
+"trappole": [
+"«Mio libro» manca l'articolo: il mio libro.",
+"«Il mia casa» non concorda: la mia casa."
+],
+"esempi": [
+"Il mio libro è qui.",
+"La mia casa è grande.",
+"I miei amici sono bravi.",
+"Mia madre lavora."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Il mio libro",
+"sub": "Articolo + possessivo + nome."
+},
+{
+"t": "frame",
+"s": [
+[
+"il",
+"o"
+],
+[
+"mio",
+"b"
+],
+[
+"libro",
+"g"
+]
+],
+"cap": [
+"art.",
+"poss.",
+"nome"
+],
+"size": 44
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "table",
+"head": [
+"",
+"mio"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"m. sing.",
+"**il** mio libro"
+],
+[
+"f. sing.",
+"**la** mia casa"
+],
+[
+"m. plur.",
+"**i** miei libri"
+],
+[
+"f. plur.",
+"**le** mie case"
+]
+]
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "card",
+"c": "y",
+"l": [
+"**Famiglia al singolare**",
+"senza articolo: mio padre, mia sorella"
+]
+}
+]
+}

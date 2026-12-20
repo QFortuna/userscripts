@@ -1,0 +1,135 @@
+{
+"id": "R0066",
+"titolo": "Passato prossimo con avere: abbiamo risolto (non «siamo risolto»)",
+"livello": "A2",
+"idea": "Un test con una sola domanda: dopo il verbo c'è un oggetto (che cosa?). Sì: avere. Una tabella ho · hai · ha · abbiamo · avete · hanno + risolto.",
+"descrizione": {
+"nucleo": "Con un verbo che ha un oggetto diretto il passato prossimo si fa con avere: abbiamo risolto il problema. Il participio resta uguale: risolto, non «risolti» con il soggetto.",
+"test": [
+"Fai la domanda: risolvere che cosa? Se la risposta è una cosa (il problema), il verbo è transitivo.",
+"Verbo transitivo = avere: ho, hai, ha, abbiamo, avete, hanno + participio.",
+"Il participio con avere non concorda con il soggetto: abbiamo risolto, non «risolti»."
+],
+"eccezioni": [
+"Se l'oggetto è un pronome (lo, la, li, le), il participio concorda con l'oggetto: li ho risolti.",
+"I verbi di movimento (partire, arrivare) usano essere."
+],
+"trappole": [
+"«Siamo risolto» mescola essere e participio: abbiamo risolto.",
+"«Abbiamo risolti il problema» è sbagliato: il participio non cambia."
+],
+"esempi": [
+"Abbiamo risolto il problema.",
+"Ho cambiato il filtro.",
+"Hanno finito il lavoro.",
+"Ha scritto una frase."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Risolvere = avere",
+"sub": "C'è un oggetto? Allora avere."
+},
+{
+"t": "card",
+"c": "p",
+"l": [
+"**Che cosa risolvo?**"
+]
+},
+{
+"t": "arrow",
+"l": "il problema",
+"n": 42,
+"x": 120
+},
+{
+"t": "card",
+"c": "g",
+"l": [
+"Oggetto diretto → **avere**"
+]
+},
+{
+"t": "gap",
+"n": 10
+},
+{
+"t": "frame",
+"s": [
+[
+"abbiamo",
+"o"
+],
+[
+"risolto",
+"g"
+],
+[
+"il problema",
+"w"
+]
+],
+"cap": [
+"avere",
+"participio",
+"oggetto"
+],
+"size": 30
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "table",
+"head": [
+"persona",
+"avere + risolto"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"io",
+"**ho** risolto"
+],
+[
+"tu",
+"**hai** risolto"
+],
+[
+"lui, lei",
+"**ha** risolto"
+],
+[
+"noi",
+"**abbiamo** risolto"
+],
+[
+"voi",
+"**avete** risolto"
+],
+[
+"loro",
+"**hanno** risolto"
+]
+]
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "swap",
+"p": [
+[
+"siamo risolto",
+"abbiamo risolto"
+]
+]
+}
+]
+}

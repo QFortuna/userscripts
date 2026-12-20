@@ -1,0 +1,130 @@
+{
+"id": "R0062",
+"titolo": "Prima che + congiuntivo",
+"livello": "B2",
+"idea": "Una linea del tempo: due eventi di due persone diverse, l'ordine conta. Prima che apre la linea, l'azione che viene dopo vuole il congiuntivo.",
+"descrizione": {
+"nucleo": "Prima che introduce un'azione che non è ancora successa e ha un soggetto diverso: prima che arrivi, prima che tu parta. Il verbo dopo prima che va sempre al congiuntivo.",
+"test": [
+"Hai due soggetti diversi? Usa prima che.",
+"Il verbo dopo è congiuntivo presente: che io parta, che tu parta, che lui parta.",
+"Per la stessa persona usa prima di + infinito: prima di partire."
+],
+"eccezioni": [
+"Quando le due azioni sono già passate, il congiuntivo è imperfetto: prima che arrivasse.",
+"Dopo prima che non si dice mai l'indicativo: «prima che arriva» è un errore."
+],
+"trappole": [
+"«Prima che arriva» è indicativo: prima che arrivi.",
+"Il soggetto è spesso a parte: prima che tu esca, non «prima che esco»."
+],
+"esempi": [
+"Chiamami prima che tu parta.",
+"Pulisco prima che arrivino gli ospiti.",
+"Dimmelo prima che sia tardi.",
+"Esco prima che piova."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Prima che + congiuntivo",
+"sub": "Due persone, due momenti."
+},
+{
+"t": "line",
+"pts": [
+[
+"prima",
+"tu parti"
+],
+[
+"ora",
+"io parlo"
+]
+],
+"now": 1
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "frame",
+"s": [
+[
+"Parlo",
+"w"
+],
+[
+"prima che",
+"o"
+],
+[
+"tu",
+"w"
+],
+[
+"parta",
+"g"
+]
+],
+"cap": [
+"io",
+"",
+"altro",
+"modo"
+],
+"size": 28
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "table",
+"head": [
+"che",
+"congiuntivo di partire"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"che io",
+"parta"
+],
+[
+"che tu",
+"parta"
+],
+[
+"che lui",
+"parta"
+],
+[
+"che noi",
+"partiamo"
+],
+[
+"che loro",
+"partano"
+]
+]
+},
+{
+"t": "gap",
+"n": 10
+},
+{
+"t": "swap",
+"p": [
+[
+"prima che parte",
+"prima che parta"
+]
+]
+}
+]
+}

@@ -1,0 +1,72 @@
+{
+"id": "R0081",
+"titolo": "Coordinate con e, o",
+"livello": "A1",
+"idea": "E somma, o sceglie: due insiemi disegnati come cerchi nei box colorati. Sotto, il caso della d eufonica (ed).",
+"descrizione": {
+"nucleo": "E unisce due cose e vuol dire «tutte e due»: pane e burro. O dà una scelta e vuol dire «una delle due»: tè o caffè. Le due parole servono a costruire frasi lunghe.",
+"test": [
+"Hai tutte e due le cose? Usa e.",
+"Devi scegliere una cosa? Usa o.",
+"Davanti a una parola che comincia con e si può usare ed: Marco ed Elena."
+],
+"eccezioni": [
+"Una frase può avere più e: pane, burro e marmellata. Il segno è la virgola tra gli elementi e la e prima dell'ultimo.",
+"Per «né… né» si usa un'altra coppia: né tè né caffè."
+],
+"trappole": [
+"«O» con l'accento (ò) non esiste in italiano: o.",
+"«E» con accento significa «è» (verbo): Marco è qui."
+],
+"esempi": [
+"Voglio pane e burro.",
+"Prendi il tè o il caffè?",
+"Marco ed Elena arrivano.",
+"Studio italiano e inglese."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "E · o",
+"sub": "Somma o scelta."
+},
+{
+"t": "cols",
+"c": [
+"g",
+"b"
+],
+"h": [
+"E = tutte e due",
+"O = una sola"
+],
+"l": [
+[
+"pane **e** burro",
+"studio **e** lavoro",
+"tu **e** io"
+],
+[
+"tè **o** caffè",
+"oggi **o** domani",
+"tu **o** io"
+]
+],
+"size": 26
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "card",
+"c": "y",
+"l": [
+"**ed**",
+"Prima di una parola con e: Marco **ed** Elena."
+]
+}
+]
+}

@@ -1,0 +1,138 @@
+{
+"id": "R0061",
+"titolo": "Partire con essere: sono partito",
+"livello": "A2",
+"idea": "Per i verbi di movimento la regola va letta dalla frase: pronome e participio devono concordare con chi parte. Un modello a frame con la casella che cambia (partito / partita / partiti / partite).",
+"descrizione": {
+"nucleo": "Partire, arrivare, andare, uscire, venire, tornare e altri verbi di movimento fanno il passato prossimo con essere, non con avere: sono partito, siamo arrivati. Il participio concorda con il soggetto.",
+"test": [
+"Verbo di movimento o di arrivo? Allora usa essere: sono partito.",
+"Concorda: lui è partito, lei è partita, noi siamo partiti, loro sono partite.",
+"Controlla con un test: «ho partito» non si dice mai."
+],
+"eccezioni": [
+"Alcuni verbi di movimento prendono avere: ho camminato, ho viaggiato, ho nuotato.",
+"Con la direzione (partire, andare, arrivare) si usa essere; con il solo movimento (camminare) si usa avere."
+],
+"trappole": [
+"«Ho partito» è sbagliato: sono partito.",
+"«Siamo partito» non concorda: siamo partiti."
+],
+"esempi": [
+"Sono partito presto.",
+"Maria è partita ieri.",
+"Siamo arrivati tardi.",
+"Sono andati a casa."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Sono partito",
+"sub": "Movimento verso un posto: essere."
+},
+{
+"t": "swap",
+"p": [
+[
+"ho partito",
+"sono partito"
+],
+[
+"siamo partito",
+"siamo partiti"
+]
+]
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "frame",
+"s": [
+[
+"Maria",
+"w"
+],
+[
+"è",
+"o"
+],
+[
+"partita",
+"g"
+]
+],
+"cap": [
+"soggetto f.",
+"essere",
+"concorda"
+],
+"size": 32
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "frame",
+"s": [
+[
+"Noi",
+"w"
+],
+[
+"siamo",
+"o"
+],
+[
+"partiti",
+"g"
+]
+],
+"cap": [
+"soggetto pl.",
+"essere",
+"concorda"
+],
+"size": 32
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "table",
+"head": [
+"verbo",
+"passato prossimo"
+],
+"c": "b",
+"hc": "p",
+"rows": [
+[
+"partire",
+"**sono** partito"
+],
+[
+"arrivare",
+"**sono** arrivato"
+],
+[
+"andare",
+"**sono** andato"
+],
+[
+"uscire",
+"**sono** uscito"
+],
+[
+"tornare",
+"**sono** tornato"
+]
+]
+}
+]
+}

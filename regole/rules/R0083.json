@@ -1,0 +1,106 @@
+{
+"id": "R0083",
+"titolo": "Niente articolo davanti a questo e quello",
+"livello": "A1",
+"idea": "Un posto solo per un determinante: la casella davanti al nome ospita l'articolo oppure il dimostrativo. Due colonne che non si toccano.",
+"descrizione": {
+"nucleo": "Questo e quello sostituiscono l'articolo, non si aggiungono: questo libro, quel libro, non «il questo libro». Con i possessivi invece l'articolo resta: il mio libro.",
+"test": [
+"Hai già questo o quello? Allora togli l'articolo.",
+"Un nome ha un solo determinante: il libro, questo libro, un libro.",
+"Con i possessivi l'articolo si mette: il mio libro."
+],
+"eccezioni": [
+"I possessivi con nomi di famiglia al singolare non vogliono l'articolo: mio padre.",
+"In alcuni dialetti si sente «il questo», ma in italiano standard non si usa."
+],
+"trappole": [
+"«Il questo libro» ha due determinanti: questo libro.",
+"«La quella casa» è sbagliato: quella casa."
+],
+"esempi": [
+"Questo libro è mio.",
+"Quella casa è grande.",
+"Il mio libro è qui.",
+"Questi studenti sono bravi."
+],
+"nota": "Scritto da conoscenza, non verificato online."
+},
+"svg": [
+{
+"t": "title",
+"x": "Un solo determinante",
+"sub": "Questo/quello al posto dell'articolo."
+},
+{
+"t": "hero",
+"i": [
+{
+"l": "POSTO PRIMA DEL NOME",
+"c": "y",
+"x": "_____",
+"k": "g",
+"w": 1.2
+},
+{
+"l": "NOME",
+"c": "g",
+"x": "libro",
+"k": "n"
+}
+]
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "cols",
+"c": [
+"b",
+"p"
+],
+"h": [
+"ARTICOLO",
+"DIMOSTRATIVO"
+],
+"l": [
+[
+"il libro",
+"un libro"
+],
+[
+"questo libro",
+"quel libro"
+]
+],
+"size": 26
+},
+{
+"t": "gap",
+"n": 14
+},
+{
+"t": "swap",
+"p": [
+[
+"il questo libro",
+"questo libro"
+]
+]
+},
+{
+"t": "gap",
+"n": 8
+},
+{
+"t": "card",
+"c": "o",
+"l": [
+"**Attenzione**",
+"Il possessivo vuole l'articolo:",
+"il mio libro"
+]
+}
+]
+}
