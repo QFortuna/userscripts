@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      1.99
+// @version      1.100
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -452,8 +452,8 @@
         echoAudio = new W.Audio(URL.createObjectURL(blob));
         echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
       };
-      // the start and end beeps of the dictation are picked up by the microphone: cut the first 0.4 s and the last 0.5 s
-      const HEAD = 0.4, TAIL = 0.5;
+      // the start and end beeps of the dictation are picked up by the microphone: cut the first 0.4 s (the end is no longer cut)
+      const HEAD = 0.4, TAIL = 0;
       voice.blob.arrayBuffer().then(buf => {
         const AC = W.AudioContext || W.webkitAudioContext, c = new AC();
         return c.decodeAudioData(buf).then(a => {
