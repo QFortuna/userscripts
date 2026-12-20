@@ -902,7 +902,7 @@ function schemaView(id, nome, open, liv, host, openDesc) {   // host: where the 
     if (openDesc) dbtn.onclick();
   }
   d.appendChild(el('button', { class: 'link', text: '\u270f\ufe0f', title: 'Modifica: apre una chat di Claude per farne una lavagna modificabile', on: function () { editSchema(id, nome); } }));
-  [['Google', 'https://www.google.com/search?tbm=isch&q='], ['Pinterest', 'https://www.pinterest.com/search/pins/?q=']].forEach(function (u) {
+  [['Google', 'https://www.google.com/search?tbm=isch&q='], ['Pinterest', 'https://www.pinterest.com/search/pins/?q='], ['Bing', 'https://www.bing.com/images/search?q='], ['Yandex', 'https://yandex.com/images/search?text=']].forEach(function (u) {
     var a = el('a', { class: 'link', text: '\ud83d\udd0e ' + u[0], href: u[1] + encodeURIComponent('schema grammatica italiana ' + nome), target: '_blank', rel: 'noopener', title: 'Altri schemi di questa regola, disegnati da altri' });
     a.addEventListener('click', function () { a.href = u[1] + encodeURIComponent((RIC && RIC[id]) || ('schema grammatica italiana ' + nome)); });   // curated query per rule (quiz/ricerche.json)
     d.appendChild(a);
@@ -1292,7 +1292,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 107;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 108;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
