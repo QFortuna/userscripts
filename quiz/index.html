@@ -499,11 +499,12 @@ function show() {
   KEYS = {
     pick: function (n) { var b = body.querySelectorAll('.opt')[n]; if (b && !answered) b.click(); },
     answered: function () { return answered; },
-    next: function () { advance(false); }
+    next: function () { advance(false); },
+    easy: function () { if (fixEasy && !fixEasy.disabled && fixEasy.textContent === 'Facile') fixEasy.click(); }   // «facile» only (never «Ho ragione io»)
   };
 }
 
-// Keyboard: 1–4 picks an option; after the answer, Enter or Space goes on (as on Readlang).
+// Keyboard: A = avanti, F or ← = facile (only after the answer, never in a text box); 1–4 picks an option; after the answer, Enter or Space goes on (as on Readlang).
 // In a text box Enter checks the answer; the focus then moves to "Avanti", where Enter and Space click it.
 var KEYS = null;
 document.addEventListener('keydown', function (e) {
@@ -511,6 +512,8 @@ document.addEventListener('keydown', function (e) {
   var t = e.target, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   if (!KEYS.answered() && /^[1-9]$/.test(e.key)) { e.preventDefault(); KEYS.pick(+e.key - 1); return; }
+  if (KEYS.answered() && KEYS.easy && (e.key === 'ArrowLeft' || e.key === 'f' || e.key === 'F')) { e.preventDefault(); var ke = KEYS; ke.easy(); return; }
+  if (KEYS.answered() && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); var k2 = KEYS; KEYS = null; k2.next(); return; }
   if (KEYS.answered() && (e.key === 'Enter' || e.key === ' ') && tag !== 'BUTTON') { e.preventDefault(); var k = KEYS; KEYS = null; k.next(); }
 });
 
@@ -1292,7 +1295,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 108;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 109;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
