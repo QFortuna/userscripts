@@ -721,8 +721,15 @@ class App {
       if (!p || !white.has(p.i)) { skipped.push(str(r.programma) + ': non è un quadrato bianco'); continue; }
       const qs = (Array.isArray(r.domande) ? r.domande : parse(r.domande, [])).map(cleanQuestion).filter(Boolean);
       if (!qs.length) { skipped.push(p.i + ': nessuna domanda valida'); continue; }
+      let spec = null;
+      if (r.schema !== undefined && r.schema !== null && r.schema !== '') {
+        const sp = this.checkSchema(typeof r.schema === 'string' ? parse(r.schema, null) : r.schema);
+        if (!sp.ok) throw new Error('Schema non valido per «' + (str(r.regola).trim() || p.n) + '», niente è stato salvato: ' + sp.error);
+        spec = sp.spec;
+      }
       const id = 'R' + pad(++nextR);
       white.delete(p.i);
+      if (spec) stmts.push(this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'schema:' + norm(str(r.regola).trim() || p.n), JSON.stringify(spec)));
       stmts.push(this.putRule({ id, regola: str(r.regola).trim() || p.n, spiegazione: str(r.spiegazione).trim(), livello: p.l === 'A0' ? 'A1' : p.l, tipo: 'grammatica', stato: 'nuova', casella: 0, prossima: day,
         giuste: 0, sbagliate: 0, tornata: 0, errori_in_chat: 0, ultimo_errore: '', esempio: '', padroneggiata_il: '', stabilita: '', difficolta: '', ultimo_ripasso: '' }));
       for (const q of qs) stmts.push(this.putQuestion({ id: 'D' + pad(++nextQ), regola_id: id, tipo: q.tipo, testo: q.testo, opzioni: JSON.stringify(q.opzioni || []),
