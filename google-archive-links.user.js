@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Біля кожного результату пошуку Google: посилання на архівну копію (Wayback Machine, archive.ph)
-// @version      1
+// @version      2
 // @match        https://www.google.com/search*
 // @match        https://www.google.it/search*
 // @match        https://www.google.com.ua/search*
@@ -67,7 +67,7 @@
     return box;
   }
 
-  // Our links go right after the result link, never inside it. If that place is
+  // Our links normally go right after the result link, never inside it. If that place is
   // a horizontal row (thumbnail next to text), go one level up, under the row.
   function anchorPoint(a) {
     let node = a;
@@ -80,21 +80,32 @@
     return node;
   }
 
+  // Google flips some result headers with transform: scaleY(-1). Anything put
+  // inside would be upside down, so find the highest transformed ancestor.
+  function transformedAncestor(el) {
+    let top = null;
+    for (let node = el.parentElement; node && !node.matches('#rso, #search, body'); node = node.parentElement) {
+      if (getComputedStyle(node).transform !== 'none') top = node;
+    }
+    return top;
+  }
+
   function addLinks() {
     for (const h3 of document.querySelectorAll('a[href] h3')) {
       const a = h3.closest('a[href]');
       if (a.closest(ADS)) continue;
       const url = realUrl(a.getAttribute('href'));
       const old = boxes.get(a);
-      if (old && old.isConnected && old.getAttribute(MARK) === url) continue;
+      if (old && old.isConnected && old.getAttribute(MARK) === url && !transformedAncestor(old)) continue;
       if (old) old.remove();
       if (!url) continue;
-      const point = anchorPoint(a);
+      const flipped = transformedAncestor(a);
+      const point = flipped || anchorPoint(a);
       // a copy of our links left by the page (cloned or restored DOM): replace it
-      const next = point.nextElementSibling;
+      const next = flipped ? point.previousElementSibling : point.nextElementSibling;
       if (next && next.hasAttribute(MARK)) next.remove();
       const box = makeBox(url);
-      point.after(box);
+      if (flipped) point.before(box); else point.after(box);
       boxes.set(a, box);
     }
   }

@@ -4,6 +4,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Archive links in Google (google-archive-links.user.js)
 
+### 2 — 2026-12-22
+- Fix: the links were upside down where Google flips the result header (`transform: scaleY(-1)`).
+
 ### 1 — 2026-12-22
 - New script: Wayback and archive.ph links next to every Google Search result.
 
