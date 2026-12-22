@@ -2,6 +2,11 @@
 
 All notable changes to the scripts in this repository. Newest first.
 
+## Archive links in Google (google-archive-links.user.js)
+
+### 1 — 2026-12-22
+- New script: Wayback and archive.ph links next to every Google Search result.
+
 ## Claude Lab (claude-talk-and-listen.user.js)
 
 ### 1.76 — 2026-12-16

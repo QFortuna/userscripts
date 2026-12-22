@@ -1,10 +1,11 @@
 # userscripts
 
-Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai.
+Small [Tampermonkey](https://www.tampermonkey.net/) scripts for claude.ai and Google Search.
 
 - 👂 [Ascolta](#ascolta): dictation with Space
 - 🔗 [Claude Insert Chat Link](#claude-insert-chat-link): the chat's link with Alt+U
 - 🧪 [Claude Lab](#claude-lab): **experiments**, may change or break
+- 🗄️ [Archive links in Google](#google-archive-links): archived copies next to every result
 
 ---
 
@@ -110,4 +111,13 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 
 ---
 
-If claude.ai changes its layout, a script may break until it is updated. Changes: [CHANGELOG.md](CHANGELOG.md). License: [MIT](LICENSE).
+<a id="google-archive-links"></a>
+## 🗄️ Archive links in Google
+
+Next to every organic result of Google Search (google.com, google.it, google.com.ua) two small links open an archived copy of the page in a new tab: **Wayback** (the latest copy in the Wayback Machine) and **archive.ph**. Ads and Google's own pages are skipped. The script makes no network requests.
+
+**[⬇️ Install](https://raw.githubusercontent.com/QFortuna/userscripts/main/google-archive-links.user.js)**
+
+---
+
+If claude.ai or Google changes its layout, a script may break until it is updated. Changes: [CHANGELOG.md](CHANGELOG.md). License: [MIT](LICENSE).
