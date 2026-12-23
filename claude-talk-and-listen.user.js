@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      202
+// @version      203
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -420,7 +420,7 @@
 
   // --- ECHO: your own recorded voice is played back when you send the message ---
   // While Claude's dictation uses the microphone, a copy of the sound is recorded here; on send it is played (once).
-  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0;   // voice: {blob, at, played}
+  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0, echoRun = 0;   // voice: {blob, at, played}; echoRun grows at every stop
   try {
     const md = W.navigator.mediaDevices, origGUM = md && md.getUserMedia;
     if (origGUM) md.getUserMedia = function (c) {
@@ -448,18 +448,21 @@
       return p;
     };
   } catch (e) {}
-  function stopEcho() { if (echoAudio) { try { echoAudio.pause(); } catch (e) {} echoAudio = null; } }
+  function stopEcho() { echoRun++; if (echoAudio) { try { echoAudio.pause(); } catch (e) {} echoAudio = null; } }
   function echo() {
     if (!echoOn || Date.now() - lastEcho < 3000) return;   // Enter and click of the same send
     lastEcho = Date.now();
     // the recording ends a moment after the dictation stops: wait for it (up to 2 s)
-    const t0 = Date.now();
+    const t0 = Date.now(), asked = echoRun;
     const go = () => {
+      if (asked !== echoRun) { if (voice) voice.played = true; return; }   // stopped before it started
       if (recorders > 0 && Date.now() - t0 < 2000) return setTimeout(go, 150);
       if (!voice || voice.played || Date.now() - voice.at > 120000) return;   // typed message, or an old recording: nothing to play
       voice.played = true;
       stopEcho();
+      const run = echoRun;
       const play = blob => {
+        if (run !== echoRun) return;   // stopped while the sound was still being prepared
         echoAudio = new W.Audio(URL.createObjectURL(blob));
         echoAudio.play().catch(() => toast('Echo: the browser did not allow the sound', 4000));
       };
@@ -485,6 +488,12 @@
     go();
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') stopEcho(); }, true);
+  // a click or tap in the message box stops the playback and leaves the cursor there
+  document.addEventListener('pointerdown', e => {
+    if (!e.isTrusted || !e.target.closest || !e.target.closest('[contenteditable="true"], textarea')) return;
+    noKeyboardUntil = 0;
+    stopEcho();
+  }, true);
 
   const dictateButton = () => document.querySelector(DICTATE_BUTTON);
 
