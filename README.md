@@ -99,7 +99,7 @@ In the Tampermonkey menu: on claude.ai, click the Tampermonkey icon, then click 
 - Auto read: off / voice / RSVP
 - RSVP speed: 200, 300, 400 or 500 words per minute
 - Emoji on send: on / off (off by default). When you send a message, Gemini reads the text you sent and 3 emoji that picture what it is about appear in the middle of the screen for a moment (never random: it waits for Gemini, tries gemini-3.5-flash-lite then gemini-3.1-flash-lite, 10 seconds per model; if none answers, a notice says why and no emoji are shown). Needs the Gemini key.
-- Echo (hear your voice): on / off (off by default). While you dictate, the script also records your voice; when you send the message, that recording is played back once. A typed message plays nothing. Esc stops it. No key needed.
+- Echo (hear your voice): on / off (off by default). While you dictate, the script also records your voice; when you send the message, that recording is played back once. A typed message plays nothing. A click in the message box or Esc stops it. No key needed.
 - Grammar check: on / off (off by default)
 - Send text to quiz: on / off (off by default). Quiz URL and Quiz secret: the Worker URL and your secret (see "Italian quiz page and setup")
 - Gemini key: click it and paste your key (you get one in Google AI Studio, aistudio.google.com). It is kept only in Tampermonkey, not in the page or in the code, and updates keep it.
