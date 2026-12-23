@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  Talk to claude.ai instead of typing: press the space bar twice to start dictation, speak, press it once to send
-// @version      1.4
+// @version      1.5
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -21,7 +21,10 @@
   const SEND_BUTTON = 'button[aria-label="Send message"], button[aria-label="Invia messaggio"], button[data-testid="code-prompt-send"]';   // the last one: claude.ai/code
   const DICTATE_BUTTON = 'button[data-action="dictate"], button[aria-label="Detta"], button[aria-label="Dictate"]';   // the last two: claude.ai/code
 
+  const MESSAGE_BOX = '[data-testid="code-prompt-input"], div[contenteditable="true"], textarea';
+
   let dictating = false, lastSpace = 0, lastEvent = 0, startedAt = 0;
+  let pane = null;   // the chat where dictation was started: claude.ai/code shows two side by side, each with its own buttons
 
   function toast(t) {
     const d = document.createElement('div');
@@ -41,7 +44,23 @@
     b.dispatchEvent(new MouseEvent('click', o));
   }
 
-  const dictateButton = () => document.querySelector(DICTATE_BUTTON);
+  // the biggest part of the page around `el` that holds only its own message box; null when `el` belongs to no chat
+  function paneOf(el) {
+    let found = null;
+    for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
+      if (p.querySelectorAll(MESSAGE_BOX).length > 1) break;
+      if (p.querySelector(DICTATE_BUTTON)) found = p;
+    }
+    return found;
+  }
+
+  // looks in the chat where dictation was started, else in the whole page; hidden copies come last
+  function find(selector) {
+    const all = [...(pane && pane.isConnected ? pane : document).querySelectorAll(selector)];
+    return all.find(x => !x.closest('[inert]')) || all[0] || null;
+  }
+
+  const dictateButton = () => find(DICTATE_BUTTON);
 
   function inTextField() {
     const a = document.activeElement;
@@ -66,12 +85,12 @@
     let n = 0, last = '', same = 0;
     const t = setInterval(() => {
       if (++n > 100) return clearInterval(t);            // give up after 10 seconds
-      const b = [...document.querySelectorAll(SEND_BUTTON)].find(x => !x.closest('[inert]')) || document.querySelector(SEND_BUTTON);   // the visible one: the page may hold two message boxes
+      const b = find(SEND_BUTTON);
       if (b) {
         if (!b.disabled) { clearInterval(t); press(b); }
         return;
       }
-      const box = document.querySelector('[data-testid="code-prompt-input"], div[contenteditable="true"]');
+      const box = find('[data-testid="code-prompt-input"], div[contenteditable="true"]');
       const text = box ? box.textContent.trim() : '';
       same = text && text === last ? same + 1 : 0;
       last = text;
@@ -87,6 +106,7 @@
   document.addEventListener('click', e => {
     if (e.isTrusted && e.target.closest && e.target.closest(DICTATE_BUTTON)) {
       dictating = !dictating;
+      if (dictating) pane = paneOf(e.target.closest(DICTATE_BUTTON));
       if (dictating) startedAt = Date.now();
     }
   }, true);
@@ -120,6 +140,7 @@
       e.stopPropagation();
       lastSpace = 0;
       if (inTextField()) removeSpace();
+      pane = paneOf(document.activeElement);   // the chat with the cursor in it
       const b = dictateButton();
       if (!b) return toast('Dictate button not found');
       press(b);

@@ -123,6 +123,9 @@ All notable changes to the scripts in this repository. Newest first.
 
 ## Ascolta
 
+### 1.5 — 2026-12-23
+- With two chats side by side (a claude.ai/code project and one of its threads), the double space starts dictation in the chat where the cursor is, and the send goes to the same chat. Before, it always took the first chat on the page.
+
 ### 1.4 — 2026-12-12
 - On claude.ai/code, if the dictation button does not switch on after the double space, a plain click is tried; if it still does not, a toast says so.
 
