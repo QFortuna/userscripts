@@ -788,9 +788,13 @@ function addAnswer(q, add) {
   if (!add) return;
   if (q.tipo === 'scelta') {
     const opz = parse(q.opzioni, []);
-    opz.forEach(o => { if (o.t === add) o.ok = true; });
-    q.opzioni = JSON.stringify(opz);
-  } else {
+    if (opz.some(o => o.t === add)) {
+      opz.forEach(o => { if (o.t === add) o.ok = true; });
+      q.opzioni = JSON.stringify(opz);
+      return;
+    }
+  }
+  {   // open questions, and a word typed in a choice question that is none of its options
     const ans = parse(q.risposte, []);
     if (ans.indexOf(add) < 0) ans.push(add);
     q.risposte = JSON.stringify(ans);

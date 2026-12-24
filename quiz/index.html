@@ -430,6 +430,38 @@ function show() {
   if (q.tipo === 'scelta') {
     var qEl = el('div', { class: 'q', text: q.testo });
     body.appendChild(qEl);
+    // one blank: it is also a text box, so the word can be typed instead of picked (Enter or «Controlla»)
+    var qParts = q.testo.split(/_{2,}/), typeBox = null, typeBtn = null;
+    if (qParts.length === 2) {
+      typeBox = el('input', { type: 'text', class: 'blank', 'aria-label': 'Scrivi la parola', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', enterkeyhint: 'done' });
+      typeBox.size = Math.min(24, Math.max(6, Math.max.apply(null, q.opzioni.map(function (o) { return o.t.length; })) + 2));   // as wide as the longest option
+      typeBox.style.cssText = 'min-width:0;max-width:100%;text-align:center';
+      qEl.textContent = ''; qEl.append(qParts[0], typeBox, qParts[1]);
+      var typeGo = function () {
+        var v = typeBox.value.trim();
+        if (answered || !v) return;
+        var opts = [].slice.call(body.querySelectorAll('.opt'));
+        var hit = opts.filter(function (x) { return x._o.t === v; })[0] || opts.filter(function (x) { return norm(x._o.t) === norm(v); })[0];
+        if (hit) return hit.click();   // one of the options: the same as picking it
+        var good = (q.risposte || []).some(function (a) { return norm(a) === norm(v); });   // not among the options, but accepted before
+        markOpts(null);
+        verdict(good, good ? null : v);
+        if (!good) fbBox.insertBefore(el('div', { class: 'typed', style: 'margin-top:8px' }, ['Hai scritto: ', el('b', { class: 'lbl bad', style: 'display:inline', text: v })]), fbBox.firstChild);
+      };
+      typeBox.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); typeGo(); } });
+      typeBtn = el('button', { class: 'btn', text: 'Controlla', on: typeGo });
+      typeBtn.hidden = true;
+      typeBox.addEventListener('input', function () { typeBtn.hidden = !typeBox.value.trim(); });
+      actions.appendChild(typeBtn);
+    }
+    var markOpts = function (o) {   // o: the picked option, null when the typed word is none of them
+      Array.prototype.forEach.call(body.querySelectorAll('.opt'), function (x) {
+        var opt = x._o; x.classList.add('done'); if (opt.ok) x.classList.add('ok'); else if (opt === o) x.classList.add('bad');
+        if (opt.ok) x.appendChild(el('span', { class: 'lbl ok', text: '\u2713 Risposta corretta' }));
+        else if (opt === o) x.appendChild(el('span', { class: 'lbl bad', text: '\u2717 Non è proprio così' }));
+        if (opt.perche) x.appendChild(el('small', { text: opt.perche }));
+      });
+    };
     var order = shuffled(q.opzioni);
     try {   // silent log: where the right option sits (shown / stored) and whether it is the longest, to check the shuffle later
       var okOrig = -1, okPos = -1, longest = 0;
@@ -446,12 +478,7 @@ function show() {
       b.onclick = function () {
         if (answered) return;
         picked = o;
-        Array.prototype.forEach.call(body.querySelectorAll('.opt'), function (x) {
-          var opt = x._o; x.classList.add('done'); if (opt.ok) x.classList.add('ok'); else if (opt === o) x.classList.add('bad');
-          if (opt.ok) x.appendChild(el('span', { class: 'lbl ok', text: '\u2713 Risposta corretta' }));
-          else if (opt === o) x.appendChild(el('span', { class: 'lbl bad', text: '\u2717 Non è proprio così' }));
-          if (opt.perche) x.appendChild(el('small', { text: opt.perche }));
-        });
+        markOpts(o);
         verdict(o.ok, o.ok ? null : o.t);
       };
       b._o = o;
@@ -498,13 +525,14 @@ function show() {
   actions.appendChild(el('button', { class: 'link', text: 'Non lo so', on: function () { if (!answered) verdict(false, null); } }));
   KEYS = {
     pick: function (n) { var b = body.querySelectorAll('.opt')[n]; if (b && !answered) b.click(); },
+    type: function () { if (typeBox && !answered) typeBox.focus(); },   // the letter being pressed lands in the box
     answered: function () { return answered; },
     next: function () { advance(false); },
     easy: function () { if (fixEasy && !fixEasy.disabled && fixEasy.textContent === 'Facile') fixEasy.click(); }   // «facile» only (never «Ho ragione io»)
   };
 }
 
-// Keyboard: A = avanti, F or ← = facile (only after the answer, never in a text box); 1–4 picks an option; after the answer, Enter or Space goes on (as on Readlang).
+// Keyboard: A = avanti, F or ← = facile (only after the answer, never in a text box); 1–4 picks an option, a letter starts typing in the blank; after the answer, Enter or Space goes on (as on Readlang).
 // In a text box Enter checks the answer; the focus then moves to "Avanti", where Enter and Space click it.
 var KEYS = null;
 document.addEventListener('keydown', function (e) {
@@ -512,6 +540,7 @@ document.addEventListener('keydown', function (e) {
   var t = e.target, tag = t && t.tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   if (!KEYS.answered() && /^[1-9]$/.test(e.key)) { e.preventDefault(); KEYS.pick(+e.key - 1); return; }
+  if (!KEYS.answered() && /^[\p{L}'\u2019]$/u.test(e.key)) { KEYS.type(); return; }
   if (KEYS.answered() && KEYS.easy && (e.key === 'ArrowLeft' || e.key === 'f' || e.key === 'F')) { e.preventDefault(); var ke = KEYS; ke.easy(); return; }
   if (KEYS.answered() && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); var k2 = KEYS; KEYS = null; k2.next(); return; }
   if (KEYS.answered() && (e.key === 'Enter' || e.key === ' ') && tag !== 'BUTTON') { e.preventDefault(); var k = KEYS; KEYS = null; k.next(); }
@@ -1295,7 +1324,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 110;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 111;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
