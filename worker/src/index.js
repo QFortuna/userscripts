@@ -16,7 +16,7 @@ const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
-const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_REVIEWS = 100;   // 100 reviews/day; new cards: see newCredit() (+1 per night run, user's choice)
+const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_REVIEWS = 100;   // 100 reviews/day; new cards: see newCredit() (they do not add up from day to day)
 const LAMPO_PER_RULE = 6, LAMPO_DEEP = 20, LAMPO_RETIRE = 3, LAMPO_MAX = 60;
 const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
 const LANG_KEY = 'lingua_madre';
@@ -172,15 +172,15 @@ class App {
     return this.db.prepare('INSERT OR REPLACE INTO domande (user_id,' + Q_COLS.join(',') + ') VALUES (?,' + Q_COLS.map(() => '?').join(',') + ')').bind(this.u, ...Q_COLS.map(c => str(q[c])));
   }
   async setting(key) { const r = await this.all('SELECT valore FROM impostazioni WHERE user_id = ? AND chiave = ?', this.u, key); return r.length ? str(r[0].valore) : ''; }
-  // new cards available: 1 to start with, then +«nuove_quante» every «nuove_ogni» night runs (both chosen in the settings, default 1 and 1);
-  // a call within 30 minutes is a retry of the same run
-  async newCredit() { const v = await this.setting('nuove_credito'); return v === '' ? 1 : num(v); }
+  // new cards available: every «nuove_ogni» night runs the count goes back to «nuove_quante» (both chosen in the settings, default 1 and 1).
+  // As in Anki, the ones not studied do not add up. A call within 30 minutes is a retry of the same run.
+  async newCredit() { const v = await this.setting('nuove_credito'), max = (await this.newPlan()).quante; return Math.min(v === '' ? 1 : num(v), max); }
   async nightCredit() {
     if (Date.now() - (Number(await this.setting('notte_ts')) || 0) < 30 * 60000) return;
     await this.setSetting('notte_ts', Date.now());
     const p = await this.newPlan(), n = num(await this.setting('nuove_notti')) + 1;
     await this.setSetting('nuove_notti', n >= p.ogni ? 0 : n);
-    if (n >= p.ogni) await this.setSetting('nuove_credito', (await this.newCredit()) + p.quante);
+    if (n >= p.ogni) await this.setSetting('nuove_credito', p.quante);
   }
 
   async newPlan() {
