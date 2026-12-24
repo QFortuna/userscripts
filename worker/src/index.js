@@ -11,6 +11,8 @@ import PROG from '../../quiz/programma.json';   // the A0-B2 grammar programme s
 
 // Built at startup (global scope), so the per-request CPU budget is not spent on it.
 const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
+// words of the idioms used as examples in the questions (apps#117) that the basic list lacks
+'farcela mettercela avercela staffe vanvera tosta braccino lunario rimboccarsi rimboccarmi rimboccarti rimbocco rimbocchi rimbocca rimbocchiamo rimboccate rimboccano rimboccato rimboccata rimboccati fiacca incudine martello brace balzo franca asso spugna scarpetta brodo ciliegina rospo catinelle bizzeffe sgoccioli zappa'.split(' ').forEach(w => LESSICO_SET.add(w));
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
