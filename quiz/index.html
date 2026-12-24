@@ -226,12 +226,12 @@ function nothing(s) {
 }
 
 // the run survives a refresh and moves between devices: saved locally and on the server (same day only), the newest save wins
-var NEW_PER_DAY = 1;   // same as MAX_NEW in the Worker
+var RUN_RULE = 'credito';   // how new cards are handed out (Worker: +1 per night run); a run saved under another rule is dropped
 function quizSave(done) {
   try {
     var st = { day: new Date().toDateString(), ts: Date.now() };
     if (done) st.done = true;
-    else st = { v: 2, lim: NEW_PER_DAY, n: S.n, day: st.day, ts: st.ts, items: S.items, again: (S.rep && S.cur ? [S.cur] : []).concat(S.again).map(function (x) { return S.items.indexOf(x); }), i: S.i, first: S.first, done: S.done,
+    else st = { v: 2, lim: RUN_RULE, n: S.n, day: st.day, ts: st.ts, items: S.items, again: (S.rep && S.cur ? [S.cur] : []).concat(S.again).map(function (x) { return S.items.indexOf(x); }), i: S.i, first: S.first, done: S.done,
       wrong: S.wrong, mastered: S.mastered, info: S.info };
     localStorage.setItem('quiz.corsa', JSON.stringify(st));
     api('quizSalva', { corsa: st }).catch(function () {});
@@ -245,7 +245,7 @@ function quizBest(cb) {
     if (r && (!best || (r.ts || 0) > (best.ts || 0))) best = r;
     if (!best || best.day !== today || best.done || !best.items) return cb(null);
     if (best.v === 2 ? (best.i >= best.items.length && !best.again.length) : best.i >= best.items.length + best.again.length) return cb(null);
-    if (best.lim !== NEW_PER_DAY) return cb(null);   // loaded under another daily limit of new cards: take a fresh run
+    if (best.lim !== RUN_RULE || (r && r.notte > (best.ts || 0))) return cb(null);   // older than the rule or than the last night run: take a fresh one
     if (!best.i && !best.n) return cb(null);   // nothing answered yet: take a fresh run from the server (it may have new limits or new rules)
     try { localStorage.setItem('quiz.corsa', JSON.stringify(best)); } catch (e) {}
     cb(best);
@@ -1249,7 +1249,7 @@ function showSettings() {
     var run = S || quizLocal(), learn = 0;
     if (run && (S || run.day === new Date().toDateString()) && run.items) learn = Math.max(0, run.again.length - Math.max(0, run.i - run.items.length));
     var rev = Math.min(100, due.length - nuoveDue);
-    var rows = [['Nuove', Math.min(nuoveDue, NEW_PER_DAY), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
+    var rows = [['Nuove', Math.min(nuoveDue, 1), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
       ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole totali', list.length, '']];
     info.appendChild(el('div', { class: 'dim', style: 'margin-bottom:4px', text: 'Oggi' }));
     var t = el('table', { style: 'border-collapse:collapse;font-size:17px' });
@@ -1326,7 +1326,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 112;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 113;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;

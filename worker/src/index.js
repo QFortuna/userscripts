@@ -14,7 +14,7 @@ const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
-const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 1, MAX_REVIEWS = 100;   // 1 new card a day, 100 reviews/day (user's choice)
+const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_REVIEWS = 100;   // 100 reviews/day; new cards: see newCredit() (+1 per night run, user's choice)
 const LAMPO_PER_RULE = 6, LAMPO_DEEP = 20, LAMPO_RETIRE = 3, LAMPO_MAX = 60;
 const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
 const LANG_KEY = 'lingua_madre';
@@ -170,6 +170,14 @@ class App {
     return this.db.prepare('INSERT OR REPLACE INTO domande (user_id,' + Q_COLS.join(',') + ') VALUES (?,' + Q_COLS.map(() => '?').join(',') + ')').bind(this.u, ...Q_COLS.map(c => str(q[c])));
   }
   async setting(key) { const r = await this.all('SELECT valore FROM impostazioni WHERE user_id = ? AND chiave = ?', this.u, key); return r.length ? str(r[0].valore) : ''; }
+  // new cards available: 1 to start with, +1 at every night run (a call within 30 minutes is a retry of the same run)
+  async newCredit() { const v = await this.setting('nuove_credito'); return v === '' ? 1 : num(v); }
+  async nightCredit() {
+    if (Date.now() - (Number(await this.setting('notte_ts')) || 0) < 30 * 60000) return;
+    await this.setSetting('nuove_credito', (await this.newCredit()) + 1);
+    await this.setSetting('notte_ts', Date.now());
+  }
+
   async setSetting(key, value) {
     const v = String(value).replace(/[\r\n]+/g, ' ').trim().slice(0, 60);
     await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, key, v).run();
@@ -195,7 +203,10 @@ class App {
         await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'quiz_corsa', v).run();
         return true;
       }
-      case 'quizLeggi': { const v = await this.setting('quiz_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
+      case 'quizLeggi': {   // «notte» = last night run: a run saved before it is stale, the page takes a fresh one with the new card
+        let c = null; try { c = JSON.parse((await this.setting('quiz_corsa')) || 'null'); } catch (e) {}
+        return Object.assign(c || { ts: 0 }, { notte: Number(await this.setting('notte_ts')) || 0 });
+      }
       case 'lampoLeggi': { const v = await this.setting('lampo_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
       case 'impostazioni':
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
@@ -209,7 +220,7 @@ class App {
       }
       case 'leggiLabLog': return (await this.setting('lab_log')).split('\n');   // read-only
       // --- admin ---
-      case 'datiNotte': return this.nightData();
+      case 'datiNotte': await this.nightCredit(); return this.nightData();
       case 'testi': return this.all('SELECT * FROM testi WHERE user_id = ? ORDER BY id', this.u);
       case 'nuovi': return this.addNuovi(Array.isArray(d.righe) ? d.righe : []);
       case 'diagnosi': return this.diagnosi(Array.isArray(d.righe) ? d.righe : []);
@@ -461,7 +472,8 @@ class App {
     let newCount = 0, revCount = 0;
     done.forEach(x => { if (str(x.sp) === '') newCount += x.n; else revCount += x.n; });
     const newDone = newCount, revDone = revCount;
-    const chosen = ordered.filter(r => isNew(r) ? newCount++ < MAX_NEW : revCount++ < MAX_REVIEWS);
+    let credit = await this.newCredit();
+    const chosen = ordered.filter(r => isNew(r) ? credit-- > 0 : revCount++ < MAX_REVIEWS);
     const items = chosen.map(r => {
       const box = Math.min(num(r.casella), KINDS_BY_BOX.length - 1);
       const all = byRule[r.id];
@@ -496,6 +508,7 @@ class App {
     if (grade > 1) { rule.giuste = num(rule.giuste) + 1; rule.casella = num(rule.casella) + 1; }
     else { rule.sbagliate = num(rule.sbagliate) + 1; rule.casella = 0; }
     const stmts = [];
+    if (!str(rule.stabilita)) await this.setSetting('nuove_credito', Math.max(0, (await this.newCredit()) - 1));   // first answer to a new card uses one
     const log = this.review(rule, grade, day, 'quiz');
     if (firstCheck && grade >= 3) { rule.stabilita = String(Math.max(parseFloat(rule.stabilita) || 0, MASTER_DAYS)); rule._days = MASTER_DAYS; }
     if (firstCheck) stmts.push(this.db.prepare("UPDATE programma_link SET diagnosi = '' WHERE user_id = ? AND regola_id = ?").bind(this.u, rule.id));
