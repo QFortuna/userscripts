@@ -200,6 +200,11 @@ class App {
       case 'scartaDomanda': await this.db.prepare('DELETE FROM domande WHERE user_id = ? AND id = ?').bind(this.u, String(d.id || '')).run(); return true;
       case 'lampo': return this.lampo(Array.isArray(d.regole) ? d.regole.map(String) : []);
       case 'lampoVoto': return this.lampoVoto(Number(d.riga), String(d.n || ''), d.ok === true);
+      case 'quizVoce': {   // the word said for the blank of a quiz question: transcript only, the page compares it with the answers
+        const audio = String(d.audio || '');
+        if (!audio || audio.length > VOICE_MAX_B64) throw new Error('Audio mancante o troppo lungo.');
+        return { trascrizione: String(await this.transcribe(audio, String(d.mime || 'audio/wav')) || '').trim() };
+      }
       case 'lampoVoce': return this.lampoVoce(Number(d.riga), String(d.n || ''), String(d.audio || ''), String(d.mime || 'audio/wav'));
       case 'lampoSalva': {   // the day's Lampo run, so another browser can resume it
         const v = JSON.stringify(d.corsa || null).slice(0, 200000);
