@@ -170,12 +170,20 @@ class App {
     return this.db.prepare('INSERT OR REPLACE INTO domande (user_id,' + Q_COLS.join(',') + ') VALUES (?,' + Q_COLS.map(() => '?').join(',') + ')').bind(this.u, ...Q_COLS.map(c => str(q[c])));
   }
   async setting(key) { const r = await this.all('SELECT valore FROM impostazioni WHERE user_id = ? AND chiave = ?', this.u, key); return r.length ? str(r[0].valore) : ''; }
-  // new cards available: 1 to start with, +1 at every night run (a call within 30 minutes is a retry of the same run)
+  // new cards available: 1 to start with, then +«nuove_quante» every «nuove_ogni» night runs (both chosen in the settings, default 1 and 1);
+  // a call within 30 minutes is a retry of the same run
   async newCredit() { const v = await this.setting('nuove_credito'); return v === '' ? 1 : num(v); }
   async nightCredit() {
     if (Date.now() - (Number(await this.setting('notte_ts')) || 0) < 30 * 60000) return;
-    await this.setSetting('nuove_credito', (await this.newCredit()) + 1);
     await this.setSetting('notte_ts', Date.now());
+    const p = await this.newPlan(), n = num(await this.setting('nuove_notti')) + 1;
+    await this.setSetting('nuove_notti', n >= p.ogni ? 0 : n);
+    if (n >= p.ogni) await this.setSetting('nuove_credito', (await this.newCredit()) + p.quante);
+  }
+
+  async newPlan() {
+    const q = await this.setting('nuove_quante'), o = await this.setting('nuove_ogni');
+    return { quante: q === '' ? 1 : num(q), ogni: Math.max(1, num(o) || 1) };
   }
 
   async setSetting(key, value) {
@@ -210,7 +218,8 @@ class App {
       case 'lampoLeggi': { const v = await this.setting('lampo_corsa'); try { return JSON.parse(v || 'null'); } catch (e) { return null; } }
       case 'impostazioni':
         if (d.lingua !== undefined && d.lingua !== null) await this.setSetting(LANG_KEY, d.lingua);
-        return { lingua: await this.setting(LANG_KEY) };
+        for (const [k, max] of [['quante', 10], ['ogni', 30]]) if (d[k] !== undefined && d[k] !== null) await this.setSetting('nuove_' + k, Math.min(max, Math.max(0, parseInt(d[k], 10) || 0)));
+        return { lingua: await this.setting(LANG_KEY), ...(await this.newPlan()), disponibili: await this.newCredit() };
       case 'labLog': {   // diagnostics from the userscript (call watcher): kept as one setting, newest at the end, last ~12000 chars
         const cur = await this.setting('lab_log');
         const add = (Array.isArray(d.lines) ? d.lines : []).map(x => String(x).slice(0, 300)).join('\n');

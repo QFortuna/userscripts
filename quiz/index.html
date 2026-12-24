@@ -1239,7 +1239,7 @@ function showSettings() {
   // overview like Anki's deck screen: what is waiting today and the totals
   var info = el('div', { style: 'margin:14px 0 6px' });
   main.appendChild(info);
-  call('apiRegole', [], function (list) {
+  api('impostazioni').catch(function () { return {}; }).then(function (imp) { call('apiRegole', [], function (list) {
     if (!document.body.contains(info)) return;
     var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var live = list.filter(function (r) { return r.stato === 'nuova' || r.stato === 'in corso' || r.stato === 'padroneggiata'; });
@@ -1249,13 +1249,13 @@ function showSettings() {
     var run = S || quizLocal(), learn = 0;
     if (run && (S || run.day === new Date().toDateString()) && run.items) learn = Math.max(0, run.again.length - Math.max(0, run.i - run.items.length));
     var rev = Math.min(100, due.length - nuoveDue);
-    var rows = [['Nuove', Math.min(nuoveDue, 1), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
+    var rows = [['Nuove', Math.min(nuoveDue, imp.disponibili === undefined ? 1 : imp.disponibili), '#4a90e2'], ['In apprendimento', learn, '#d9534f'], ['Da ripassare', rev, '#2fa76a'],
       ['Totale regole nuove', list.filter(function (r) { return r.stato === 'nuova'; }).length, ''], ['Regole totali', list.length, '']];
     info.appendChild(el('div', { class: 'dim', style: 'margin-bottom:4px', text: 'Oggi' }));
     var t = el('table', { style: 'border-collapse:collapse;font-size:17px' });
     rows.forEach(function (r) { t.appendChild(el('tr', {}, [el('td', { style: 'padding:2px 24px 2px 0', text: r[0] }), el('td', { style: 'text-align:right;font-weight:600;color:' + (r[2] || 'inherit'), text: String(r[1]) })])); });
     info.appendChild(t);
-  }, function () {});
+  }, function () {}); });
   }
   main.appendChild(el('div', { class: 'q', text: configured ? 'Impostazioni' : 'Entra nel tuo quiz' }));
   main.appendChild(googleBox());
@@ -1271,6 +1271,15 @@ function showSettings() {
   var msg = el('div', { class: 'dim', style: 'margin-top:10px' });
   main.appendChild(el('label', { class: 'dim', for: 'sLang', text: 'Lingua madre' })); main.appendChild(lang);
   main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'Serve all\'attività notturna per gli errori tipici, le opzioni sbagliate e le domande "traduci". Vuota = niente "traduci".' }));
+  function pickNum(id, label, values) {
+    var s = el('select', { id: id }, values.map(function (v) { return el('option', { value: String(v), text: String(v) }); }));
+    s.disabled = true;   // until the server says what is set now
+    main.appendChild(el('label', { class: 'dim', for: id, style: 'display:block;margin-top:12px', text: label })); main.appendChild(s);
+    return s;
+  }
+  var quante = pickNum('sQuante', 'Domande nuove: quante', [0, 1, 2, 3, 4, 5, 10]);
+  var ogni = pickNum('sOgni', 'Ogni quanti aggiornamenti notturni', [1, 2, 3, 4, 5, 7, 14]);
+  main.appendChild(el('div', { class: 'dim', style: 'margin-top:4px', text: 'L\'aggiornamento notturno è uno al giorno. Le domande nuove non fatte restano disponibili.' }));
   main.appendChild(msg);
   var save = el('button', { class: 'btn', text: 'Salva', on: function () {
     var l = lang.value.trim();
@@ -1278,7 +1287,9 @@ function showSettings() {
     var keep = !l && !CFG.lingua;
     if (!keep) localStorage.setItem('quiz.lingua', l);
     msg.textContent = 'Controllo…'; save.disabled = true;
-    api('impostazioni', keep ? {} : { lingua: l }).then(function (d) {
+    var body = keep ? {} : { lingua: l };
+    if (!quante.disabled) { body.quante = +quante.value; body.ogni = +ogni.value; }
+    api('impostazioni', body).then(function (d) {
       if (!d || typeof d.lingua !== 'string') { save.disabled = false; msg.textContent = 'Il server non conosce le impostazioni (nessun campo "lingua" nella risposta).'; return; }
       if (!keep && d.lingua !== l) { save.disabled = false; msg.textContent = 'Il server ha risposto «' + d.lingua + '» invece di «' + l + '»: la lingua non è stata salvata.'; return; }
       if (keep && d.lingua) localStorage.setItem('quiz.lingua', d.lingua);
@@ -1289,6 +1300,7 @@ function showSettings() {
   api('impostazioni').then(function (d) {   // the language lives on the server: show the one from there (it may have been changed from another device)
     if (document.getElementById('sLang') !== lang) return;
     if (typeof d.lingua !== 'string') { msg.textContent = 'Il server non restituisce la lingua.'; return; }
+    if (d.quante !== undefined) { quante.value = String(d.quante); ogni.value = String(d.ogni); quante.disabled = ogni.disabled = false; }
     if (d.lingua === '' && lang.value) { msg.textContent = 'Sul server la lingua è vuota: premi Salva per scriverla.'; return; }
     if (lang.value === CFG.lingua) { lang.value = d.lingua; localStorage.setItem('quiz.lingua', lang.value); }
   }, function (e) { msg.textContent = 'Non riesco a leggere la lingua dal server: ' + e.message; });
@@ -1326,7 +1338,7 @@ function startPending(send, undo, plain) {
   PEND = { send: send, box: box, t: setTimeout(flushPending, 6000) };
 }
 var MODO_VOCE = '🎤', MODO_TESTO = '👁';   // mode icons
-var QUIZ_VER = 113;   // Claude bumps this on every change to this page (version +1); no time shown
+var QUIZ_VER = 114;   // Claude bumps this on every change to this page (version +1); no time shown
 (function () {
   var v = document.getElementById('ver');
   v.textContent = 'v. ' + QUIZ_VER;
