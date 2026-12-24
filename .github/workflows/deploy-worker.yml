@@ -52,7 +52,9 @@ jobs:
 
       - name: Create the tables
         working-directory: worker
-        run: wrangler d1 execute quiz --remote --file=schema.sql
+        # --command, not --file: a remote --file goes through D1 "import", which takes the database offline
+        # while it runs (it left it stuck on 2026-12-24). --command runs the statements as ordinary queries.
+        run: wrangler d1 execute quiz --remote --command="$(sed 's/--.*$//' schema.sql)"
 
       - name: Register the workers.dev subdomain (first time only)
         run: |
