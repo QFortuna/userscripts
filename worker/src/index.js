@@ -14,7 +14,7 @@ const LESSICO_SET = new Set(LESSICO_TXT.split('\n').filter(Boolean));
 const TZ = 'Europe/Rome';
 const W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
            1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
-const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 20, MAX_REVIEWS = 100;   // 20 new cards/day, 100 reviews/day (user's choice; Anki's own default is 200) (the limit that matters is the new ones)
+const RETENTION = 0.9, MAX_DAYS = 365, MASTER_DAYS = 30, MAX_NEW = 20, MAX_REVIEWS = 100, MAX_NEW_WORDS = 1;   // 20 new cards/day, 100 reviews/day (user's choice; Anki's own default is 200) (the limit that matters is the new ones)
 const LAMPO_PER_RULE = 6, LAMPO_DEEP = 20, LAMPO_RETIRE = 3, LAMPO_MAX = 60;
 const KINDS_BY_BOX = [['scelta', 'spazio'], ['spazio', 'scelta'], ['spazio', 'correggi'], ['correggi', 'traduci', 'spazio'], ['correggi', 'traduci']];
 const LANG_KEY = 'lingua_madre';
@@ -461,7 +461,10 @@ class App {
     let newCount = 0, revCount = 0;
     done.forEach(x => { if (str(x.sp) === '') newCount += x.n; else revCount += x.n; });
     const newDone = newCount, revDone = revCount;
-    const chosen = ordered.filter(r => isNew(r) ? newCount++ < MAX_NEW : revCount++ < MAX_REVIEWS);
+    // at most MAX_NEW_WORDS new «Parola precisa» a day (user's choice), also when several are waiting in the queue
+    const isWord = r => /^parola precisa/i.test(str(r.regola).trim());
+    let words = (await this.all("SELECT COUNT(*) n FROM storico s JOIN regole r ON r.user_id = s.user_id AND r.id = s.regola_id WHERE s.user_id = ? AND s.data = ? AND s.fonte = 'quiz' AND s.stabilita_prima = '' AND r.regola LIKE 'Parola precisa%'", this.u, day))[0].n;
+    const chosen = ordered.filter(r => isNew(r) ? (!isWord(r) || words++ < MAX_NEW_WORDS) && newCount++ < MAX_NEW : revCount++ < MAX_REVIEWS);
     const items = chosen.map(r => {
       const box = Math.min(num(r.casella), KINDS_BY_BOX.length - 1);
       const all = byRule[r.id];
