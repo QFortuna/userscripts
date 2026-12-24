@@ -10,7 +10,7 @@ A personal Italian grammar quiz built from your own mistakes. You write to Claud
 | The Worker (`worker/`) | Cloudflare Workers + D1, https://quiz.qfortuna-quiz.workers.dev | The server: receives texts, imports new rules, picks today's questions, checks answers, schedules reviews with FSRS, checks Lampo by voice. JSON API for the page and the night task. Deployed by GitHub Actions on every push to `worker/`. |
 | The database | D1 (SQLite) of the Worker | The tables below. Every user table has a `user_id`. |
 | The night task | A Claude scheduled task, Sonnet | Reads the day's texts through the Worker, finds the errors, writes rules and questions as new rows. Prompt: [quiz-nightly-prompt.md](quiz-nightly-prompt.md). |
-| The quiz page | GitHub Pages: https://qfortuna.github.io/userscripts/quiz/ | What you use every day. Same page for everyone; your Apps Script URL and secret stay in your browser. |
+| The quiz page | GitHub Pages, repository QFortuna/apps, folder fortuna/: https://qfortuna.github.io/apps/fortuna/ | What you use every day. Same page for everyone; your Apps Script URL and secret stay in your browser. |
 | The catalogue | Tab "Catalogo", from [quiz-catalogo.csv](quiz-catalogo.csv) | The fixed list of 94 grammar topics with their CEFR level. Every rule is filed under one of them and takes its level. |
 
 ## One day
@@ -48,7 +48,7 @@ Questions use short everyday sentences with common words, so that only the rule 
 2. GitHub repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `QUIZ_TOKEN` (your quiz secret: any long random string), `ELEVEN_KEY`, `GEMINI_KEY_FREE1`, `GEMINI_KEY_FREE2` and `GEMINI_KEY_PAID` (the last two optional), plus `GOOGLE_CLIENT_ID` and `ALLOWED_EMAILS` for Google sign-in.
 3. Push to `main` (or Actions → **Deploy quiz Worker** → Run workflow): it creates the D1 database and the tables, deploys the Worker, registers the workers.dev address and sets the secrets. `GEMINI_ACTIVE` in `worker/wrangler.toml` chooses which Gemini key goes first.
 4. Fill the table `catalogo` once with [quiz-catalogo.csv](quiz-catalogo.csv) (the topic list).
-5. Open the [quiz page](https://qfortuna.github.io/userscripts/quiz/): Impostazioni → the Worker URL and the secret (or sign in with Google), and your native language. On the phone: browser menu → **Add to Home screen**.
+5. Open the [quiz page](https://qfortuna.github.io/apps/fortuna/): Impostazioni → the Worker URL and the secret (or sign in with Google), and your native language. On the phone: browser menu → **Add to Home screen**.
 6. Claude Lab (Tampermonkey menu on claude.ai): **Quiz URL** = the Worker URL, **Quiz secret** = the secret, **Send text to quiz** = on.
 7. In Claude: **Scheduled tasks → New task**, daily at night, model Sonnet. Paste the prompt of [quiz-nightly-prompt.md](quiz-nightly-prompt.md) with your secret instead of `QUIZ_SECRET`. The task's cloud environment must allow the Worker host (network settings).
 8. Optional, once: build the starting card file from old texts with [quiz-archive-prompt.md](quiz-archive-prompt.md).
