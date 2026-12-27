@@ -52,6 +52,8 @@ export default {
       const d = JSON.parse(await req.text());
       if (d.azione === 'config') return out({ ok: true, data: { googleClientId: env.GOOGLE_CLIENT_ID || '' } });
       if (d.azione === 'login') return out({ ok: true, data: await login(env, d.idToken) });
+      // TEMPORARY (removed right after use): one-time entry, transcription only, to measure the rhythm reference speakers
+      if (d.azione === 'ritmoCampione' && Date.now() < 1798415697765 && [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(d.chiave || ''))))].map(b => b.toString(16).padStart(2, '0')).join('') === '0e62b9582b04747005efdb4eb6118993c1486c4ff74879ce06f82b8eb8ce23d1') return out({ ok: true, data: await new App(env, ctx, 'campione').ritmo(String(d.audio || '')) });
       const userId = await authenticate(env, d);   // the single place where a request is tied to a user
       if (!userId) return out({ ok: false, error: 'bad secret' });
       const app = new App(env, ctx, userId);
