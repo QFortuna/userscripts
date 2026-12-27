@@ -1,6 +1,6 @@
 /**
  * Quiz di italiano, backend on Cloudflare Workers + D1.
- * Secrets (set by the deploy workflow): TOKEN, ELEVEN_KEY, GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, GEMINI_KEY_PAID.
+ * Secrets (set by the deploy workflow): TOKEN, ELEVEN_KEY, GEMINI_KEY_FREE1, GEMINI_KEY_FREE2, GEMINI_KEY_PAID, GROQ_KEY.
  * Var GEMINI_ACTIVE (wrangler.toml): which Gemini key goes first.
  * The night preparation is done by a Claude scheduled task over HTTP (actions datiNotte, nuovi, cancellaTesti);
  * the morning session moves "nuovi" into "regole"/"domande". Gemini is used only for the Lampo voice verdict.
@@ -24,6 +24,7 @@ const PROG_BY_ID = Object.fromEntries(PROG.map(p => [p.i, p]));
 const DIAG_PER_NIGHT = 4, DIAG_PENDING_MAX = 12;   // programme squares given a first-check rule per night, and how many unanswered ones may wait
 const DEFAULT_USER = 'u1';
 const VOICE_MAX_B64 = 3000000;
+const RITMO_MAX_B64 = 9000000;   // about 3.5 minutes of 16 kHz mono WAV
 const VERDICT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const RULE_COLS = ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate', 'errori_in_chat',
                    'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'];
@@ -234,6 +235,7 @@ class App {
         await this.db.prepare('INSERT OR REPLACE INTO impostazioni (user_id, chiave, valore) VALUES (?, ?, ?)').bind(this.u, 'lab_log', v).run();
         return true;
       }
+      case 'ritmo': return this.ritmo(str(d.audio));   // Claude Lab: what was said and when, to score the rhythm
       case 'leggiLabLog': return (await this.setting('lab_log')).split('\n');   // read-only
       // --- admin ---
       case 'datiNotte': await this.nightCredit(); return this.nightData();
@@ -653,6 +655,29 @@ class App {
       }
     }
     throw new Error('Gemini: ' + last);
+  }
+
+  // Whisper on Groq: every word with its time. It invents phrases on silence; the userscript drops whatever has no voice under it.
+  async ritmo(audio) {
+    const key = this.env.GROQ_KEY;
+    if (!key) throw new Error('GROQ_KEY non impostata');
+    if (!audio || audio.length > RITMO_MAX_B64) throw new Error('Audio mancante o troppo lungo.');
+    const bin = atob(audio), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let last = '';
+    for (const model of ['whisper-large-v3', 'whisper-large-v3-turbo']) {
+      const fd = new FormData();
+      fd.append('file', new Blob([bytes], { type: 'audio/wav' }), 'voce.wav');
+      fd.append('model', model); fd.append('response_format', 'verbose_json'); fd.append('temperature', '0');
+      fd.append('timestamp_granularities[]', 'word'); fd.append('timestamp_granularities[]', 'segment');
+      const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { authorization: 'Bearer ' + key }, body: fd, signal: AbortSignal.timeout(25000) });
+      if (res.status === 200) {
+        const j = await res.json();
+        return { words: (j.words || []).map(w => [w.start, str(w.word)]), segments: (j.segments || []).map(s => ({ start: s.start, end: s.end, text: str(s.text), noSpeech: s.no_speech_prob, logprob: s.avg_logprob, repeat: s.compression_ratio })) };
+      }
+      last = res.status + ' ' + (await res.text()).slice(0, 150);
+    }
+    throw new Error('Groq ' + last);
   }
 
   // Order chosen by the owner: Scribe v3, then Scribe v2, then Gemini 3.1 Flash-Lite.

@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      203
+// @version      204
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -45,6 +45,7 @@
 
   let micAgc = load('claude-tts-agc', '0') === '1', micNoise = load('claude-tts-noise', '0') === '1', micEcho = load('claude-tts-aec', '0') === '1';   // filters of the echo's own microphone, all off by default
   let echoOn = load('claude-tts-echo', '0') === '1';   // when you send a message, your own recorded voice is played back to you, off by default
+  let rhythmOn = load('claude-tts-rhythm', '1') === '1';   // after a dictated message: how close its rhythm is to a calm, even speaker
 
   // =====================================================================
   // --- voice WebSocket: set the reading speed ---
@@ -110,7 +111,7 @@
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     const ed = e.target.closest && e.target.closest('[contenteditable="true"], textarea');
     const text = ed ? (ed.innerText || ed.value || '').trim() : '';
-    if (text) { armWait(); showEmoji(text); checkGrammar(text); echo(); }
+    if (text) { armWait(); showEmoji(text); checkGrammar(text); echo(); scoreRhythm(); }
   }, true);
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('button');
@@ -123,6 +124,7 @@
       showEmoji(msg);
       checkGrammar(msg);
       echo();
+      scoreRhythm();
       noKeyboardUntil = Date.now() + 2500;   // after a tap on send the page puts the cursor back in the box: keep the keyboard closed
       dropFocus();
       [150, 400, 800, 1500].forEach(ms => setTimeout(dropFocus, ms));
@@ -418,9 +420,143 @@
     ask(0, 0);
   }
 
+  // --- RHYTHM: one percentage after a dictated message ---
+  // The reference is President Mattarella's end-of-year speech of 31-12-2025 (youtube.com/watch?v=pBWLRPyIeew, 0:54-3:50),
+  // measured with the same two functions below (word times from the video's captions).
+  const IDEAL = { rate: 6.3, phrase: 1.45, pause: 0.56, jumps: 0.18 };   // syllables per second, seconds, seconds, spread of the speed
+  // where you speak and where you are silent: [start, end] in seconds; a silence of 0.25 s or more is a pause
+  function phrasesOf(x, sr) {
+    const hop = Math.round(sr * 0.01), size = Math.round(sr * 0.025), n = Math.floor((x.length - size) / hop);
+    if (n < 100) return [];
+    const db = [];
+    for (let k = 0; k < n; k++) {
+      let s = 0;
+      for (let i = k * hop, e = i + size; i < e; i++) s += x[i] * x[i];
+      db.push(10 * Math.log10(s / size + 1e-10));
+    }
+    const sorted = [...db].sort((a, b) => a - b), top = sorted[Math.floor(n * 0.95)], floor = sorted[Math.floor(n * 0.05)];
+    if (top < -55 || top - floor < 12) return [];   // silence or plain noise
+    const limit = Math.max(top - 25, floor + (top - floor) * 0.3), found = [];
+    for (let k = 0; k < n; k++) {
+      if (db[k] < limit) continue;
+      const last = found[found.length - 1];
+      if (last && k - last[1] < 25) last[1] = k + 1; else found.push([k, k + 1]);
+    }
+    return found.filter(p => p[1] - p[0] >= 15).map(p => [p[0] / 100, p[1] / 100]);
+  }
+
+  const syllables = w => {
+    const t = w.toLowerCase();
+    const cyr = (t.match(/[аеєиіїоуюяыэё]/g) || []).length;
+    if (cyr) return cyr;
+    const vowels = (t.match(/[aeiouàèéìíòóùú]/g) || []).length, glides = (t.match(/[cg]i(?=[aou])|[aeoàèéòó][iu](?![aeiou])|[iu](?=[aeoàèéòó])/g) || []).length;
+    return Math.max(vowels - glides, 0) + 2 * (t.match(/\d/g) || []).length;
+  };
+
+  // words: [start in seconds, word]; only phrases with words in them count (a cough or a noise is not speech)
+  function rhythmStats(phrases, words) {
+    const said = phrases.map(p => ({ from: p[0], to: p[1], words: [] }));
+    for (const [at, word] of words) {
+      let best = null, far = 0.5;
+      for (const p of said) { const d = Math.max(p.from - at, at - p.to, 0); if (d < far) { far = d; best = p; } }
+      if (best) best.words.push([Math.min(Math.max(at, best.from), best.to - 0.01), syllables(word)]);
+    }
+    const real = said.filter(p => p.words.length);
+    const time = real.reduce((s, p) => s + p.to - p.from, 0), count = real.reduce((s, p) => s + p.words.reduce((a, w) => a + w[1], 0), 0);
+    if (time < 3 || count < 8) return null;   // too little to judge
+    const pauses = real.slice(1).map((p, i) => p.from - real[i].to).sort((a, b) => a - b);
+    const rates = [];   // speed of pieces of about 2.5 s
+    for (const p of real) {
+      const len = p.to - p.from;
+      if (len < 1.2) continue;
+      const parts = Math.max(1, Math.round(len / 2.5)), step = len / parts;
+      for (let i = 0; i < parts; i++) {
+        const a = p.from + i * step;
+        rates.push([p.words.filter(w => w[0] >= a && w[0] < a + step).reduce((s, w) => s + w[1], 0) / step, step]);
+      }
+    }
+    const weight = rates.reduce((s, v) => s + v[1], 0), mean = rates.reduce((s, v) => s + v[0] * v[1], 0) / (weight || 1);
+    return {
+      rate: count / time,
+      phrase: time / real.length,
+      pause: pauses.length ? (pauses[(pauses.length - 1) >> 1] + pauses[pauses.length >> 1]) / 2 : null,
+      jumps: rates.length > 1 && mean ? Math.sqrt(rates.reduce((s, v) => s + (v[0] - mean) ** 2 * v[1], 0) / weight) / mean : null,
+    };
+  }
+
+  // three marks from 0 to 100 (speed, pauses, evenness), and their average
+  function rhythmScore(m) {
+    const near = (x, ideal, free, cost) => Math.max(0, 100 - Math.max(0, Math.abs(Math.log(x / ideal)) - free) * cost);
+    const marks = [near(m.rate, IDEAL.rate, 0.1, 200)];
+    // one single phrase shorter than the ideal one says nothing about your pauses
+    if (m.pause !== null) marks.push((near(m.phrase, IDEAL.phrase, 0.2, 100) + near(m.pause, IDEAL.pause, 0.2, 100)) / 2);
+    else if (m.phrase > IDEAL.phrase) marks.push(near(m.phrase, IDEAL.phrase, 0.2, 100));
+    if (m.jumps !== null) marks.push(Math.max(0, 100 - Math.max(0, m.jumps / IDEAL.jumps - 1.15) * 100));
+    return Math.round(marks.reduce((a, b) => a + b, 0) / marks.length);
+  }
+
+  // phrases Whisper makes up when it hears silence or noise: dropped when they are the whole segment
+  const INVENTED = /^\W*(sottotitoli.*|.*amara\.org.*|grazie a tutti|grazie per (aver guardato|la visione).*|субтитры.*|продолжение следует|спасибо за просмотр|дякую за перегляд|thank you for watching|thanks for watching)\W*$/iu;
+
+  function wavBase64(a, sr) {
+    const out = new DataView(new ArrayBuffer(44 + a.length * 2));
+    const text = (o, t) => [...t].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); out.setUint32(4, 36 + a.length * 2, true); text(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true); out.setUint16(22, 1, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true);
+    out.setUint16(32, 2, true); out.setUint16(34, 16, true); text(36, 'data'); out.setUint32(40, a.length * 2, true);
+    for (let i = 0; i < a.length; i++) out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, a[i])) * 32767, true);
+    const bytes = new Uint8Array(out.buffer);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    return btoa(bin);
+  }
+
+  let lastRhythm = 0;
+  function scoreRhythm() {
+    if (!rhythmOn || Date.now() - lastRhythm < 3000) return;   // Enter and click of the same send
+    lastRhythm = Date.now();
+    const url = gmGet('quizUrl', ''), token = gmGet('quizToken', '');
+    if (!url || !token || typeof GM_xmlhttpRequest !== 'function') return;
+    const t0 = Date.now(), fail = () => toast('Ritmo: non misurato', 3000);
+    const go = () => {
+      if (recorders > 0 && Date.now() - t0 < 2000) return setTimeout(go, 150);
+      const mine = takes.filter(t => Date.now() - t.at < 300000);   // everything dictated for this message
+      takes = [];
+      if (!mine.length) return;   // typed message
+      const SR = 16000, AC = W.AudioContext || W.webkitAudioContext, c = new AC({ sampleRate: SR });
+      Promise.all(mine.map(t => t.blob.arrayBuffer().then(b => c.decodeAudioData(b)).then(a => a.getChannelData(0).slice(Math.round(0.4 * a.sampleRate))))).then(parts => {
+        c.close();
+        const all = new Float32Array(Math.min(parts.reduce((n, p) => n + p.length, 0), 180 * SR));   // first 3 minutes
+        let at = 0;
+        for (const p of parts) { all.set(p.subarray(0, all.length - at), at); at = Math.min(all.length, at + p.length); }
+        const phrases = phrasesOf(all, SR);
+        if (phrases.reduce((s, p) => s + p[1] - p[0], 0) < 3) return;   // too short to judge
+        GM_xmlhttpRequest({
+          method: 'POST',
+          url,
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          data: JSON.stringify({ token, azione: 'ritmo', audio: wavBase64(all, SR) }),
+          anonymous: true,
+          timeout: 40000,
+          onload: r => {
+            let j = null;
+            try { j = JSON.parse(r.responseText); } catch (e) {}
+            if (!j || !j.ok) return fail();
+            const bad = j.data.segments.filter(s => INVENTED.test(s.text) || (s.noSpeech > 0.6 && s.logprob < -0.8) || s.repeat > 2.4);
+            const m = rhythmStats(phrases, j.data.words.filter(w => !bad.some(s => w[0] >= s.start && w[0] < s.end)));
+            if (m) toast('Ritmo ' + rhythmScore(m) + '%', 7000);
+          },
+          onerror: fail,
+          ontimeout: fail,
+        });
+      }).catch(() => { c.close(); fail(); });
+    };
+    go();
+  }
+
   // --- ECHO: your own recorded voice is played back when you send the message ---
   // While Claude's dictation uses the microphone, a copy of the sound is recorded here; on send it is played (once).
-  let voice = null, recorders = 0, echoAudio = null, lastEcho = 0, echoRun = 0;   // voice: {blob, at, played}; echoRun grows at every stop
+  let takes = [], voice = null, recorders = 0, echoAudio = null, lastEcho = 0, echoRun = 0;   // voice: {blob, at, played}; echoRun grows at every stop
   try {
     const md = W.navigator.mediaDevices, origGUM = md && md.getUserMedia;
     if (origGUM) md.getUserMedia = function (c) {
@@ -437,7 +573,7 @@
             const info = (st.sampleRate ? Math.round(st.sampleRate / 100) / 10 + ' kHz' : '? kHz') + ' · ' + (rec.audioBitsPerSecond ? Math.round(rec.audioBitsPerSecond / 1000) : '?') + ' kbps · noise ' + (st.noiseSuppression ? 'on' : 'off') + ' · echo-canc ' + (st.echoCancellation ? 'on' : 'off') + ' · agc ' + (st.autoGainControl ? 'on' : 'off');
             voice = null;
             rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-            rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; };
+            rec.onstop = () => { recorders--; copy.getTracks().forEach(t => t.stop()); if (chunks.length) { voice = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), at: Date.now(), played: false, info }; takes.push(voice); if (takes.length > 8) takes.shift(); } };
             const end = () => { if (rec.state !== 'inactive') try { rec.stop(); } catch (e) {} };
             stream.getAudioTracks().forEach(t => t.addEventListener('ended', end));
             stream.addEventListener('inactive', end);
@@ -776,6 +912,8 @@
       click: () => { emojiOn = !emojiOn; save('claude-tts-emoji', emojiOn ? '1' : '0'); } },
     { label: 'Echo (hear your voice)', value: () => onOff(echoOn),
       click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn) stopEcho(); } },
+    { label: 'Rhythm score', value: () => onOff(rhythmOn),
+      click: () => { rhythmOn = !rhythmOn; save('claude-tts-rhythm', rhythmOn ? '1' : '0'); } },
     { label: 'Echo mic: auto volume (AGC)', value: () => onOff(micAgc),
       click: () => { micAgc = !micAgc; save('claude-tts-agc', micAgc ? '1' : '0'); } },
     { label: 'Echo mic: noise filter', value: () => onOff(micNoise),
