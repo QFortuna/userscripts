@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      206
+// @version      207
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -424,6 +424,7 @@
   // The reference is President Mattarella's end-of-year speech of 31-12-2025 (youtube.com/watch?v=pBWLRPyIeew, 0:54-3:50),
   // measured with the same two functions below (word times from the video's captions).
   const IDEAL = { rate: 6.3, phrase: 1.45, pause: 0.56, jumps: 0.18 };   // syllables per second, seconds, seconds, spread of the speed
+  const THINKING = 2;   // a silence longer than this (seconds) is you thinking while you dictate: it is not judged
   // where you speak and where you are silent: [start, end] in seconds; a silence of 0.25 s or more is a pause
   function phrasesOf(x, sr) {
     const hop = Math.round(sr * 0.01), size = Math.round(sr * 0.025), n = Math.floor((x.length - size) / hop);
@@ -464,7 +465,7 @@
     const real = said.filter(p => p.words.length);
     const time = real.reduce((s, p) => s + p.to - p.from, 0), count = real.reduce((s, p) => s + p.words.reduce((a, w) => a + w[1], 0), 0);
     if (time < 3 || count < 8) return null;   // too little to judge
-    const pauses = real.slice(1).map((p, i) => p.from - real[i].to).sort((a, b) => a - b);
+    const pauses = real.slice(1).map((p, i) => p.from - real[i].to).filter(s => s <= THINKING).sort((a, b) => a - b);
     const rates = [];   // speed of pieces of about 2.5 s
     for (const p of real) {
       const len = p.to - p.from;
