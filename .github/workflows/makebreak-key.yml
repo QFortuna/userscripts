@@ -1,7 +1,7 @@
-name: Make n Break key
+name: Make n Break keys
 
-# Copia il segreto ELEVEN_KEY (lo stesso del quiz) nel Worker Cloudflare "makebreak", senza mostrarlo.
-# Il Worker stesso vive nel repository QFortuna/apps (makebreak/worker). Qui si rilancia a mano se la chiave cambia.
+# Copia nel Worker Cloudflare "makebreak", senza mostrarli, i segreti del quiz che gli servono: ELEVEN_KEY e le due
+# chiavi Gemini gratuite. Il Worker vive in QFortuna/apps (makebreak/worker). Si rilancia a mano se una chiave cambia.
 on:
   push:
     branches: [main]
@@ -18,8 +18,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
+          GEMINI_KEY_FREE1: ${{ secrets.GEMINI_KEY_FREE1 }}
+          GEMINI_KEY_FREE2: ${{ secrets.GEMINI_KEY_FREE2 }}
         run: |
-          test -n "$ELEVEN_KEY"
-          node -e 'process.stdout.write(JSON.stringify({name:"ELEVEN_KEY",text:process.env.ELEVEN_KEY,type:"secret_text"}))' |
-            curl -sS --fail-with-body -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data-binary @- \
-              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/makebreak/secrets"
+          for name in ELEVEN_KEY GEMINI_KEY_FREE1 GEMINI_KEY_FREE2; do
+            if [ -z "${!name}" ]; then echo "::error::Missing GitHub secret $name"; exit 1; fi
+            NAME=$name node -e 'process.stdout.write(JSON.stringify({name:process.env.NAME,text:process.env[process.env.NAME],type:"secret_text"}))' |
+              curl -sS --fail-with-body -o /dev/null -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data-binary @- \
+                "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/makebreak/secrets"
+            echo "$name copied"
+          done
