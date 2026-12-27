@@ -655,22 +655,27 @@ class App {
     throw new Error('Gemini: ' + last);
   }
 
+  // Order chosen by the owner: Scribe v3, then Scribe v2, then Gemini 3.1 Flash-Lite.
   async transcribe(audio, mime) {
     const ek = this.env.ELEVEN_KEY;
     if (ek) {
       const bin = atob(audio), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const fd = new FormData();
-      fd.append('file', new Blob([bytes], { type: mime }), 'voce.wav');
-      fd.append('model_id', 'scribe_v3'); fd.append('language_code', 'ita'); fd.append('tag_audio_events', 'false'); fd.append('diarize', 'false');
-      const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': ek }, body: fd });
-      if (res.status !== 200) throw new Error('ElevenLabs ' + res.status + ': ' + (await res.text()).slice(0, 200));
-      return (await res.json()).text || '';
+      for (const model of ['scribe_v3', 'scribe_v2']) {
+        try {
+          const fd = new FormData();
+          fd.append('file', new Blob([bytes], { type: mime }), 'voce.wav');
+          fd.append('model_id', model); fd.append('language_code', 'ita'); fd.append('tag_audio_events', 'false'); fd.append('diarize', 'false');
+          const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': ek }, body: fd, signal: AbortSignal.timeout(20000) });
+          if (res.status !== 200) throw new Error(res.status + ': ' + (await res.text()).slice(0, 200));
+          return (await res.json()).text || '';
+        } catch (e) { console.error('ElevenLabs ' + model, e && e.message || e); }
+      }
     }
     const r = await this.gemini([
       { text: 'Transcribe this audio word for word, in the language spoken (it should be Italian, but the speaker may be a learner). Do NOT correct anything: keep every grammar mistake, wrong word, wrong ending, hesitation word and repetition exactly as said. Do not translate, do not add punctuation to fix meaning. If there is no speech, return an empty string.' },
       { inline_data: { mime_type: mime, data: audio } }],
-      { type: 'OBJECT', properties: { trascrizione: { type: 'STRING' } }, required: ['trascrizione'] }, VERDICT_MODELS);
+      { type: 'OBJECT', properties: { trascrizione: { type: 'STRING' } }, required: ['trascrizione'] }, ['gemini-3.1-flash-lite']);
     return r.data.trascrizione;
   }
 
