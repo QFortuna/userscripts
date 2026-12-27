@@ -25,6 +25,21 @@ const DIAG_PER_NIGHT = 4, DIAG_PENDING_MAX = 12;   // programme squares given a 
 const DEFAULT_USER = 'u1';
 const VOICE_MAX_B64 = 3000000;
 const RITMO_MAX_B64 = 9000000;   // about 3.5 minutes of 16 kHz mono WAV
+
+// The reference speakers' rhythm, as in Claude Lab (IDEAL). Saved rows are marked again from their raw measures,
+// so a change of reference never shows up in the statistics as progress or decline. Same rules as rhythmMarks in the userscript.
+const RITMO_IDEALE = { rate: 5.84, phrase: 3.75, pause: 0.54, jumps: 0.28 };
+function ritmoVoti(r) {
+  if (r.sillabe === null || r.frase === null) return r;
+  const I = RITMO_IDEALE, near = (x, ideal, free, cost) => Math.max(0, 100 - Math.max(0, Math.abs(Math.log(x / ideal)) - free) * cost);
+  const long = near(r.frase, I.phrase, 0.2, 100);
+  const velocita = near(r.sillabe, I.rate, 0.1, 200);
+  const pause = r.pausa !== null ? (long + near(r.pausa, I.pause, 0.2, 100)) / 2 : r.frase > I.phrase ? long : null;
+  const regolarita = r.salti !== null ? Math.max(0, 100 - Math.max(0, r.salti / I.jumps - 1.15) * 100) : null;
+  const marks = [velocita, pause, regolarita].filter(v => v !== null);
+  const round = v => (v === null ? null : Math.round(v));
+  return { ...r, velocita: round(velocita), pause: round(pause), regolarita: round(regolarita), totale: Math.round(marks.reduce((a, b) => a + b, 0) / marks.length) };
+}
 const VERDICT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const RULE_COLS = ['id', 'regola', 'spiegazione', 'livello', 'tipo', 'stato', 'casella', 'prossima', 'giuste', 'sbagliate', 'errori_in_chat',
                    'ultimo_errore', 'padroneggiata_il', 'tornata', 'esempio', 'stabilita', 'difficolta', 'ultimo_ripasso'];
@@ -237,7 +252,7 @@ class App {
       }
       case 'ritmo': return this.ritmo(str(d.audio));   // Claude Lab: what was said and when, to score the rhythm
       case 'ritmoSalva': return this.ritmoSalva(d.r || {});
-      case 'ritmoStat': return this.all('SELECT data, totale, velocita, pause, regolarita, sillabe, frase, pausa, salti, secondi FROM ritmo WHERE user_id = ? AND data >= ? ORDER BY data', this.u, addDays(today(), -62));
+      case 'ritmoStat': return (await this.all('SELECT data, totale, velocita, pause, regolarita, sillabe, frase, pausa, salti, secondi FROM ritmo WHERE user_id = ? AND data >= ? ORDER BY data', this.u, addDays(today(), -62))).map(ritmoVoti);
       case 'leggiLabLog': return (await this.setting('lab_log')).split('\n');   // read-only
       // --- admin ---
       case 'datiNotte': await this.nightCredit(); return this.nightData();

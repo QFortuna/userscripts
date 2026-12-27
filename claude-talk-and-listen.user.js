@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      207
+// @version      208
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -421,9 +421,12 @@
   }
 
   // --- RHYTHM: one percentage after a dictated message ---
-  // The reference is President Mattarella's end-of-year speech of 31-12-2025 (youtube.com/watch?v=pBWLRPyIeew, 0:54-3:50),
-  // measured with the same two functions below (word times from the video's captions).
-  const IDEAL = { rate: 6.3, phrase: 1.45, pause: 0.56, jumps: 0.18 };   // syllables per second, seconds, seconds, spread of the speed
+  // The reference is the average of four people speaking without a text (answers and interviews), about 3 minutes each, measured with
+  // the two functions below, words by the same Whisper as yours (syllables/s, phrase s, pause s, spread):
+  //   Mattarella 5.84 2.66 0.63 0.24 (youtube qJ3686nSPlE)    Draghi 5.63 3.27 0.62 0.33 (dw5dhbpO-60)
+  //   Alberto Angela 6.07 4.65 0.35 0.29 (O2KYm7HMaAE)        Barbero 5.81 4.44 0.57 0.27 (vLHQS5Lfgo4)
+  // The Worker keeps the same four numbers (RITMO_IDEALE), to mark the saved history again on the same scale.
+  const IDEAL = { rate: 5.84, phrase: 3.75, pause: 0.54, jumps: 0.28 };   // syllables per second, seconds, seconds, spread of the speed
   const THINKING = 2;   // a silence longer than this (seconds) is you thinking while you dictate: it is not judged
   // where you speak and where you are silent: [start, end] in seconds; a silence of 0.25 s or more is a pause
   function phrasesOf(x, sr) {
