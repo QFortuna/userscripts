@@ -690,7 +690,9 @@ class App {
       const res = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { authorization: 'Bearer ' + key }, body: fd, signal: AbortSignal.timeout(25000) });
       if (res.status === 200) {
         const j = await res.json();
-        return { words: (j.words || []).map(w => [w.start, str(w.word)]), segments: (j.segments || []).map(s => ({ start: s.start, end: s.end, text: str(s.text), noSpeech: s.no_speech_prob, logprob: s.avg_logprob, repeat: s.compression_ratio })) };
+        // Italian only for now (the reference speakers are Italian): for another language nothing is returned, so no score and nothing saved
+        if (!/^(it|italian)$/i.test(str(j.language))) return { words: [], segments: [], language: str(j.language) };
+        return { language: str(j.language), words: (j.words || []).map(w => [w.start, str(w.word)]), segments: (j.segments || []).map(s => ({ start: s.start, end: s.end, text: str(s.text), noSpeech: s.no_speech_prob, logprob: s.avg_logprob, repeat: s.compression_ratio })) };
       }
       last = res.status + ' ' + (await res.text()).slice(0, 150);
     }
