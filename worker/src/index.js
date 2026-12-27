@@ -236,6 +236,8 @@ class App {
         return true;
       }
       case 'ritmo': return this.ritmo(str(d.audio));   // Claude Lab: what was said and when, to score the rhythm
+      case 'ritmoSalva': return this.ritmoSalva(d.r || {});
+      case 'ritmoStat': return this.all('SELECT data, totale, velocita, pause, regolarita, sillabe, frase, pausa, salti, secondi FROM ritmo WHERE user_id = ? AND data >= ? ORDER BY data', this.u, addDays(today(), -62));
       case 'leggiLabLog': return (await this.setting('lab_log')).split('\n');   // read-only
       // --- admin ---
       case 'datiNotte': await this.nightCredit(); return this.nightData();
@@ -678,6 +680,16 @@ class App {
       last = res.status + ' ' + (await res.text()).slice(0, 150);
     }
     throw new Error('Groq ' + last);
+  }
+
+  // Only numbers are kept: a missing mark (too little to judge) stays NULL.
+  async ritmoSalva(r) {
+    const n = (v, max) => (typeof v === 'number' && isFinite(v) && v >= 0 ? Math.min(v, max) : null);
+    const totale = n(r.totale, 100);
+    if (totale === null) throw new Error('Voto mancante.');
+    await this.db.prepare('INSERT INTO ritmo (user_id, data, totale, velocita, pause, regolarita, sillabe, frase, pausa, salti, secondi) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(this.u, fmtDateTime(new Date()), totale, n(r.velocita, 100), n(r.pause, 100), n(r.regolarita, 100), n(r.sillabe, 30), n(r.frase, 600), n(r.pausa, 600), n(r.salti, 10), n(r.secondi, 600)).run();
+    return true;
   }
 
   // Order chosen by the owner: Scribe v3, then Scribe v2, then Gemini 3.1 Flash-Lite.

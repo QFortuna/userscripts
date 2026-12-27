@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      205
+// @version      206
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -485,18 +485,54 @@
   }
 
   // three marks from 0 to 100 (speed, pauses, evenness), their average, and in words what pulls it down the most
-  function rhythmScore(m) {
+  function rhythmMarks(m) {
     const near = (x, ideal, free, cost) => Math.max(0, 100 - Math.max(0, Math.abs(Math.log(x / ideal)) - free) * cost);
-    const marks = [[near(m.rate, IDEAL.rate, 0.1, 200), m.rate > IDEAL.rate ? 'troppo veloce' : 'troppo lento']];
+    const marks = [[near(m.rate, IDEAL.rate, 0.1, 200), m.rate > IDEAL.rate ? 'troppo veloce' : 'troppo lento', 'velocita']];
     const long = near(m.phrase, IDEAL.phrase, 0.2, 100), longWords = m.phrase > IDEAL.phrase ? 'poche pause' : 'troppo spezzato';
     if (m.pause !== null) {
       const rest = near(m.pause, IDEAL.pause, 0.2, 100);
-      marks.push([(long + rest) / 2, long <= rest ? longWords : m.pause > IDEAL.pause ? 'pause troppo lunghe' : 'pause troppo corte']);
-    } else if (m.phrase > IDEAL.phrase) marks.push([long, longWords]);   // one single short phrase says nothing about your pauses
-    if (m.jumps !== null) marks.push([Math.max(0, 100 - Math.max(0, m.jumps / IDEAL.jumps - 1.15) * 100), 'irregolare']);
+      marks.push([(long + rest) / 2, long <= rest ? longWords : m.pause > IDEAL.pause ? 'pause troppo lunghe' : 'pause troppo corte', 'pause']);
+    } else if (m.phrase > IDEAL.phrase) marks.push([long, longWords, 'pause']);   // one single short phrase says nothing about your pauses
+    if (m.jumps !== null) marks.push([Math.max(0, 100 - Math.max(0, m.jumps / IDEAL.jumps - 1.15) * 100), 'irregolare', 'regolarita']);
     const total = Math.round(marks.reduce((a, b) => a + b[0], 0) / marks.length), worst = marks.reduce((a, b) => (b[0] < a[0] ? b : a));
-    return total + '%' + (worst[0] < 85 ? ' · ' + worst[1] : '');
+    return { total, text: total + '%' + (worst[0] < 85 ? ' · ' + worst[1] : ''), parts: Object.fromEntries(marks.map(k => [k[2], Math.round(k[0])])) };
   }
+
+  // --- RHYTHM STATISTICS: the marks are kept by the Worker; the page with the weeks is in Fortuna ---
+  const STATS_URL = 'https://qfortuna.github.io/apps/fortuna/#ritmo';
+  const WEEK = 7 * 86400000;
+  function saveRhythm(url, token, score, m, seconds) {
+    const round = v => (v === null ? null : Math.round(v * 100) / 100);
+    GM_xmlhttpRequest({ method: 'POST', url, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, anonymous: true, timeout: 20000,
+      data: JSON.stringify({ token, azione: 'ritmoSalva', r: { totale: score.total, ...score.parts,
+        sillabe: round(m.rate), frase: round(m.phrase), pausa: round(m.pause), salti: round(m.jumps), secondi: round(seconds) } }),
+      onload: r => {
+        try { if (JSON.parse(r.responseText).ok !== true) return; } catch (e) { return; }
+        if (!gmGet('ritmoOfferAt', 0)) gmSet('ritmoOfferAt', Date.now());   // the first offer comes a week after the first saved message
+        offerStats();
+      },
+      onerror: () => {}, ontimeout: () => {} });
+  }
+  // once a week: a notice that stays until you open the statistics or close it
+  let offer = null;
+  function offerStats() {
+    const last = gmGet('ritmoOfferAt', 0);
+    if (!rhythmOn || !last || Date.now() - last < WEEK || (offer && offer.isConnected) || !document.body) return;
+    const done = () => { gmSet('ritmoOfferAt', Date.now()); offer.remove(); };
+    const button = (text, style, click) => {
+      const b = document.createElement('button');
+      b.textContent = text; b.type = 'button';
+      b.style.cssText = 'background:none;border:0;cursor:pointer;font:14px sans-serif;padding:6px;' + style;
+      b.addEventListener('click', e => { e.stopPropagation(); click(); });
+      return b;
+    };
+    offer = document.createElement('div');
+    offer.style.cssText = 'position:fixed;right:12px;top:56px;z-index:2147483647;background:#222;color:#fff;padding:4px 8px;border-radius:10px;display:flex;align-items:center;gap:4px;box-shadow:0 2px 10px #0006';
+    offer.append(button('La tua settimana: tocca qui', 'color:#fff;text-decoration:underline', () => { W.open(STATS_URL, '_blank'); done(); }),
+      button('✕', 'color:#aaa', done));
+    document.body.appendChild(offer);
+  }
+  setTimeout(offerStats, 4000);
 
   // phrases Whisper makes up when it hears silence or noise: dropped when they are the whole segment
   const INVENTED = /^\W*(sottotitoli.*|.*amara\.org.*|grazie a tutti|grazie per (aver guardato|la visione).*|субтитры.*|продолжение следует|спасибо за просмотр|дякую за перегляд|thank you for watching|thanks for watching)\W*$/iu;
@@ -547,7 +583,10 @@
             if (!j || !j.ok) return fail();
             const bad = j.data.segments.filter(s => INVENTED.test(s.text) || (s.noSpeech > 0.6 && s.logprob < -0.8) || s.repeat > 2.4);
             const m = rhythmStats(phrases, j.data.words.filter(w => !bad.some(s => w[0] >= s.start && w[0] < s.end)));
-            if (m) toast('Ritmo ' + rhythmScore(m), 7000);
+            if (!m) return;
+            const score = rhythmMarks(m);
+            toast('Ritmo ' + score.text, 7000);
+            saveRhythm(url, token, score, m, phrases.reduce((s, p) => s + p[1] - p[0], 0));
           },
           onerror: fail,
           ontimeout: fail,
@@ -917,6 +956,7 @@
       click: () => { echoOn = !echoOn; save('claude-tts-echo', echoOn ? '1' : '0'); if (!echoOn) stopEcho(); } },
     { label: 'Rhythm score', value: () => onOff(rhythmOn),
       click: () => { rhythmOn = !rhythmOn; save('claude-tts-rhythm', rhythmOn ? '1' : '0'); } },
+    { label: 'Rhythm statistics', value: () => 'open', click: () => W.open(STATS_URL, '_blank') },
     { label: 'Echo mic: auto volume (AGC)', value: () => onOff(micAgc),
       click: () => { micAgc = !micAgc; save('claude-tts-agc', micAgc ? '1' : '0'); } },
     { label: 'Echo mic: noise filter', value: () => onOff(micNoise),

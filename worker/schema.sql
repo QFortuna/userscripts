@@ -16,5 +16,8 @@ CREATE INDEX IF NOT EXISTS i_domande_r ON domande (user_id, regola_id);
 CREATE INDEX IF NOT EXISTS i_lampo_u ON lampo (user_id, regola_id);
 -- where the right option lands in multiple-choice questions (check that the shuffle is fair)
 CREATE TABLE IF NOT EXISTS pos_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL DEFAULT 'u1', data TEXT, domanda_id TEXT, n INTEGER, pos INTEGER, orig INTEGER, lunga INTEGER);
+-- Claude Lab rhythm score, one row per dictated message: marks 0-100 and the raw measures (no audio, no text)
+CREATE TABLE IF NOT EXISTS ritmo (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL DEFAULT 'u1', data TEXT, totale INTEGER, velocita INTEGER, pause INTEGER, regolarita INTEGER, sillabe REAL, frase REAL, pausa REAL, salti REAL, secondi REAL);
+CREATE INDEX IF NOT EXISTS i_ritmo_u ON ritmo (user_id, data);
 -- rule -> square of the programme map (quiz/programma.json); diagnosi = '1' while the rule is a first check not answered yet
 CREATE TABLE IF NOT EXISTS programma_link (user_id TEXT NOT NULL DEFAULT 'u1', regola_id TEXT, programma_id TEXT, diagnosi TEXT DEFAULT '', PRIMARY KEY (user_id, regola_id));
