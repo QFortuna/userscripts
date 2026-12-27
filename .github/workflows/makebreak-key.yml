@@ -1,0 +1,25 @@
+name: Make n Break key
+
+# Copia il segreto ELEVEN_KEY (lo stesso del quiz) nel Worker Cloudflare "makebreak", senza mostrarlo.
+# Il Worker stesso vive nel repository QFortuna/apps (makebreak/worker). Qui si rilancia a mano se la chiave cambia.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/makebreak-key.yml
+  workflow_dispatch:
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set the secret
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ELEVEN_KEY: ${{ secrets.ELEVEN_KEY }}
+        run: |
+          test -n "$ELEVEN_KEY"
+          node -e 'process.stdout.write(JSON.stringify({name:"ELEVEN_KEY",text:process.env.ELEVEN_KEY,type:"secret_text"}))' |
+            curl -sS --fail-with-body -X PUT -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'content-type: application/json' --data-binary @- \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/makebreak/secrets"
