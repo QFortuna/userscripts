@@ -662,7 +662,7 @@ class App {
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       const fd = new FormData();
       fd.append('file', new Blob([bytes], { type: mime }), 'voce.wav');
-      fd.append('model_id', 'scribe_v1'); fd.append('language_code', 'ita'); fd.append('tag_audio_events', 'false'); fd.append('diarize', 'false');
+      fd.append('model_id', 'scribe_v3'); fd.append('language_code', 'ita'); fd.append('tag_audio_events', 'false'); fd.append('diarize', 'false');
       const res = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': ek }, body: fd });
       if (res.status !== 200) throw new Error('ElevenLabs ' + res.status + ': ' + (await res.text()).slice(0, 200));
       return (await res.json()).text || '';
