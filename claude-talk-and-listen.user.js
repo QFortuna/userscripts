@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      204
+// @version      205
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -484,15 +484,18 @@
     };
   }
 
-  // three marks from 0 to 100 (speed, pauses, evenness), and their average
+  // three marks from 0 to 100 (speed, pauses, evenness), their average, and in words what pulls it down the most
   function rhythmScore(m) {
     const near = (x, ideal, free, cost) => Math.max(0, 100 - Math.max(0, Math.abs(Math.log(x / ideal)) - free) * cost);
-    const marks = [near(m.rate, IDEAL.rate, 0.1, 200)];
-    // one single phrase shorter than the ideal one says nothing about your pauses
-    if (m.pause !== null) marks.push((near(m.phrase, IDEAL.phrase, 0.2, 100) + near(m.pause, IDEAL.pause, 0.2, 100)) / 2);
-    else if (m.phrase > IDEAL.phrase) marks.push(near(m.phrase, IDEAL.phrase, 0.2, 100));
-    if (m.jumps !== null) marks.push(Math.max(0, 100 - Math.max(0, m.jumps / IDEAL.jumps - 1.15) * 100));
-    return Math.round(marks.reduce((a, b) => a + b, 0) / marks.length);
+    const marks = [[near(m.rate, IDEAL.rate, 0.1, 200), m.rate > IDEAL.rate ? 'troppo veloce' : 'troppo lento']];
+    const long = near(m.phrase, IDEAL.phrase, 0.2, 100), longWords = m.phrase > IDEAL.phrase ? 'poche pause' : 'troppo spezzato';
+    if (m.pause !== null) {
+      const rest = near(m.pause, IDEAL.pause, 0.2, 100);
+      marks.push([(long + rest) / 2, long <= rest ? longWords : m.pause > IDEAL.pause ? 'pause troppo lunghe' : 'pause troppo corte']);
+    } else if (m.phrase > IDEAL.phrase) marks.push([long, longWords]);   // one single short phrase says nothing about your pauses
+    if (m.jumps !== null) marks.push([Math.max(0, 100 - Math.max(0, m.jumps / IDEAL.jumps - 1.15) * 100), 'irregolare']);
+    const total = Math.round(marks.reduce((a, b) => a + b[0], 0) / marks.length), worst = marks.reduce((a, b) => (b[0] < a[0] ? b : a));
+    return total + '%' + (worst[0] < 85 ? ' · ' + worst[1] : '');
   }
 
   // phrases Whisper makes up when it hears silence or noise: dropped when they are the whole segment
@@ -544,7 +547,7 @@
             if (!j || !j.ok) return fail();
             const bad = j.data.segments.filter(s => INVENTED.test(s.text) || (s.noSpeech > 0.6 && s.logprob < -0.8) || s.repeat > 2.4);
             const m = rhythmStats(phrases, j.data.words.filter(w => !bad.some(s => w[0] >= s.start && w[0] < s.end)));
-            if (m) toast('Ritmo ' + rhythmScore(m) + '%', 7000);
+            if (m) toast('Ritmo ' + rhythmScore(m), 7000);
           },
           onerror: fail,
           ontimeout: fail,
