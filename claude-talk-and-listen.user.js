@@ -4,7 +4,7 @@
 // @author       Myroslav
 // @license      MIT
 // @description  EXPERIMENTS, may break. Voice for claude.ai: auto read of replies (spoken, or word by word with RSVP); optional Italian grammar tip with Gemini; your messages sent to your own spaced-repetition quiz (Google Apps Script); settings in the Tampermonkey menu
-// @version      209
+// @version      210
 // @match        https://claude.ai/*
 // @homepageURL  https://github.com/QFortuna/userscripts
 // @supportURL   https://github.com/QFortuna/userscripts/issues
@@ -542,7 +542,7 @@
     });
     return { blocks, dots };
   }
-  function rhythmPicture(rows, note) {
+  function rhythmPicture(rows) {
     const NS = 'http://www.w3.org/2000/svg', PX = 34;   // 10 seconds = 340 units
     const svg = document.createElementNS(NS, 'svg');
     const add = (tag, a, parent) => {
@@ -558,7 +558,7 @@
       text(0, 0, 0, row.color, row.name + '  ', 700, label);
       text(0, 0, 0, '#a7aebd', row.info, 400, label);
       y += 20;
-      const last = Math.max(...row.blocks.map(b => b.to)), lines = Math.min(3, Math.max(1, Math.ceil(last / 10 - 0.02)));
+      const lines = 1;   // one row: the first 10 seconds, for you as for the ideal
       for (let line = 0; line < lines; line++, y += 27) {
         const a = line * 10, z = a + 10;
         add('line', { x1: 0, x2: 340, y1: y + 11, y2: y + 11, stroke: '#3a3f4a', 'stroke-width': 1 });
@@ -573,7 +573,7 @@
       }
       y += 8;
     }
-    text(0, y + 10, 12, '#7d8494', 'un trattino = una sillaba · il vuoto = una pausa · riga = 10 s' + (note || ''));
+    text(0, y + 10, 12, '#7d8494', 'un trattino = una sillaba · il vuoto = una pausa · riga = 10 s');
     svg.setAttribute('viewBox', '0 0 340 ' + (y + 16));
     svg.setAttribute('width', '100%');
     svg.style.cssText = 'display:block;font-family:CLRitmo,"Google Sans",Roboto,sans-serif';
@@ -589,15 +589,15 @@
     card.style.cssText = 'position:fixed;top:56px;left:50%;transform:translateX(-50%);width:min(372px,96vw);box-sizing:border-box;z-index:2147483647;background:#1e1f24;color:#fff;padding:10px 14px;border-radius:14px;box-shadow:0 4px 18px #0008;cursor:pointer';
     title.textContent = 'Ritmo ' + score.text;
     title.style.cssText = 'font:700 16px CLRitmo,"Google Sans",Roboto,sans-serif;margin-bottom:8px';
-    const you = yourBlocks(m.said), long = Math.max(...you.blocks.map(b => b.to)) > 30.2;
+    const you = yourBlocks(m.said);
     card.append(title, rhythmPicture([
       { name: 'Ideale', color: '#4cc38a', info: rhythmWords(IDEAL), blocks: idealBlocks() },
       { name: 'Tu', color: '#8f9dff', info: rhythmWords(m), blocks: you.blocks, dots: you.dots },
-    ], long ? ' · primi 30 s' : ''));
+    ]));
     card.addEventListener('click', () => card.remove());
     document.body.appendChild(card);
     rhythmCardEl = card;
-    rhythmCardTimer = setTimeout(() => card.remove(), 14000);
+    rhythmCardTimer = setTimeout(() => card.remove(), 9000);
   }
 
   // --- RHYTHM STATISTICS: the marks are kept by the Worker; the page with the weeks is in Fortuna ---
