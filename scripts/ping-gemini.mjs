@@ -15,6 +15,11 @@ const CASI = [
   ['costare un occhio della testa', 'vuol dire che mi fa male un occhio', 'sbagliata'],
   ['toccare ferro', 'toccare un pezzo di metallo', 'sbagliata'],
   ['avere le carte in regola', 'giocare secondo le regole', 'sbagliata'],
+  ['essere al verde', 'essere invidioso di qualcuno', 'sbagliata'],
+  ['in bocca al lupo', 'eh, auguri, buona fortuna per l esame', 'giusta'],
+  ['costare un occhio della testa', 'è molto molto caro', 'giusta'],
+  ['essere al verde', 'non lo so', 'sbagliata'],
+  ['toccare ferro', 'fare un gesto per non avere sfortuna', 'giusta'],
 ];
 const corpo = ([modo, risposta]) => {
   const m = apostrofo(modo), s = significati[modi.indexOf(m)];
@@ -25,8 +30,8 @@ const corpo = ([modo, risposta]) => {
     generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT',
       properties: { giusto: { type: 'BOOLEAN' }, vicino: { type: 'BOOLEAN' }, motivo: { type: 'STRING' } }, required: ['giusto', 'vicino', 'motivo'] } } };
 };
-const CHIAVI = [['gratis1', process.env.GEMINI_KEY_FREE1], ['gratis2', process.env.GEMINI_KEY_FREE2], ['pagata', process.env.GEMINI_KEY_PAID]].filter(k => k[1]);
-const MODELLI = [['gemini-3.5-flash-lite', 2], ['gemini-3.5-flash', 1]]; // [modello, giri sui casi]
+const CHIAVI = [['pagata', process.env.GEMINI_KEY_PAID]].filter(k => k[1]);
+const MODELLI = [['gemini-3.5-flash-lite', 2], ['gemini-3.1-flash-lite', 2]]; // [modello, giri sui casi]
 const pausa = ms => new Promise(r => setTimeout(r, ms));
 const righe = [];
 for (const [modello, giri] of MODELLI) for (let g = 0; g < giri; g++) for (const [i, caso] of CASI.entries()) {
