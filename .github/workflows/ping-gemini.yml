@@ -1,0 +1,22 @@
+name: Ping Gemini
+
+# Stessa richiesta del giudice di Make n Break: chiavi gratuite contro chiave a pagamento, tempi e risposte.
+on:
+  push:
+    branches: [claude/project-thread-2g5kw3]
+    paths: [.github/workflows/ping-gemini.yml, scripts/ping-gemini.mjs]
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/ping-gemini.mjs
+        env:
+          GEMINI_KEY_FREE1: ${{ secrets.GEMINI_KEY_FREE1 }}
+          GEMINI_KEY_FREE2: ${{ secrets.GEMINI_KEY_FREE2 }}
+          GEMINI_KEY_PAID: ${{ secrets.GEMINI_KEY_PAID }}
